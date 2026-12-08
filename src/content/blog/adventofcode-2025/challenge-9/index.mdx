@@ -35,7 +35,7 @@ order: 9
 
 ### Part 1
 
-``` /apply/ /components/
+``` text
 You slide down the firepole in the corner of the playground and land in the North Pole base movie theater!
 
 The movie theater has a big tile floor with an interesting pattern. Elves here are redecorating the theater by switching out some of the square tiles in the big grid they form. Some of the tiles are red; the Elves would like to find the largest rectangle that uses red tiles for two of its opposite corners. They even have a list of where the red tiles are located in the grid (your puzzle input).
@@ -110,7 +110,7 @@ Ultimately, the largest rectangle you can make in this example has area 50. One 
 Using two red tiles as opposite corners, what is the largest area of any rectangle you can make?
 ```
 
-```text title="9/problem/input.txt" /apply/ /components/
+```text title="9/problem/input.txt" 
 97579,50266
 97579,51480
 97846,51480
@@ -619,7 +619,7 @@ $$
 
 We will be using the simplest solution to tackle this challenge: Brute-force every single pair of vertices and find the largest rectangle that we can create.
 
-```asm title="9/solution/solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="9/solution/solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Solver
 ; Args: None
@@ -674,7 +674,7 @@ solver:
 
 We finish the rest of the implementation for the first part with the remaining components.
 
-```asm title="9/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="9/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 
@@ -936,7 +936,7 @@ The largest rectangle that can be created by two vertices has an area of `473709
 
 ### Part 2
 
-``` /apply/ /components/
+``` text
 The Elves just remembered: they can only switch out tiles that are red or green. So, your rectangle can only include red or green tiles.
 
 In your list, every red tile is connected to the red tile before and after it by a straight line of green tiles. The list wraps, so the first red tile is also connected to the last red tile. Tiles that are adjacent in your list will always be on either the same row or the same column.
@@ -1015,7 +1015,7 @@ We implement the check for each edge of the polygon by verifying if any of the f
 
 In that case, the edge cannot overlap the rectangle, which is considered *safe*. If every edge is *safe*, the rectangle can be selected.
 
-```asm title="9/solution/check_edges_valid.asm" showLineNumbers{1} /apply/ /components/
+```asm title="9/solution/check_edges_valid.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Check edges valid
 ; Args: rdi, rdx, rsi, rcx
@@ -1093,7 +1093,7 @@ check_edges_valid:
 
 The initial solution for the problem was the following snippet.
 
-```asm title="9/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="9/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 
@@ -1470,7 +1470,7 @@ Then, I started to think about applying [Ray-Casting Algorithm](https://rosettac
 Ray-Casting Algorithm (Source: GeeksForGeeks)
 </figcaption>
 
-```asm title="9/solution/ray_casting.asm" showLineNumbers{1} /apply/ /components/
+```asm title="9/solution/ray_casting.asm" showLineNumbers{1} 
  ----------------------------------------------------------------------
 ; Component: Ray-Casting Algorithm
 ; Args: rdi, rsi
@@ -1553,7 +1553,7 @@ ray_casting:
 
 We update the initial solution as follow.
 
-```asm title="9/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="9/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 

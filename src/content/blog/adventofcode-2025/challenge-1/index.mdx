@@ -35,7 +35,7 @@ order: 1
 
 ### Part 1
 
-``` /apply/ /components/
+``` text
 The Elves have good news and bad news.
 
 The good news is that they've discovered project management! This has given them the tools they need to prevent their usual Christmas emergency. For example, they now know that the North Pole decorations need to be finished soon so that other critical tasks can start on time.
@@ -94,7 +94,7 @@ Because the dial points at 0 a total of three times during this process, the pas
 Analyze the rotations in your attached document. What's the actual password to open the door?
 ```
 
-```text title="1/problem/input.txt" /apply/ /components/
+```text title="1/problem/input.txt" 
 R38
 R2
 L2
@@ -4378,7 +4378,7 @@ Gathering every point we made, here is the generalized algorithm:
 
 For each instruction, we apply the above methodology to calculate the next state. Anytime the dial reaches 0, the final result is incremented by 1.
 
-```asm title="1/solution/addition.asm" showLineNumbers{1} /apply/ /components/
+```asm title="1/solution/addition.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Modulo 100 addition
 ; Args: rdi, rsi
@@ -4401,7 +4401,7 @@ addition:
     ret
 ```
 
-```asm title="1/solution/subtraction.asm" showLineNumbers{1} /apply/ /components/
+```asm title="1/solution/subtraction.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Modulo 100 subtraction
 ; Args: rdi, rsi
@@ -4431,7 +4431,7 @@ For the main solver, we construct the program flow based on the following flowch
 
 The `solver` function will be called with two arguments: `prev_state` and `rotation_count`.
 
-```asm title="1/solution/solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="1/solution/solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Problem Solver
 ; Args: rdi, rsi
@@ -4481,7 +4481,7 @@ solver:
 
 Concatenate everything into one snippet, we have this working script.
 
-```asm title="1/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="1/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 
@@ -4720,7 +4720,7 @@ Run this with the provided input, we have this result: `1064`.
 
 ### Part 2
 
-``` /apply/ /components/
+``` text
 You're sure that's the right password, but the door won't open. You knock, but nobody answers. You build a snowman while you think.
 
 As you're rolling the snowballs for your snowman, you find another security document that must have fallen into the snow:
@@ -4904,7 +4904,7 @@ solver:
 
 With every changes made, we obtain this final solve script for part two.
 
-```asm title="1/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="1/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 

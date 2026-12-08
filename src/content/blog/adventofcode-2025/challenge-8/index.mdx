@@ -35,7 +35,7 @@ order: 8
 
 ### Part 1
 
-``` /apply/ /components/
+``` text
 Equipped with a new understanding of teleporter maintenance, you confidently step onto the repaired teleporter pad.
 
 You rematerialize on an unfamiliar teleporter pad and find yourself in a vast underground space which contains a giant playground!
@@ -87,7 +87,7 @@ After making the ten shortest connections, there are 11 circuits: one circuit wh
 Your list contains many junction boxes; connect together the 1000 pairs of junction boxes which are closest together. Afterward, what do you get if you multiply together the sizes of the three largest circuits?
 ```
 
-```text title="8/problem/input.txt" /apply/ /components/
+```text title="8/problem/input.txt" 
 2003,26067,72758
 75355,33832,416
 30456,58025,11108
@@ -1099,7 +1099,7 @@ First, we parse the input and store the 3D coordinates using the `parser` compon
 - `[ptr + 8]`: Y coordinate (8 bytes).
 - `[ptr + 16]`: Z coordinate (8 bytes).
 
-```asm title="8/solution/parser.asm" showLineNumbers{1} /apply/ /components/
+```asm title="8/solution/parser.asm" showLineNumbers{1} 
 section .bss
     points resq 6000 
     points_cnt resq 1
@@ -1150,7 +1150,7 @@ $$
 
 Next, we have to sort the edges in ascending order by their length (or distance between the origin vertices). This time I will use [quick sort](https://www.geeksforgeeks.org/dsa/quick-sort-algorithm/) instead of bubble sort like in [Day 5: Cafeteria](/blog/adventofcode-2025/challenge-5).
 
-```asm title="8/solution/sort_edges.asm" showLineNumbers{1} /apply/ /components/
+```asm title="8/solution/sort_edges.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Sort edges
 ; Args: rdi, rsi, rdx
@@ -1270,7 +1270,7 @@ The last thing to do is to find the three largest circuits by finding the larges
 
 Below is the `solver` component that does all the mentioned steps.
 
-```asm title="8/solution/solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="8/solution/solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Solver
 ; Args: None 
@@ -1461,7 +1461,7 @@ solver:
 
 The final solution after adding helpers is shown below.
 
-```asm title="8/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="8/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 
@@ -1963,7 +1963,7 @@ The sizes of the three largest circuits, given that 1000 pairs of junction boxes
 
 ### Part 2
 
-``` /apply/ /components/
+``` text
 The Elves were right; they definitely don't have enough extension cables. You'll need to keep connecting junction boxes together until they're all in one large circuit.
 
 Continuing the above example, the first connection which causes all of the junction boxes to form a single circuit is between the junction boxes at 216,146,977 and 117,168,530. The Elves need to know how far those junction boxes are from the wall so they can pick the right extension cable; multiplying the X coordinates of those two junction boxes (216 and 117) produces 25272.
@@ -1985,7 +1985,7 @@ Upon reaching `counter == 1`, we successfully connected all circuits together to
 
 We update the `solver` component to adapt to the changes in the problem.
 
-```asm title="8/solution/solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="8/solution/solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Solver
 ; Args: None 
@@ -2192,7 +2192,7 @@ solver:
 
 And finally, the full solver for the second part:
 
-```asm title="8/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="8/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 

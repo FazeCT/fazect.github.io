@@ -35,7 +35,7 @@ order: 5
 
 ### Part 1
 
-``` /apply/ /components/
+``` text
 As the forklifts break through the wall, the Elves are delighted to discover that there was a cafeteria on the other side after all.
 
 You can hear a commotion coming from the kitchen. "At this rate, we won't have any time left to put the wreaths up in the dining hall!" Resolute in your quest, you investigate.
@@ -73,7 +73,7 @@ So, in this example, 3 of the available ingredient IDs are fresh.
 Process the database file from the new inventory management system. How many of the available ingredient IDs are fresh?
 ```
 
-```text title="5/problem/input.txt" /apply/ /components/ 
+```text title="5/problem/input.txt"  
 5086738007739-6875107477983
 342866708370012-346965358558799
 185250814640704-186019238615676
@@ -1274,7 +1274,7 @@ For each range, we apply the same method as used in [Day 2: Gift Shop](/blog/adv
 
 The converted integers are then saved into `lhs` and `rhs` correspondingly.
 
-```asm title="5/solution/save_range.asm" showLineNumbers{1} /apply/ /components/
+```asm title="5/solution/save_range.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Range Saver
 ; Args: rdi
@@ -1312,7 +1312,7 @@ save_range:
 
 Now, the only thing left is for each of the IDs, loop through all the ranges to check if the ID falls into any of them.
 
-```asm title="5/solution/checker.asm" showLineNumbers{1} /apply/ /components/
+```asm title="5/solution/checker.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Query Checker
 ; Args: rdi
@@ -1351,7 +1351,7 @@ checker:
 
 The full solution will be displayed below.
 
-```asm title="5/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="5/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 
@@ -1595,7 +1595,7 @@ The final answer to the puzzle is `848`.
 
 ### Part 2
 
-``` /apply/ /components/
+``` text
 The Elves start bringing their spoiled inventory to the trash chute at the back of the kitchen.
 
 So that they can stop bugging you when they get new inventory, the Elves would like to know all of the IDs that the fresh ingredient ID ranges consider to be fresh. An ingredient ID is still considered fresh if it is in any range.
@@ -1626,7 +1626,7 @@ Therefore, it is crucial for the ranges to be sorted in ascending order based on
 
 I chose to implement bubble sort because it is simpler to program in x86 Assembly than other sorting techniques.
 
-```asm title="5/solution/sort_ranges.asm" showLineNumbers{1} /apply/ /components/
+```asm title="5/solution/sort_ranges.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Range Sort
 ; Args: None
@@ -1677,7 +1677,7 @@ For the merging part, we implement the component based on the following program 
 - Step 3: Merge the two ranges. Return to step 2.
 - Step 4: Increment result by the current range's length. Start from the next range and return to step 2 if the current range is not the last one.
 
-```asm title="5/solution/calculate_result.asm" showLineNumbers{1} /apply/ /components/
+```asm title="5/solution/calculate_result.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Calculate Result
 ; Args: None
@@ -1743,7 +1743,7 @@ calculate_result:
 
 With everything combined, we obtain the following solution.
 
-```asm title="5/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="5/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 

@@ -35,7 +35,7 @@ order: 7
 
 ### Part 1
 
-``` /apply/ /components/
+``` text
 You thank the cephalopods for the help and exit the trash compactor, finding yourself in the familiar halls of a North Pole research wing.
 
 Based on the large sign that says "teleporter hub", they seem to be researching teleportation; you can't help but try it for yourself and step onto the large yellow teleporter pad.
@@ -159,7 +159,7 @@ To repair the teleporter, you first need to understand the beam-splitting proper
 Analyze your manifold diagram. How many times will the beam be split?
 ```
 
-```text title="7/problem/input.txt" /apply/ /components/
+```text title="7/problem/input.txt" 
 ......................................................................S......................................................................
 .............................................................................................................................................
 ......................................................................^......................................................................
@@ -315,7 +315,7 @@ Following the described actions, we implement a component that:
 - If the current character is `S` or `|`, replace the character below it with `|` if it is `.` initially.
 - If the current character is `^` and the character above it is `|`, we **increment the result by 1** and change the two characters to the left and to the right of the current character to `|` if they are empty. Then, we **replace the `^` with `.`** and **shift the scanning pointer two steps to the left** to rescan from the left-splitted beam.
 
-```asm title="7/solution/solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="7/solution/solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Solver
 ; Args: None
@@ -478,7 +478,7 @@ solver:
 
 With everything placed together, here is the full solution.
 
-```asm title="7/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="7/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
     dir_x db 0, -1, 1, 0
@@ -775,7 +775,7 @@ The beam will be splitted `1703` times in total.
 
 ### Part 2
 
-``` /apply/ /components/
+``` text
 With your analysis of the manifold complete, you begin fixing the teleporter. However, as you open the side of the teleporter to replace the broken manifold, you are surprised to discover that it isn't a classical tachyon manifold - it's a quantum tachyon manifold.
 
 With a quantum tachyon manifold, only a single tachyon particle is sent through the manifold. A tachyon particle takes both the left and right path of each splitter encountered.
@@ -861,7 +861,7 @@ For the result, we add the currently being accessed `dp[x][y]` to the final resu
 
 Considering all possible cases for our DP implementation, here is the code for `solver` component.
 
-```asm title="7/solution/dp_solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="7/solution/dp_solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: DP Solver
 ; Args: None
@@ -982,7 +982,7 @@ dp_solver:
 
 Integrate the solver into our `solve.asm` file, here is the final solution.
 
-```asm title="7/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="7/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 

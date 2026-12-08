@@ -35,7 +35,7 @@ order: 11
 
 ### Part 1
 
-``` /apply/ /components/
+``` text
 You hear some loud beeping coming from a hatch in the floor of the factory, so you decide to check it out. Inside, you find several large electrical conduits and a ladder.
 
 Climbing down the ladder, you discover the source of the beeping: a large, toroidal reactor which powers the factory above. Some Elves here are hurriedly running between the reactor and a nearby server rack, apparently trying to fix something.
@@ -74,7 +74,7 @@ In total, there are 5 different paths leading from you to out.
 How many different paths lead from you to out?
 ```
 
-```text title="11/problem/input.txt" /apply/ /components/
+```text title="11/problem/input.txt" 
 dfa: nbz qhk kzw
 nzm: ors
 coh: hvt mrm yvu
@@ -730,7 +730,7 @@ A hard part is to save the graph vertices, edges and create an adjacency matrix.
 
 For each graph node (a string consists of three characters), we assign an index for it. Thus, we mimic a map-like structure with key being the string and value being the ID.
 
-```asm title="11/solution/get_node_id.asm" showLineNumbers{1} /apply/ /components/
+```asm title="11/solution/get_node_id.asm" showLineNumbers{1} 
 section .bss
     node_names resq 2000
     node_count resq 1
@@ -794,7 +794,7 @@ This is crucial for solving our problem, as we can adapt the above observation t
 - If the current node is not in the graph, return 0.
 - Else: Return the sum of `count_path(each neighbour of the current node)`.
 
-```asm title="11/solution/count_path.asm" showLineNumbers{1} /apply/ /components/
+```asm title="11/solution/count_path.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Count Paths
 ; Args: rdi
@@ -852,7 +852,7 @@ count_paths:
 
 With every piece connected together, we have this working script.
 
-```asm title="11/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="11/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 
@@ -1149,7 +1149,7 @@ There will be `555` paths that start from `you` and finish on `out`.
 
 ### Part 2
 
-``` /apply/ /components/
+``` text
 Thanks in part to your analysis, the Elves have figured out a little bit about the issue. They now know that the problematic data path passes through both dac (a digital-to-analog converter) and fft (a device which performs a fast Fourier transform).
 
 They're still not sure which specific path is the problem, and so they now need you to find every path from svr (the server rack) to out. However, the paths you find must all also visit both dac and fft (in any order).
@@ -1218,7 +1218,7 @@ We will have to implement a `cache` for the recursive function - one that works 
 
 Each time the `count_path` is called for a specific path, the returned result is stored into the `cache`. For each subsequent invocation that involves the same path, the function returns the stored result within the `cache`.
 
-```asm title="11/solution/solve_path.asm" showLineNumbers{1} /apply/ /components/
+```asm title="11/solution/solve_path.asm" showLineNumbers{1} 
 section .bss
     cache resq 2000
 
@@ -1245,7 +1245,7 @@ solve_path:
     ret
 ```
 
-```asm title="11/solution/count_path.asm" showLineNumbers{1} /apply/ /components/
+```asm title="11/solution/count_path.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Count Paths
 ; Args: rdi
@@ -1313,7 +1313,7 @@ count_paths:
 
 With this change, we obtain the fully working solution for the second part.
 
-```asm title="11/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="11/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 

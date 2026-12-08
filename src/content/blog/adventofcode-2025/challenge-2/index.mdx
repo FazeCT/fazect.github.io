@@ -35,7 +35,7 @@ order: 2
 
 ### Part 1
 
-``` /apply/ /components/ 
+``` text 
 You get inside and take the elevator to its only other stop: the gift shop. "Thank you for visiting the North Pole!" gleefully exclaims a nearby sign. You aren't sure who is even allowed to visit the North Pole, but you know you can access the lobby through here, and from there you can access the rest of the North Pole base.
 
 As you make your way through the surprisingly extensive selection, one of the clerks recognizes you and asks for your help.
@@ -71,7 +71,7 @@ Adding up all the invalid IDs in this example produces 1227775554.
 What do you get if you add up all of the invalid IDs?
 ```
 
-```text title="2/problem/input.txt" /apply/ /components/
+```text title="2/problem/input.txt" 
 9100-11052,895949-1034027,4408053-4520964,530773-628469,4677-6133,2204535-2244247,55-75,77-96,6855-8537,55102372-55256189,282-399,228723-269241,5874512-6044824,288158-371813,719-924,1-13,496-645,8989806846-8989985017,39376-48796,1581-1964,699387-735189,85832568-85919290,6758902779-6759025318,198-254,1357490-1400527,93895907-94024162,21-34,81399-109054,110780-153182,1452135-1601808,422024-470134,374195-402045,58702-79922,1002-1437,742477-817193,879818128-879948512,407-480,168586-222531,116-152,35-54
 ```
 To summarize the requirements, we have to count `invalid IDs` within the ranges - in which `invalid IDs` are numbers that are made of some sequence of digits repeated twice (e.g., 123123, 8989, ...).
@@ -84,7 +84,7 @@ We can either convert the number to its corresponding ASCII format, split it in 
 
 The `id_checker` component below follows the second choice.
 
-```asm title="2/solution/id_checker.asm" showLineNumbers{1} /apply/ /components/
+```asm title="2/solution/id_checker.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: ID checker
 ; Args: rdi
@@ -134,7 +134,7 @@ id_checker:
 
 Finally, we loop through the ranges and check every ID within each range to see whether it is invalid or not.
 
-```asm title="2/solution/solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="2/solution/solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Problem Solver
 ; Args: rdi
@@ -184,7 +184,7 @@ solver:
 
 Gathering every component together, we obtain the following solution.
 
-```asm title="2/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="2/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 
@@ -420,7 +420,7 @@ This gives us a result of `18952700150` for the puzzle.
 
 ### Part 2
 
-``` /apply/ /components/
+``` text
 The clerk quickly discovers that there are still invalid IDs in the ranges in your list. Maybe the young Elf was doing other silly patterns as well?
 
 Now, an ID is invalid if it is made only of some sequence of digits repeated at least twice. So, 12341234 (1234 two times), 123123123 (123 three times), 1212121212 (12 five times), and 1111111 (1 seven times) are all invalid IDs.
@@ -477,7 +477,7 @@ Therefore, to check if a given ID is invalid, we can brute-force the possible va
 
 We modify the previous ID checker to use the new verifying method as described.
 
-```asm title="2/solution/id_checker.asm" showLineNumbers{1} /apply/ /components/
+```asm title="2/solution/id_checker.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: ID checker
 ; Args: rdi
@@ -588,7 +588,7 @@ id_checker:
 
 Applying these fixes into the original solve script, we have the following solution.
 
-```asm title="2/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="2/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 

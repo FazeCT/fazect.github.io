@@ -50,7 +50,7 @@ This example patches [CVE-2025-3198](https://vuldb.com/submit/545773), a memory 
 
 To reproduce the vulnerable build, this example uses the source tree at commit `57f3676f3e5266829a91880d61143ab9ecd617bd`.
 
-```c caption="Vulnerable display_info() function of binutils/bucomm.c, decompiled" showLineNumbers{1} /apply/ /components/
+```c caption="Vulnerable display_info() function of binutils/bucomm.c, decompiled" showLineNumbers{1} 
 __int64 display_info()
 {
   _BYTE v1[8]; // [rsp+0h] [rbp-30h] BYREF
@@ -66,7 +66,7 @@ __int64 display_info()
 }
 ```
 
-```c caption="Vulnerable display_info() function of binutils/bucomm.c, source code" showLineNumbers{1} /apply/ /components/
+```c caption="Vulnerable display_info() function of binutils/bucomm.c, source code" showLineNumbers{1} 
 int display_info (void)
 {
   struct display_target arg;
@@ -80,7 +80,7 @@ int display_info (void)
 
 The leak can be confirmed with [Valgrind](https://valgrind.org) by running `objdump` through memcheck.
 
-```bash caption="" /apply/ /components/
+```bash caption="" 
 valgrind --tool=memcheck --leak-check=yes --show-reachable=yes --num-callers=20 --track-fds=yes ./objdump -a -Zi - > /dev/null
 ```
 
@@ -92,7 +92,7 @@ Valgrind reports a *definitely lost* leak of 12,288 bytes originating from `disp
 
 The fix introduced in commit `ba6ad3a18cb26b79e0e3b84c39f707535bbc344d` releases the allocated target information by calling `free(arg.info)` before `display_info()` returns.
 
-```c caption="C patch for display_info()" showLineNumbers{1} /apply/ /components/
+```c caption="C patch for display_info()" showLineNumbers{1} 
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -139,7 +139,7 @@ After applying the patch, the leak disappears from the Valgrind report.
     ![](images/after.png)
 </div>
 
-```c caption="Fixed reference from main() to new display_info(), decompiled" showLineNumbers{1} /apply/ /components/
+```c caption="Fixed reference from main() to new display_info(), decompiled" showLineNumbers{1} 
 int __fastcall main(int argc, const char **argv, const char **envp)
 {
   // ...
@@ -149,13 +149,13 @@ int __fastcall main(int argc, const char **argv, const char **envp)
   }
 }
 ```
-```c caption="Trampoline installed successfully in original display_info(), decompiled" showLineNumbers{1} /apply/ /components/
+```c caption="Trampoline installed successfully in original display_info(), decompiled" showLineNumbers{1} 
 __int64 display_info()
 {
   return display_info_0();
 }
 ```
-```c caption="Fixed display_info(), decompiled" showLineNumbers{1} /apply/ /components/
+```c caption="Fixed display_info(), decompiled" showLineNumbers{1} 
 __int64 display_info_0()
 {
   _BYTE v1[8]; // [rsp+0h] [rbp-20h] BYREF
@@ -177,7 +177,7 @@ __int64 display_info_0()
 
 These instructions target Ubuntu x86-64, including WSL. The build requires CMake 3.24 or newer.
 
-```bash caption="" /apply/ /components/
+```bash caption="" 
 sudo apt update
 sudo apt install -y build-essential cmake git binutils libdwarf-dev libelf-dev zlib1g-dev
 
@@ -186,7 +186,7 @@ cmake --version
 
 The project also needs the LIEF C++ SDK. Install LIEF 1.0.0 into your user directory:
 
-```bash caption="" /apply/ /components/
+```bash caption="" 
 mkdir -p "$HOME/src"
 git clone --depth 1 --branch 1.0.0 \
   https://github.com/lief-project/LIEF.git "$HOME/src/LIEF"
@@ -205,7 +205,7 @@ Capstone and Keystone are installed and built automatically during the project b
 
 ### Build and test
 
-```bash caption="" /apply/ /components/
+```bash caption="" 
 git clone https://github.com/FazeCT/1-patch.git
 cd 1-patch
 
@@ -221,7 +221,7 @@ The first project build needs access to GitHub to fetch Capstone and Keystone.
 
 If CMake cannot find LIEF, locate `LIEFConfig.cmake` with:
 
-```bash caption="" /apply/ /components/
+```bash caption="" 
 find "$HOME/.local" -name LIEFConfig.cmake
 ```
 
@@ -231,7 +231,7 @@ and pass its containing directory as `-DLIEF_DIR=<dir_here>`.
 
 ### Usage 
 
-```bash caption="" /apply/ /components/
+```bash caption="" 
 ./1-patch -p PATCH_CODE -i TARGET_BINARY -o OUTPUT_BINARY [OPTIONS]
 ```
 
@@ -241,7 +241,7 @@ Here, `PATCH_CODE` is the path to the C/C++ patch, while `TARGET_BINARY` is the 
 
 Use `--cpp-runtime` for C++ patches requiring constructors, destructors, exceptions, RTTI, thread-local storage (TLS), or C++ runtime dependencies:
 
-```bash caption="" /apply/ /components/
+```bash caption="" 
 ./1-patch --cpp-runtime -p CPP_PATCH_CODE -i TARGET_BINARY -o OUTPUT_BINARY [OPTIONS]
 ```
 
@@ -253,7 +253,7 @@ Runtime mode embeds a compiled shared object `.so` in the binary and loads it fr
 
 `g++` is the default C++ compiler. It is possible to select a compiler and language standard, supply includes/macros, and link extra sources or libraries:
 
-```bash caption="" /apply/ /components/
+```bash caption="" 
 ./1-patch --cpp-runtime --cxx g++ --std c++20 -I "include directory" -D_GLIBCXX_USE_CXX11_ABI=1 --source helper.cpp -L "library directory" -lsupport -p CPP_PATCH_CODE -i TARGET_BINARY -o OUTPUT_BINARY [OPTIONS]
 ```
 
@@ -277,7 +277,7 @@ Exceptions need compatible C++ runtime support and must respect `noexcept`.
 
 Three prefixes are used to write patches: `add_`, `ref_` and `fix_`.
 
-```c caption="Patch syntax for C" showLineNumbers{1} /apply/ /components/
+```c caption="Patch syntax for C" showLineNumbers{1} 
 int add_var1 = 0;
 volatile int add_var2 = 1;
 
@@ -289,7 +289,7 @@ int fix_0x11C6 () {
 };
 ```
 
-```cpp caption="Patch syntax for C++" showLineNumbers{1} /apply/ /components/
+```cpp caption="Patch syntax for C++" showLineNumbers{1} 
 extern "C" {
     int add_var1 = 1;
     int add_var2 = 2;
@@ -322,7 +322,7 @@ In case a dynamically linked function needs to be invoked in the patch (for exam
 
 - Include the corresponding header and link the library if needed, then use the method.
 
-```c caption="Patch syntax for C" showLineNumbers{1} /apply/ /components/
+```c caption="Patch syntax for C" showLineNumbers{1} 
 #include <stdio.h>
 
 int fix_0x11C6 () {
@@ -331,7 +331,7 @@ int fix_0x11C6 () {
 };
 ```
 
-```cpp caption="Patch syntax for C++" showLineNumbers{1} /apply/ /components/
+```cpp caption="Patch syntax for C++" showLineNumbers{1} 
 #include <cstdio>
 
 extern "C" int fix_0x401200_target() {
@@ -341,7 +341,7 @@ extern "C" int fix_0x401200_target() {
 
 - Declare the function with `ref_` and its virtual address in the target binary, and use the method. This only works when the method is already imported in the binary.
 
-```c caption="Patch syntax for C" showLineNumbers{1} /apply/ /components/
+```c caption="Patch syntax for C" showLineNumbers{1} 
 int ref_0x5FEC0_printf(const char *format, ...) {};
 
 int fix_0x11C6 () {
@@ -350,7 +350,7 @@ int fix_0x11C6 () {
 };
 ```
 
-```cpp caption="Patch syntax for C++" showLineNumbers{1} /apply/ /components/
+```cpp caption="Patch syntax for C++" showLineNumbers{1} 
 // dummy function body for non --cpp-runtime patches
 extern "C" int ref_0x401030_printf(const char* format, ...) { return 0; }
 
@@ -365,7 +365,7 @@ C++ standard-library elements such as `std::string` or `std::cout` require `--cp
 
 In `--cpp-runtime` mode, a `ref_` declaration can refer to the same function that a `fix_` definition replaces:
 
-```cpp caption="Calling the original implementation in C++" showLineNumbers{1} /apply/ /components/
+```cpp caption="Calling the original implementation in C++" showLineNumbers{1} 
 extern "C" int ref_0x401200_original(int value);
 
 extern "C" int fix_0x401200_target(int value) {
@@ -385,7 +385,7 @@ Member patches take an object pointer first, representing `this`. Static methods
 
 In the following example, assume that `Counter::add(int)` is at `0x401200`:
 
-```cpp caption="Member and virtual methods in C++" showLineNumbers{1} /apply/ /components/
+```cpp caption="Member and virtual methods in C++" showLineNumbers{1} 
 struct Counter {
     int value;
     int add(int amount);
@@ -402,7 +402,7 @@ extern "C" int fix_0x401200_add(Counter* self, int amount) {
 
 In `--cpp-runtime` mode, use a variable `fix_` to replace an existing writable data object:
 
-```cpp caption="Global variable replacement in C++" showLineNumbers{1} /apply/ /components/
+```cpp caption="Global variable replacement in C++" showLineNumbers{1} 
 extern "C" {
     int fix_0x404040_limit = 100;
 }
@@ -418,7 +418,7 @@ This is utilized when a change must run after the target's global constructors.
 
 Use a `fix_` hook with exported `fix_size_` metadata to update an existing object in `--cpp-runtime` mode:
 
-```cpp caption="Global object lifecycle hooks in C++" showLineNumbers{1} /apply/ /components/
+```cpp caption="Global object lifecycle hooks in C++" showLineNumbers{1} 
 #include <cstddef>
 #include <string>
 
@@ -439,7 +439,7 @@ A `fix_` hook runs after target constructors and before `main`. Export `fix_size
 
 Use a `thread_local fix_` for a supported data-only TLS object with a constant initializer. This also requires `--cpp-runtime`.
 
-```cpp caption="Constant TLS replacement in C++" showLineNumbers{1} /apply/ /components/
+```cpp caption="Constant TLS replacement in C++" showLineNumbers{1} 
 extern "C" {
     thread_local int fix_0x0_counter = 10;
 }
@@ -449,7 +449,7 @@ Note that the address component of the identifier is the target TLS offset, and 
 
 Use a `fix_tls_` for dynamically initialized or nontrivial target TLS objects.
 
-```cpp caption="TLS lifecycle hook in C++" showLineNumbers{1} /apply/ /components/
+```cpp caption="TLS lifecycle hook in C++" showLineNumbers{1} 
 #include <cstddef>
 #include <string>
 

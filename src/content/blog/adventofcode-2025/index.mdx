@@ -88,7 +88,7 @@ export const options = [
 
 ## Overview
 
-Over the last two weeks, I participated in `Advent of Code 2025` — a series of daily programming puzzles that get progressively harder. This year, the event consists of **12** challenges in total, each challenge has two parts (except the very last one) where the second part is more advanced than the previous one.
+Over the last two weeks, I participated in `Advent of Code 2025` - a series of daily programming puzzles that get progressively harder. This year, the event consists of **12** challenges in total, each challenge has two parts (except the very last one) where the second part is more advanced than the previous one.
 
 Usually, I spend my time reversing x86 binaries for CTFs. For Advent of Code 2025, I decided to write them instead. I challenged myself to solve all problems entirely in [x86 Assembly](https://en.wikipedia.org/wiki/X86_assembly_language), **without the help of LLMs**.
 
@@ -112,7 +112,7 @@ Each line of input will be separated by an endline `\n`, and passed as argument 
 
 Some variables are also introduced in `.bss` section, in which `input` is for storing the challenge input, `result` is for storing the challenge result, and `output` is used for integer printing that will be explained in the next part.
 
-```asm title="templates/input_read.asm" showLineNumbers{1} /apply/ /components/
+```asm title="templates/input_read.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 
@@ -191,7 +191,7 @@ print_output:
 
 We generally can not directly print an integer from a register or a memory region. To resolve this, a helper is used to convert the integer to string and then print it to the screen. The default length of converted string is `20`.
 
-```asm title="templates/print_int.asm" showLineNumbers{1} /apply/ /components/
+```asm title="templates/print_int.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Print Integer
 ; Args: rdi
@@ -229,7 +229,7 @@ print_int:
 
 Another helper to convert strings of digits into integers is also being used a lot to solve the problems. Just a clarification, the function is terminated right away when any byte that is not in range `[0-9]` is detected.
 
-```asm title="templates/atoi.asm" showLineNumbers{1} /apply/ /components/
+```asm title="templates/atoi.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Atoi (String to Int) conversion
 ; Args: rdi

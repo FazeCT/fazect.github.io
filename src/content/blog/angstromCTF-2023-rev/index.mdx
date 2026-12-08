@@ -43,7 +43,7 @@ Flag is: `actf{ive_be3n_checkm4ted_21d1b2cebabf983f}`
 
 Once again we are given a 64-bit ELF file to work with. I used [IDA Pro](https://hex-rays.com/ida-pro/) to get the decompiled source code, which looks like this.
 
-```c caption="Main function of the binary" showLineNumbers{1} /apply/ /components/
+```c caption="Main function of the binary" showLineNumbers{1} 
   int __cdecl main(int argc, const char **argv, const char **envp)
   {
     int v5; // [rsp+8h] [rbp-58h] BYREF
@@ -85,7 +85,7 @@ Once again we are given a 64-bit ELF file to work with. I used [IDA Pro](https:/
   }
 ```
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   printf("I'm going to sleep. Count me some sheep: ");
     __isoc99_scanf("%d", &v5);
     if ( v5 != 4919 )
@@ -97,7 +97,7 @@ Once again we are given a 64-bit ELF file to work with. I used [IDA Pro](https:/
 
 We can easily observe that, for the first `scanf`, we will have to input `4919` to pass the check.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   printf("Nice, now reset it. Bet you can't: ");
     __isoc99_scanf("%d", &v6);
     if ( v5 * v6 == 1 )
@@ -112,7 +112,7 @@ For this check, we will have to input a number `x` so that `x * 4919 != 1`.
 
 Let's input `1` to pass this check (or anything that doesn't satisfy the equation `x * 4919 == 1`).
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   puts("Okay, what's the magic word?");
     getchar();
     fgets(s, 64, stdin);
@@ -128,7 +128,7 @@ Let's input `1` to pass this check (or anything that doesn't satisfy the equatio
 
 For this last check, the program prompts us to input a string, which will go through a XOR function and will be compared against `2& =$!-( <*+*( ?!&$$6,. )' $19 , #9=!1 <*=6 <6;66#`.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   size_t __fastcall xor_(__int64 a1)
   {
     size_t result; // rax
@@ -147,7 +147,7 @@ For this last check, the program prompts us to input a string, which will go thr
 
 To get our input, just simply XOR `anextremelycomplicatedkeythatisdefinitelyuselessss` together with `2& =$!-( <*+*( ?!&$$6,. )' $19 , #9=!1 <*=6 <6;66#`.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
   from malduck import *
 
   s1 = b'2& =$!-( <*+*( ?!&$$6,. )\' $19 , #9=!1 <*=6 <6;66#'
@@ -177,7 +177,7 @@ For this challenge, we are given an Erlang BEAM file to work with. This time, I 
 
 After having decompiled the BEAM file, we should obtain a file named `Elixir.Bananas.erl`.
 
-```elixir title="src/Elixir.Bananas.erl" showLineNumbers{1} /apply/ /components/
+```elixir title="src/Elixir.Bananas.erl" showLineNumbers{1} 
   -file("lib/bananas.ex", 1).
 
   -module('Elixir.Bananas').
@@ -257,7 +257,7 @@ We are given a binary and a PDF file. The PDF file contains our needed string fo
 
 For the binary, we will have to use the latest IDA version to get the decompiled function (I tried using both `IDA 7.6` and `IDA 8.2`, and only `IDA 8.2` worked for me).
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   __int64 __fastcall sub_1129(char *input_1, _BYTE *input_2)
   {
     char *v2; // rax
@@ -404,7 +404,7 @@ In conclusion, the problem is very basic. Just solve a system of `1293` equation
 
 Having the algorithm in mind, it is time to write a Python script to solve it.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
   from pwn import *
 
   e = ELF('./moon',checksec=False)
@@ -416,11 +416,11 @@ Having the algorithm in mind, it is time to write a Python script to solve it.
 
 Here, I dumped out `needed` - contains our right hand side for the system of equations.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
   needed = [63393110, 58886046, 67388269, 63461910, 67974569, 60993599, 67115864, 65470744, ..., 60800092, 65494190, 67202755, 63501212, 65078012, 67079286, 59084245, 65591500]
 ```
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
   eq = []
   base = 0x23ab900
 
@@ -453,11 +453,11 @@ Here, I dumped out `needed` - contains our right hand side for the system of equ
 
 For this part, I dumped out all coefficients of all equations.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
   check = [[546, 25, 519, 123, 670, 104, 374, 208, ..., 183, 495, 82, 546, 770, 173, 68, 473]]
 ```
 
-```py title="solve/final_solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/final_solver.py" showLineNumbers{1} 
   from sage.all import *
 
   mat = Matrix(check)
@@ -468,13 +468,13 @@ For this part, I dumped out all coefficients of all equations.
  
 Put everything together, and using [SageMath](https://www.sagemath.org/), we get the input needed.
 
-``` showLineNumbers{1} /apply/ /components/
+``` showLineNumbers{1} 
   (74, 65, 78, 69, 32, 69, 89, 82, ..., 101, 56, 57, 54, 99, 57, 50, 125)
 ```
 
 Convert these into ASCII characters, we get the following (which turns out to also contain the flag):
 
-``` showLineNumbers{1} /apply/ /components/
+``` showLineNumbers{1} 
   JANE EYRE
   AN AUTOBIOGRAPHY
 

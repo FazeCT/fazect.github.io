@@ -40,7 +40,7 @@ At this point I was thinking if I should crack the zip that contains the `flag` 
 
 Luckily, they gave the `flag` file later on (this was the first hint).
 
-```c caption="Main function of the given binary" showLineNumbers{1} /apply/ /components/
+```c caption="Main function of the given binary" showLineNumbers{1} 
     int __fastcall main(int argc, const char **argv, const char **envp)
     {
         FILE *v3; // rax
@@ -72,7 +72,7 @@ We can clearly see that this challenge uses structs to store things, so let's st
 
 A quick analysis into the VM function also helps us define the struct entries.
 
-```c caption="Part of the VM handler" showLineNumbers{1} /apply/ /components/
+```c caption="Part of the VM handler" showLineNumbers{1} 
     char __fastcall sub_140001834(__int64 a1)
     {
         unsigned __int64 v1; // r8
@@ -91,7 +91,7 @@ It is clearly shown that `*(_DWORD *)(a1 + 0x48)` should be the VM pointer, `*(_
 
 Let's start defining our custom struct!
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     struct object
     {
     _BYTE inactive;
@@ -107,7 +107,7 @@ Let's start defining our custom struct!
 
 Above is our first struct, with some unknown fields that I will cover later on.
 
-```c caption="Part of the VM handler" showLineNumbers{1} /apply/ /components/
+```c caption="Part of the VM handler" showLineNumbers{1} 
     char __fastcall sub_140001834(object *a1)
     {
         unsigned __int64 pointer; // r8
@@ -124,7 +124,7 @@ Above is our first struct, with some unknown fields that I will cover later on.
 
 After inserting the struct and changing the type of `a1` to `object* a1`, we got this beautiful piece of code.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     char smth()
     {
         char v0; // di
@@ -180,7 +180,7 @@ At this point, the VM bytecodes buffer should look like this: `flag (32 bytes) +
 
 Let's update our struct once again!
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     struct object
     {
     _BYTE inactive;
@@ -199,7 +199,7 @@ Let's update our struct once again!
 
 Let's look at the function inside `case 0x20` (because it has `%d`, which could be the input function).
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     __int64 __fastcall sub_1400017CC(object *a1)
     {
         __int64 result; // rax
@@ -214,7 +214,7 @@ From this, we can see 2 things: `&a1->padding2[]` is the memory of the VM, and e
 
 Below is the new struct, that has `padding2` replaced by `memory`.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     struct object
     {
     _BYTE inactive;
@@ -233,7 +233,7 @@ Below is the new struct, that has `padding2` replaced by `memory`.
 
 Another function that we should try to look at is the one in `case 0x0E`, since it looks like it is doing conditional jump.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     __int64 __fastcall sub_14000124C(object *a1)
     {
         __int64 pointer; // rdx
@@ -260,7 +260,7 @@ Another function that we should try to look at is the one in `case 0x0E`, since 
 
 From this, we know that `a1->padding3[1]` might be a bool value to check something, so let's edit our struct to define it.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     struct object
     {
     _BYTE inactive;
@@ -281,7 +281,7 @@ From this, we know that `a1->padding3[1]` might be a bool value to check somethi
 
 At this point, the VM is already easy to solve statically, for example (`case 0x18`):
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     __int64 __fastcall sub_1400014D0(object *a1)
     {
         __int64 pointer; // rax
@@ -311,7 +311,7 @@ At this point, the VM is already easy to solve statically, for example (`case 0x
 
 This can be rewritten into Python like this:
 
-```py showLineNumbers{1} /apply/ /components/
+```py showLineNumbers{1} 
     elif opcode == 24:
         mem[blob[ptr]] |= mem[blob[ptr + 1]]
         if mem[blob[ptr]]:
@@ -323,7 +323,7 @@ This can be rewritten into Python like this:
 
 From this point, I started to write an interpreter for the VM, and got the trace.
 
-```py title="solve/vm.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/vm.py" showLineNumbers{1} 
     blob = [0x5E, 0x3C, 0xAF, 0x64, 0x2C, 0x09, 0xBA, 0xAF, 0x00, 0xD3, 
     0xBF, 0xEE, 0x84, 0xAE, 0xBF, 0xB4, 0x56, 0x5F, 0xD6, 0x40, 
     0xAB, 0x01, 0x4D, 0x08, 0xC7, 0x5D, 0x8F, 0x0C, 0xB2, 0xCA, 
@@ -503,7 +503,7 @@ From this point, I started to write an interpreter for the VM, and got the trace
             exit()  
 ```
 
-``` title="solve/output.txt" showLineNumbers{1} /apply/ /components/
+``` title="solve/output.txt" showLineNumbers{1} 
     mem[8] = 0x0
     mem[9] = 0x10
     mem[10] = 0x0
@@ -551,7 +551,7 @@ From the trace, we can see that the executable wants four numbers instead of one
 
 The challenge can be modeled into Z3 like this:
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     from z3 import *
 
     flag = [0x21, 0x43, 0x5, 0x27] + [BitVec(f'flag_{i}', 64) for i in range(4)]
@@ -602,7 +602,7 @@ Unfortunately, this gave infinite results :sob:
 
 Let's take one example and see the trace of the VM - `[1073741824, 1480589314, 3780755636, 2332472249]`
 
-``` title="solve/output.txt" showLineNumbers{1} /apply/ /components/
+``` title="solve/output.txt" showLineNumbers{1} 
     mem[8] = 0x0
     mem[9] = 0x10
     mem[10] = 0x0
@@ -657,7 +657,7 @@ Luckily, the author made three hints that had the first three values of the pass
 
 Running this updated script yields the final flag:
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     from z3 import *
 
     flag = [0x21, 0x43, 0x5, 0x27, 544047215, 369586174, 635441828] + [BitVec(f'flag_{i}', 64) for i in range(1)]

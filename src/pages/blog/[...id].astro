@@ -55,7 +55,11 @@ const { prev: prevPost, next: nextPost } = isSubpost
       currentPostId,
       posts
         .filter((p) => p.data.parentTitle === post.data.parentTitle)
-        .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf()),
+        .sort(
+          (a, b) =>
+            (a.data.order ?? Number.MAX_SAFE_INTEGER) -
+            (b.data.order ?? Number.MAX_SAFE_INTEGER),
+        ),
     )
   : getAdjacentPosts(currentPostId, visiblePosts)
 

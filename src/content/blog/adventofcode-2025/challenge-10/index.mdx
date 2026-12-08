@@ -35,7 +35,7 @@ order: 10
 
 ### Part 1
 
-``` /apply/ /components/
+``` text
 Just across the hall, you find a large factory. Fortunately, the Elves here have plenty of time to decorate. Unfortunately, it's because the factory machines are all offline, and none of the Elves can figure out the initialization procedure.
 
 The Elves do have the manual for the machines, but the section detailing the initialization procedure was eaten by a Shiba Inu. All that remains of the manual are some indicator light diagrams, button wiring schematics, and joltage requirements for each machine.
@@ -83,7 +83,7 @@ So, the fewest button presses required to correctly configure the indicator ligh
 Analyze each machine's indicator light diagram and button wiring schematics. What is the fewest button presses required to correctly configure the indicator lights on all of the machines?
 ```
 
-```text title="10/problem/input.txt" /apply/ /components/
+```text title="10/problem/input.txt" 
 [.#.#] (0,2,3) (1,3) {11,10,11,21}
 [..#.##] (1,2) (0,2,3) (0,2,4) (0,5) (2,3) {22,13,33,18,2,16}
 [.####..#] (0,1,7) (0,2,4,5,6,7) (2,3) (1,2,6) (1,2,5,7) (3,4,6,7) (2,7) (2,3,4,6,7) {10,187,228,38,28,192,33,218}
@@ -252,7 +252,7 @@ And why GF(2)? Since each light has only two states (on/off), pressing a button 
 
 To construct the matrix $A$ (initially set to all zeros), for each button $i$, we iterate through the indexes $j$ of the lights that are linked to the button and store 1 at $A[i][j]$.
 
-```asm title="10/solution/matrix_insertion.asm" showLineNumbers{1} /apply/ /components/
+```asm title="10/solution/matrix_insertion.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Matrix insertion
 ; Args: rdi, rsi
@@ -344,7 +344,7 @@ After applying the combination, if the `current_state` vector equals to our targ
 
 To implement this part, we iterate from 0 to $2^{vector\_size}$, test each combination with the help of `bt` instruction (to retrieve the bit at a position in a number), and count set bits using `popcnt`.
 
-```asm title="10/solution/solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="10/solution/solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Solver
 ; Args: None
@@ -414,7 +414,7 @@ solver:
 
 With all helpers introduced, we have the full solution for the first part.
 
-```asm title="10/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="10/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 
@@ -810,7 +810,7 @@ At least `411` button presses are required to correctly configure the indicator 
 
 ### Part 2
 
-``` /apply/ /components/
+``` text
 All of the machines are starting to come online! Now, it's time to worry about the joltage requirements.
 
 Each machine needs to be configured to exactly the specified joltage levels to function properly. Below the buttons on each machine is a big lever that you can use to switch the buttons from configuring the indicator lights to increasing the joltage levels. (Ignore the indicator light diagrams.)
@@ -845,7 +845,7 @@ Now that the problem shifts from switching the lights on/off to matching the req
 
 We keep the same method of constructing the matrix $A$. For vector $B$, we now have to parse the part between curly braces instead.
 
-```asm title="10/solution/vector_insertion.asm" showLineNumbers{1} /apply/ /components/
+```asm title="10/solution/vector_insertion.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Vector insertion
 ; Args: rdi
@@ -909,7 +909,7 @@ From that, the formula for getting total presses would be: `total_presses = butt
 
 However, we must pay attention to some cases where we cannot find a valid combination for the current set of parity of each joltage. If such case happens, we must fall back to the previous state by rolling back all changes made and search for a new combination for the previous state.
 
-```asm title="10/solution/solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="10/solution/solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Solver
 ; Args: None
@@ -985,7 +985,7 @@ solver:
 
 The full solution can be found below.
 
-```asm title="10/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="10/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 

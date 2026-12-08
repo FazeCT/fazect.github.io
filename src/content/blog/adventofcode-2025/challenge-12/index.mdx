@@ -35,7 +35,7 @@ order: 12
 
 ### The challenge 
 
-``` /apply/ /components/ 
+``` text 
 You're almost out of time, but there can't be much left to decorate. Although there are no stairs, elevators, escalators, tunnels, chutes, teleporters, firepoles, or conduits here that would take you deeper into the North Pole base, there is a ventilation duct. You jump in.
 
 After bumping around for a few minutes, you emerge into a large, well-lit cavern full of Christmas trees!
@@ -121,7 +121,7 @@ So, in this example, 2 regions can fit all of their listed presents.
 Consider the regions beneath each tree and the presents the Elves would like to fit into each of them. How many of the regions can fit all of the presents listed?
 ```
 
-```text title="12/problem/input.txt" /apply/ /components/
+```text title="12/problem/input.txt" 
 0:
 ###
 #.#
@@ -1164,7 +1164,7 @@ Looking at the presents, we assume that they all have an area of 3 * 3 tiles. Fo
 
 Building on that assumption, we implement the initial checker to count such cases first.
 
-```asm title="12/solution/solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="12/solution/solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Problem Solver
 ; Args: rdi
@@ -1233,7 +1233,7 @@ solver:
     ret
 ```
 
-```asm title="12/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="12/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
 

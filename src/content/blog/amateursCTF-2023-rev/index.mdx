@@ -29,7 +29,7 @@ The program prompts user for `3` numeral inputs.
 
 First input is checked using the below function:
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     _BOOL8 __fastcall check_first(unsigned __int64 input)
     {
     if ( (input & 1) != 0 )
@@ -48,7 +48,7 @@ By using some math (or even trial and error), we can easily point out that there
 
 Second input is checked using the below function:
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     _BOOL8 __fastcall check_second(unsigned __int64 input)
     {
     unsigned __int64 v2; // [rsp+8h] [rbp-10h]
@@ -69,7 +69,7 @@ Third input is used in several functions to compare first two inputs.
 
 And to solve this challenge, it is really simple to just write a script to find a 64-bit number that satisfies both constraints, and I used this script below to get it.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     for i in range(18476, 2 ** 64, 22890):
         k = bin(i).count('1')
         if 0x10 < k <= 0x14:
@@ -98,7 +98,7 @@ The input is checked like this:
 
 Knowing that, I dumped out `2` arrays and used this script to solve for the input.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     def solve(a, b):
         k = bin(b)[2:].rjust(8, '0')
         k = k[-2:] + k[:-2]
@@ -201,7 +201,7 @@ Flag is: `amateursCTF{h0pe_y0u_w3r3nt_t00_ru5ty}`
 
 For this challenge, we are given a python bytecode file. I used [pycdc](https://github.com/zrax/pycdc) as always to decompile the `.pyc` file and got this python source.
 
-```py title="src/output.py" caption="Decompiled using pycdc" showLineNumbers{1} /apply/ /components/
+```py title="src/output.py" caption="Decompiled using pycdc" showLineNumbers{1} 
     # Source Generated with Decompyle++
     # File: trick-question.pyc (Python 3.10)
 
@@ -230,7 +230,7 @@ For this challenge, we are given a python bytecode file. I used [pycdc](https://
 
 Next thing I did was taking the result of this `'A'.join(x[::-1])` and threw it in an online decoder so that we can get raw code instead of running it (a good online decoder can be found here: [CyberChef](https://gchq.github.io/CyberChef/)). I got this as a result:
 
-```py title="src/output_2.py" caption="Decoded using Cyberchef" showLineNumbers{1} /apply/ /components/
+```py title="src/output_2.py" caption="Decoded using Cyberchef" showLineNumbers{1} 
     check = lambda:None
     code = type(check.__code__)(1, 0, 0, 6, 5, 67, b'|\x00d\x00d\x01\x85\x02\x19\x00d\x02k\x03r\x0et\x00j\x01j\x02d\x03\x19\x00S\x00|\x00d\x04\x19\x00d\x05k\x03r\x1at\x00j\x01j\x02d\x03\x19\x00S\x00|\x00d\x01d\x04\x85\x02\x19\x00}\x00t\x00j\x01j\x02d\x06\x19\x00|\x00\x83\x01d\x07k\x03r0t\x00j\x01j\x02d\x03\x19\x00S\x00g\x00}\x01t\x00j\x01j\x02d\x08\x19\x00|\x00\x83\x01D\x00]\r\\\x02}\x02}\x03|\x03d\tk\x02rG|\x01\xa0\x03|\x02\xa1\x01\x01\x00q:|\x01g\x00d\n\xa2\x01k\x03rTt\x00j\x01j\x02d\x03\x19\x00S\x00|\x00\xa0\x04\xa1\x00\xa0\x05d\x0b\xa1\x01}\x00|\x00d\x0c\x19\x00d\x00d\x00d\x04\x85\x03\x19\x00d\rk\x03rlt\x00j\x01j\x02d\x03\x19\x00S\x00|\x00d\x0e\x19\x00d\x0c\x19\x00|\x00d\x0e\x19\x00d\x0e\x19\x00\x17\x00|\x00d\x0e\x19\x00d\x0f\x19\x00\x18\x00|\x00d\x0e\x19\x00d\x0e\x19\x00|\x00d\x0e\x19\x00d\x0f\x19\x00\x17\x00|\x00d\x0e\x19\x00d\x0c\x19\x00\x18\x00|\x00d\x0e\x19\x00d\x0f\x19\x00|\x00d\x0e\x19\x00d\x0c\x19\x00\x17\x00|\x00d\x0e\x19\x00d\x0e\x19\x00\x18\x00f\x03d\x10k\x03r\xa9t\x00j\x01j\x02d\x03\x19\x00S\x00t\x00j\x01j\x02d\x11\x19\x00d\x12\x83\x01\xa0\x06|\x00d\x0f\x19\x00\xa1\x01\xa0\x07\xa1\x00d\x13k\x03r\xc0t\x00j\x01j\x02d\x03\x19\x00S\x00t\x00j\x01j\x02d\x11\x19\x00d\x14\x83\x01}\x04|\x04\xa0\x08|\x00d\x0f\x19\x00\xa1\x01\x01\x00t\x00j\x01j\x02d\x15\x19\x00|\x00d\x16\x19\x00\x83\x01|\x00d\x16<\x00|\x04\xa0\t|\x00d\x16\x19\x00\xa1\x01\x01\x00|\x00d\x16\x19\x00g\x00d\x17\xa2\x01k\x03r\xf0t\x00j\x01j\x02d\x03\x19\x00S\x00|\x00d\x18\x19\x00d\x19\x17\x00d\x1ak\x03r\xfet\x00j\x01j\x02d\x03\x19\x00S\x00t\x00j\x01j\x02d\x1b\x19\x00\xa0\n|\x00d\x1c\x19\x00d\x0cd\x18\x85\x02\x19\x00d\x1d\xa1\x02|\x04\xa0\x0bd\x0cd\x1e\xa1\x02A\x00d\x1fk\x03\x90\x01r\x1dt\x00j\x01j\x02d\x03\x19\x00S\x00t\x00j\x01j\x02d\x1b\x19\x00\xa0\n|\x00d\x1c\x19\x00d\x18d \x85\x02\x19\x00d\x1d\xa1\x02|\x04\xa0\x0bd\x0cd\x1e\xa1\x02A\x00d!k\x03\x90\x01r<t\x00j\x01j\x02d\x03\x19\x00S\x00t\x00j\x01j\x02d\x1b\x19\x00\xa0\n|\x00d\x1c\x19\x00d d\x01\x85\x02\x19\x00d"\x17\x00d\x1d\xa1\x02|\x04\xa0\x0bd\x0cd\x1e\xa1\x02A\x00d#k\x03\x90\x01r]t\x00j\x01j\x02d\x03\x19\x00S\x00d\x0c}\x05|\x00d$\x19\x00D\x00]\x0b}\x02|\x05d%9\x00}\x05|\x05|\x027\x00}\x05\x90\x01qct\x00j\x01j\x02d&\x19\x00|\x05\x83\x01d\'k\x03\x90\x01r\x80t\x00j\x01j\x02d\x03\x19\x00S\x00t\x00j\x01j\x02d(\x19\x00S\x00', (None, 12, 'amateursCTF{', 'False', -1, '}', 'len', 42, 'enumerate', '_', (7, 11, 13, 20, 23, 35), b'_', 0, b'sn0h7YP', 1, 2, (160, 68, 34), '__import__', 'hashlib', '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a', 'random', 'list', 3, (49, 89, 102, 109, 108, 52), 4, b'freebie', b'0ffreebie', 'int', 5, 'little', 4294967295, 4227810561, 8, 825199122, b'\x00', 4277086886, 6, 128, 'hex', '0x29ee69af2f3', 'True', 'Did you know? pycdc can decompile marshaled code objects. Just make sure you mention the right version!'), ('id', '__self__', '__dict__', 'append', 'encode', 'split', 'sha256', 'hexdigest', 'seed', 'shuffle', 'from_bytes', 'randint'), ('input', 'underscores', 'i', 'x', 'r', 'c'), '', 'check', 3, b'\x10\x01\x0c\x01\x0c\x01\x0c\x01\x0c\x01\x14\x02\x0c\x01\x04\x02\x18\x01\x08\x01\n\x01\x02\x80\x0c\x01\x0c\x01\x0e\x02\x16\x01\x0c\x01n\x03\x0c\x01"\x02\x0c\x01\x10\x02\x0e\x01\x18\x01\x0e\x01\x10\x02\x0c\x01\x10\x02\x0c\x012\x02\x0c\x012\x02\x0c\x016\x02\x0c\x01\x04\x02\x0c\x01\x08\x01\x0c\x01\x16\x02\x0c\x01\x0c\x02', (), ())
 
@@ -243,7 +243,7 @@ Next thing I did was taking the result of this `'A'.join(x[::-1])` and threw it 
 
 There is a hint in the source above of what we should do next. which is `Did you know? pycdc can decompile marshaled code objects`. So we dump out the marshaled code object, then use `pycdc` again to decompile it.
 
-```py title="src/output_3.py" caption="Decompiled using pycdc" showLineNumbers{1} /apply/ /components/
+```py title="src/output_3.py" caption="Decompiled using pycdc" showLineNumbers{1} 
     import marshal
 
     f = open('D:/ctf/revChalls/amateursCTF/dump.txt', 'wb')
@@ -257,7 +257,7 @@ Use the below command to decompile the marshaled code object.
 
 `./pycdc -c -v 3.10 /[Replace this with your path!]/dump.txt`
 
-```py title="src/final_output.py" showLineNumbers{1} /apply/ /components/
+```py title="src/final_output.py" showLineNumbers{1} 
     # Source Generated with Decompyle++
     # File: dump.txt (Python 3.10)
 
@@ -318,7 +318,7 @@ Use the below command to decompile the marshaled code object.
 
 From this, I wrote a script to solve each part of the input.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     from Crypto.Util.number import *
     import random
 
@@ -376,7 +376,7 @@ We are provided with a binary named `headache`. Using decompilers, we can see th
 > ### What is self-modifying binary
 > * A binary that self constructs during runtime (modifies its content to turn raw data into opcodes).
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     __int64 __fastcall sub_401290(_BYTE *a1)
     {
     _DWORD *v2; // rsi
@@ -400,7 +400,7 @@ So how we gonna solve this? At first I was thinking of using `angr`, but I faile
 
 And, here is the script after all that debugging. (I also cheesed the flag and guessed it without putting all constraints in to save some time).
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     from z3 import *
 
     s = Solver()
@@ -468,7 +468,7 @@ For this problem, we have two files, `JVM.class` and `code.jvm`. View `JVM.class
 
 My way of tackling a `VM` challenge is to first, write a quick and dirty interpreter.
 
-```py title="solve/vm.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/vm.py" showLineNumbers{1} 
     vm = open("C:/Users/ADMIN/OneDrive/Desktop/temp/jvm/code.jvm", 'rb').read()
     vm = [i for i in vm]
 
@@ -589,7 +589,7 @@ My way of tackling a `VM` challenge is to first, write a quick and dirty interpr
 
 After some trials and errors, I could see that the `VM` wants an input of length `45`. I tried `amateursCTF{xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx}` as an input, and got this result.
 
-``` showLineNumbers{1} /apply/ /components/
+``` showLineNumbers{1} 
     op 43: i set to vm[26] = 44.
     op 53: ls2[0] = ls[44] = 125.
     op 12: ls2[0] -= 125.
@@ -643,7 +643,7 @@ From that, we can conclude in: `flag[i] = rol(b[i], 6) ^ c[i]`.
 
 Knowing the technique, I wrote a script to get the flag.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     def rol(a):
         k = bin(a)[2:].rjust(8, '0')
         k = k[6:] + k[:6]
@@ -677,7 +677,7 @@ Looks like the code is obfuscated, and after a while cleaning up, I renamed all 
 
 And the logic was really easy to understand after that, so here is the source code that I rewrote in `Python`.
 
-```py title="solve/problem.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/problem.py" showLineNumbers{1} 
     from Crypto.Util.number import *
 
     inp = input()
@@ -723,7 +723,7 @@ And the logic was really easy to understand after that, so here is the source co
 
 To solve that, I wrote another script to start working backwards.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     from z3 import *
     from Crypto.Util.number import *
 
@@ -774,7 +774,7 @@ Flag is: `amateursCTF{screw_scratch_llvm_we_code_by_hand_1a89c87b}`
 
 We are given a source written in `emojicode`. After a while researching the [emojicode docs](https://www.emojicode.org/docs/guides), I managed to rewrite the source code using `Python`, as below.
 
-```py title="solve/problem.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/problem.py" showLineNumbers{1} 
     from Crypto.Util.number import *
 
     egg = [[], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []]
@@ -893,7 +893,7 @@ It got more obvious when I saw this line `await fetch('./coords.json')` and that
 
 I tried to plot them in `Python` using below script.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     import numpy as np
     import matplotlib.pyplot as plt
 

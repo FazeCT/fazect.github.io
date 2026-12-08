@@ -22,7 +22,7 @@ We are given a DotNet executable to work with. Running the binary prompts us an 
 
 ![](images/lmao.png)
 
-```c# caption="Main function of the given binary" showLineNumbers{1} /apply/ /components/
+```c# caption="Main function of the given binary" showLineNumbers{1} 
   private void pictureBox1_MouseUp(object sender, EventArgs e)
   {
       Cursor cursor = new Cursor(Resources.sword_up.Handle);
@@ -57,7 +57,7 @@ The program prompts us for an input, that input will go through a simple ROL cip
 
 I debugged to get the values, and quickly wrote a script to solve it. The general idea is to modulo the value by `8` (because each character is `1` byte) to minimize the time taken.
 
-```py title="solve/part3_solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/part3_solver.py" showLineNumbers{1} 
   def rol(a, x):
       tmp = bin(a)[2:].rjust(8, '0')
       return int(tmp[x:] + tmp[:x], 2)
@@ -88,7 +88,7 @@ The check function compares our input with the XOR-decoded value being stored in
 
 ![](images/chall2_2.png)
 
-```py title="solve/part2_test.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/part2_test.py" showLineNumbers{1} 
   from pwn import xor
 
   print(xor([0x7D, 0x7E, 0xB3, 0x90, 0xF9, 0x15, 0xBA, 0xA7, 0x72, 0x68, 
@@ -111,7 +111,7 @@ Turns out, that part in `sub_140001F50()` is where we should look at. The binary
 
 The binary wants an input and it will go through the check function below.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   char __fastcall sub_180001040(__int64 a1)
   {
     int i; // [rsp+24h] [rbp-24h]
@@ -129,7 +129,7 @@ The binary wants an input and it will go through the check function below.
 
 It was relatively easy to solve, so I will just give out my script below.
 
-```py title="solve/part2_solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/part2_solver.py" showLineNumbers{1} 
   def enc(a1, a2):
       return ((a1 << (8 - a2)) | (a1 >> a2)) & 0xFF
 
@@ -156,7 +156,7 @@ I consider this one to be the hardest. The binary is actually nanomites, where t
 
 In general, the parent process wants an input from us, then it is sent to the child process by the second value of the argv. The processes communicate with each other using functions like `WaitForDebugEvent`, `GetThreadContext`, ... and through registers, like how a nanomites related challenge should work. Each time the child process encounter an `int 3` call, the parent process continues, and the parent process - having finished its job, the `eip` is changed and the flow returns to the child process and so on.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   if ( OpenMutexA(0x100000u, 0, "ASCIS_2023") ) // Patched this for child process debugging later.
     {
       parentProc(); // Parent process
@@ -218,7 +218,7 @@ Above is the main flow of the child process of the nanomites.
 
 I debugged into the function stored in `v3` variable and figured out that it was used to check the format of the input from the parent process.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   BOOL __cdecl sub_10001000(_BYTE *a1)
   {
     int v1; // edx
@@ -287,7 +287,7 @@ These will be the part that does some magic on our input, then the flow will be 
 
 Analyze the first part and the function `sub_401C50()`, we can see that this does some kind of encryption based on the system time.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   int __stdcall sub_401C50(char a1)
   {
     _DWORD *v2; // [esp+8h] [ebp-24h]
@@ -338,7 +338,7 @@ After that we are left with `XXXX-XX-XXX`, then the first character will be comp
 
 The function being called at `0xB81F82` is the checker for the second part of the license. Further debugging inside it reveals the flow, as below.
 
-``` showLineNumbers{1} /apply/ /components/
+``` showLineNumbers{1} 
   debug035:100010E7 mov     al, [edi+2]
   debug035:100010EA xor     al, [edi+1]
   debug035:100010ED mov     byte ptr [ebp+arg_0+3], al
@@ -355,7 +355,7 @@ With the `edi` register being the position in the second part of the license.
 
 Below is the part after the `int 3` call (which is being looped `4` times).
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   int __usercall sub_10001103@<eax>(int a1@<ecx>, int a2@<ebp>, char *a3@<edi>)
   {
     int result; // eax
@@ -382,7 +382,7 @@ Below is the part after the `int 3` call (which is being looped `4` times).
 
 The `ebx` this time has the value of `0xDEAD`, so we will look for that case in the parent process.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   strcpy(v16, "d0j6");
 
   case 0xDEADu:
@@ -397,7 +397,7 @@ So `v4` and `v5` contain each pair of characters in our input for the second par
 
 I wrote a script to solve this part, as below.
 
-```py title="solve/part1_solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/part1_solver.py" showLineNumbers{1} 
   buf = b'1'
   s = b'd0j6'
 
@@ -413,7 +413,7 @@ I wrote a script to solve this part, as below.
 
 For the third part, I changed `eip` to `0xB81FA4` for faster access, and debugged into the function being called at `0xB81FBC`. That function checks the third part.
 
-``` showLineNumbers{1} /apply/ /components/
+``` showLineNumbers{1} 
   debug035:10001193 loc_10001193:                           ; CODE XREF: sub_10001170+2F↓j
   debug035:10001193 movsx   ecx, byte ptr [esi+edi]
   debug035:10001197 inc     esi
@@ -440,7 +440,7 @@ For this part, `[ebp+var_4]` will contain `(edx << 8) + ecx` and `eax` will cont
 
 The `ebx` register has the value `0xBEEF`.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
   case 0xBEEFu:
     v1[179] = Context.Eax ^ 0xD6A6;
     if ( Context.Eax == 0xD6A6 )
@@ -450,7 +450,7 @@ The `ebx` register has the value `0xBEEF`.
 
 We can easily see that `((edx << 8) + ecx) ^ 0xBEEF == 0xD6A6`. To solve this, I wrote this short script below.
 
-```py title="solve/part1_solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/part1_solver.py" showLineNumbers{1} 
   for i in range(32, 127):
       for j in range(32, 127):
           if 0xD6A6 == ((i << 8) + j) ^ 0xBEEF:
@@ -462,7 +462,7 @@ The function `sub_B813E0()` will be the checker for our last part. Debugging int
 
 The hash is then compared with the long buffer in the parent process, due to the `ebx` having the value of `0xFEED`.
 
-``` showLineNumbers{1} /apply/ /components/
+``` showLineNumbers{1} 
   .text:00B81517                 mov     ebx, 0FEEDh
   .text:00B8151C                 xor     eax, eax
   .text:00B8151E                 mov     eax, [ebp+var_8]
@@ -471,7 +471,7 @@ The hash is then compared with the long buffer in the parent process, due to the
   .text:00B81527                 retn
 ```
 
-```c showLineNumbers{1} /apply/ /components/            
+```c showLineNumbers{1}             
   case 0xFEEDu:
     v9 = Context.Eax;
     v9 = hash[v3++] ^ LOBYTE(Context.Eax);

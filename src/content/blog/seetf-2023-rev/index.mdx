@@ -23,7 +23,7 @@ We are given 2 files, `decompile-me.pyc` and `output.txt`. For `decompile-me.pyc
 
 We get the following Python source to work with.
 
-```py title="src/problem.py" caption="Decompiled from Python bytecode" showLineNumbers{1} /apply/ /components/
+```py title="src/problem.py" caption="Decompiled from Python bytecode" showLineNumbers{1} 
     from pwn import xor
     with open('flag.txt', 'rb') as (f):
         flag = f.read()
@@ -44,7 +44,7 @@ We get the following Python source to work with.
 
 Quite tricky at first, but after a while, I got the flag using the script below.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     from pwn import xor
 
     with open('D:/ctf/revChalls/SEETF 2023/decompile-me/output.txt', 'rb') as f:
@@ -68,7 +68,7 @@ Flag is: `SEE{s1mP4l_D3c0mp1l3r_XDXD}`
 
 We are given an executable for this challenge. Load the executable into IDA, I immediately recognized that in `sub_140001970`, some [Postfix Expressions](https://math.oxford.emory.edu/site/cs171/postfixExpressions/) are initiated (I learned DSA at my university before). Below is the first one implemented in `sub_140001970`.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
     sub_14000F050(v2340, "2");
     sub_14000F050(v2341, "2");
     sub_14000F050(v2342, "*");
@@ -124,7 +124,7 @@ At this point, I was quite confident to conclude that each postfix expression ca
 
 Dumped out each expression, then used the below script for each expression, I got the flag.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     def evaluate_postfix(expression):
         stack = []
 
@@ -165,7 +165,7 @@ Flag is: `SEE{5w1n61n6_7hr0u6h_7h3_7r335_51e72e7f398a4fb0e3b8cg8457167552}`
 
 A VM reverse challenge with 2 files given, `cpu.py` and `woodchecker.wpk`. Analyze the given `cpu.py`, we can see that our VM supports 4 opcodes, `INC`, `INV`, `LOAD` and `CDEC`. To tackle a VM-based challenge, we should first write a script to interpret the function calls. Below are the interpreter and result with input `SEE{aaaaaaaaaaaaaaaa`.
 
-```py title="solve/vm.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/vm.py" showLineNumbers{1} 
     f = open("D:/ctf/revChalls/SEETF 2023/Woodchecker/woodchecker.wpk").readlines()
     flag = b"SEE{aaaaaaaaaaaaaaaa"
 
@@ -193,7 +193,7 @@ A VM reverse challenge with 2 files given, `cpu.py` and `woodchecker.wpk`. Analy
             print('addr -= store, addr =', addr)
 ```
 
-``` showLineNumbers{1} /apply/ /components/
+``` showLineNumbers{1} 
     addr +=1, addr = 1
     addr +=1, addr = 2
     addr +=1, addr = 3
@@ -230,7 +230,7 @@ By reading the result above, I came to some conclusions.
 
 Looking closer at the output, we can see that the part `mem[0:20]` is checked backward, from this I tried to input `SEE{aaaaaaaaaaaaaaa}` to see what happens next.
 
-``` showLineNumbers{1} /apply/ /components/
+``` showLineNumbers{1} 
     store = mem[20] >> (0) & 1, store = 1
     addr -= store, addr = 159
     store = mem[19] >> (7) & 1, store = 1
@@ -266,7 +266,7 @@ This unraveled the last part (i.e. the part that checks `mem[0:20]`). The progra
 
 From this, I wrote a script to bruteforce each character of the flag, backward.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     f = open("D:/ctf/revChalls/SEETF 2023/Woodchecker/woodchecker.wpk").readlines()
 
     base2 = 482
@@ -328,7 +328,7 @@ We are given an executable to work with. Load it in IDA, and from the bunch of f
 
 From `sub_EC1140()`, we can easily see that each character of the input is encrypted separately. Knowing that, I wrote a script to bruteforce the input (again?).
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     from pwn import *
 
     enc = 'fde5f5e12640b9860f526a9601861e752e84d866825c415549f454fe8ba3'
@@ -363,7 +363,7 @@ We are given a 64-bit ELF file to work with. Decompile it using IDA, and we are 
 
 I then greedily wrote a script to try calculating the flag, as below.
 
-```py title="solve/attempt.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/attempt.py" showLineNumbers{1} 
     from Crypto.Util.number import *
 
     # v1 = 'e7787d3f8c184210c0f99dc6ea823ab6334e2d9ae8acaa00d94eed4ef44e68ad76343fea24e2ccfb4ae358a7101e85ae23a3df24149748677b4f7b062a55ad726539dd51844efda612c38edd194d6c6b5117b569bce7a9cbc4b4bc3f73eab892b1795ca60e485aebe900fcdef242c2344d407e9d06b05e77db8c27c37552bd902a4a520f79f3e1a5e9fd3f182f5e16e117bbdbfe3225a45ce956181cc16f166a58abcbe345543709d1703acc8a27d9eaadcf1d67544ce45ce83985d1c5e45cc3a89f46faa80876f906aa444b7a520a9f1d1eec068c559b35b92f062cbae2e5bcc279c3ff93460ea04649696067854b3dd699e92992a8b883e0f4d291bbe79417d5defe75baa3c9de6cef7279d4cb19d1f40eedf90928165f3d4be915e206cdeb732f1fda3c3fd88ca089719cb3ef38c6040602625e466765c47637185605bece27a0640f42d29e78aa233735402c795b8401b70e72fae7e9bb24696b41844e24f3b197a277cf603aa25127028023de12044efa4b020202e2acdb5612e990556599d4c0f9fc37404dcf5d4ab07dc4ba8b0d0e03420a08db3e0a85faa77d2538ba11f64269e7ae049cc83e45780c0ed9f7c101dcf8dac55b5edc04a00a806f496beee6f33680eab37da22061573f8c933226b1a8e3af754ceba20c42786e78a6a30c19e46f5a7e12ce989a67ab84c79a8f3c571e32af64d031bf3b2c65538b4a19'
@@ -380,7 +380,7 @@ I did some debugging to verify my thought processs, but once again it didn't do 
 
 With that fact, I rewrote the above script to try calculating the flag.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     from Crypto.Util.number import *
 
     # v1 = 'e7787d3f8c184210c0f99dc6ea823ab6334e2d9ae8acaa00d94eed4ef44e68ad76343fea24e2ccfb4ae358a7101e85ae23a3df24149748677b4f7b062a55ad726539dd51844efda612c38edd194d6c6b5117b569bce7a9cbc4b4bc3f73eab892b1795ca60e485aebe900fcdef242c2344d407e9d06b05e77db8c27c37552bd902a4a520f79f3e1a5e9fd3f182f5e16e117bbdbfe3225a45ce956181cc16f166a58abcbe345543709d1703acc8a27d9eaadcf1d67544ce45ce83985d1c5e45cc3a89f46faa80876f906aa444b7a520a9f1d1eec068c559b35b92f062cbae2e5bcc279c3ff93460ea04649696067854b3dd699e92992a8b883e0f4d291bbe79417d5defe75baa3c9de6cef7279d4cb19d1f40eedf90928165f3d4be915e206cdeb732f1fda3c3fd88ca089719cb3ef38c6040602625e466765c47637185605bece27a0640f42d29e78aa233735402c795b8401b70e72fae7e9bb24696b41844e24f3b197a277cf603aa25127028023de12044efa4b020202e2acdb5612e990556599d4c0f9fc37404dcf5d4ab07dc4ba8b0d0e03420a08db3e0a85faa77d2538ba11f64269e7ae049cc83e45780c0ed9f7c101dcf8dac55b5edc04a00a806f496beee6f33680eab37da22061573f8c933226b1a8e3af754ceba20c42786e78a6a30c19e46f5a7e12ce989a67ab84c79a8f3c571e32af64d031bf3b2c65538b4a19'

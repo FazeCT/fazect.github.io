@@ -32,7 +32,7 @@ So I went on and tried to decompile the binary using `Binary Ninja` instead. And
 
 I wrote a simple script to get the flag.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     from malduck import rc4
 
     key = b'1\t\x81\x19\x19\x14E\x11'
@@ -70,7 +70,7 @@ with `e` and `m` are the values we get from `rand()` calls.
 
 I've been doing both `Crypto` and `Reversing`, so I quickly realized that this is just doing `RSA encryption`. So I wrote a script, with some debuggings to retrieve `rand()` values runtime, and I got the flag.
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     from Crypto.Util.number import *
     from factordb.factordb import FactorDB
 
@@ -124,7 +124,7 @@ So our problem is how to solve the cases. At first I was thinking of using `angr
 
 Below is the example of solving a case which leads to the first chunk of our flag:
 
-```py title="solve/solver.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/solver.py" showLineNumbers{1} 
     from z3 import *
     from Crypto.Util.number import *
 
@@ -188,7 +188,7 @@ Flag is: `zer0pts{kMo7UtDhqMfXhaUp0kP8MEPLPJFgKUx7YlWyyxB9POKUhegFqdNm5sXIfxk2FI
 
 Too bad I didn't solve it at the end, was really sleepy for the whole last `12` hours of the CTF, but anyway here is the interpreter me and my teammates wrote for the `VM` before I went to sleep and stopped doing it.
 
-```py title="solve/vm.py" showLineNumbers{1} /apply/ /components/
+```py title="solve/vm.py" showLineNumbers{1} 
     import decimal
     import math
 

@@ -30,7 +30,7 @@ Judging from the challenge name and the appearance of the decompiled code, we ca
 
 I will start by retyping some of the matrices to the corresponding 2D representaion.
 
-```c caption="Defined matrices within main()" showLineNumbers{1} /apply/ /components/
+```c caption="Defined matrices within main()" showLineNumbers{1} 
 _DWORD v19[24][24]; // [rsp+38h] [rbp-4BA0h] BYREF
 _DWORD v20[24][24]; // [rsp+938h] [rbp-42A0h] BYREF
 _DWORD v21[24][24]; // [rsp+1238h] [rbp-39A0h] BYREF
@@ -43,7 +43,7 @@ _DWORD v26[26][26]; // [rsp+3F38h] [rbp-CA0h] BYREF
 
 The first part of `main()` fills in the `v19[24][24]` matrix - which does not involve the use of our input, so we can just dump the result out.
 
-```c caption="" showLineNumbers{1} /apply/ /components/
+```c caption="" showLineNumbers{1} 
 for ( i = 0; i <= 11; ++i )
 {
     if ( (i & 1) != 0 )
@@ -64,7 +64,7 @@ for ( i = 0; i <= 11; ++i )
 
 The next part reads an input of length `484`, then using it to fill up the `v26[26][26]` matrix. Some of the remaining tiles are then being populated with bytes from the string `C0D3GAT3`.
 
-```c caption="" showLineNumbers{1} /apply/ /components/
+```c caption="" showLineNumbers{1} 
 __isoc99_scanf("%484[^\n]", input);
 for ( j = 2; j <= 23; ++j )
 {
@@ -85,7 +85,7 @@ for ( m = 1; m <= 24; ++m )
 
 Next, it calls a lot of functions to further calculate the matrices, then our final matrix of size `24 * 24` is compared with a target matrix starting from offset `0x5620`.
 
-```c caption="" showLineNumbers{1} /apply/ /components/
+```c caption="" showLineNumbers{1} 
 for ( ii = 0; ii <= 23; ++ii )
 {
     for ( jj = 0; jj <= 23; ++jj )
@@ -105,7 +105,7 @@ Let's resolve the functions one by one to understand how the calculating process
 
 We will start by retyping the parameters' type for easier understanding, which should result in this code:
 
-```c caption="" showLineNumbers{1} /apply/ /components/
+```c caption="" showLineNumbers{1} 
 __int64 __fastcall sub_152B(_DWORD *a1, _DWORD *a2)
 {
 __int64 result; // rax
@@ -134,7 +134,7 @@ return result;
 
 This function compresses a `26 * 26` matrix into a `24 * 24` matrix, which can be rewritten using Python like this: 
 
-```py caption="" showLineNumbers{1} /apply/ /components/
+```py caption="" showLineNumbers{1} 
 def _0x152B(matA):
     matB = [[0 for i in range(24)] for j in range(24)]
     for i in range(24):
@@ -146,7 +146,7 @@ def _0x152B(matA):
 
 ### Function at 0x191D
 
-```c caption="" showLineNumbers{1} /apply/ /components/
+```c caption="" showLineNumbers{1} 
 __int64 __fastcall sub_191D(_DWORD *a1)
 {
     __int64 result; // rax
@@ -182,7 +182,7 @@ This function does clockwise rotation on a `24 x 24` matrix. By clockwise rotati
 
 Below is the implementation of the clockwise rotation in Python.
 
-```py caption="" showLineNumbers{1} /apply/ /components/
+```py caption="" showLineNumbers{1} 
 def _0x191D(matA):
     for i in range(12): 
         for j in range(i, 23 - i):
@@ -193,7 +193,7 @@ def _0x191D(matA):
 
 ### Function at 0x1413
 
-```c caption="" showLineNumbers{1} /apply/ /components/
+```c caption="" showLineNumbers{1} 
 __int64 __fastcall sub_1413(_DWORD *a1, _DWORD *a2, _DWORD *a3)
 {
     __int64 result; // rax
@@ -219,7 +219,7 @@ __int64 __fastcall sub_1413(_DWORD *a1, _DWORD *a2, _DWORD *a3)
 
 This function multiplies two matrices of size `24 x 24` and stores the result in the third matrix, which can be rescripted into this Sage snippet:
 
-```py caption="" showLineNumbers{1} /apply/ /components/
+```py caption="" showLineNumbers{1} 
 def _0x1413(matA, matB):
     f = Zmod(0xFFFF)
     matA = matrix(f, matA)
@@ -230,7 +230,7 @@ def _0x1413(matA, matB):
 
 ### Function at 0x1769
 
-```c caption="" showLineNumbers{1} /apply/ /components/
+```c caption="" showLineNumbers{1} 
 __int64 __fastcall sub_1769(_DWORD *a1)
 {
     __int64 result; // rax
@@ -266,7 +266,7 @@ This function behaves like an opposition of the one at `0x191D` earlier - which 
 
 This is remodeled into the following Python snippet:
 
-```py caption="" showLineNumbers{1} /apply/ /components/
+```py caption="" showLineNumbers{1} 
 def _0x1769(matA):
     for i in range(12):
         for j in range(i, 23 - i):
@@ -277,7 +277,7 @@ return matA
 
 ### Function at 0x1249 and 0x132E
 
-```c caption="" showLineNumbers{1} /apply/ /components/
+```c caption="" showLineNumbers{1} 
 __int64 __fastcall sub_1249(_DWORD *a1, _DWORD *a2, _DWORD *a3)
 {
     __int64 result; // rax
@@ -298,7 +298,7 @@ __int64 __fastcall sub_1249(_DWORD *a1, _DWORD *a2, _DWORD *a3)
 
 This function adds two matrices of size `24 x 24` and stores the result in the third matrix.
 
-```py caption="" showLineNumbers{1} /apply/ /components/
+```py caption="" showLineNumbers{1} 
 def _0x1249(matA, matB):
     f = Zmod(0xFFFF)
     matA = matrix(f, matA)
@@ -313,7 +313,7 @@ Also, the function at `0x132E` behaves the same with the above one, so I will us
 
 Having analyzed (almost) everything, I proceed to write the following Sage code to reimplement the whole problem:
 
-```py title="codematrix/problem.py" caption="The actual challenge" showLineNumbers{1} /apply/ /components/
+```py title="codematrix/problem.py" caption="The actual challenge" showLineNumbers{1} 
 from sage.all import *
 
 inp = b"a" * 484 # placeholder
@@ -404,7 +404,7 @@ assert res == target
 
 The only thing left is to reverse the operations one by one to solve for the input, and here is the solution:
 
-```py title="codematrix/solve.py" caption="The solution" showLineNumbers{1} /apply/ /components/
+```py title="codematrix/solve.py" caption="The solution" showLineNumbers{1} 
 from sage.all import *
 
 def _0x152B(matA):
@@ -497,14 +497,14 @@ mat2 = Matrix(f, mat2).T
 print(bytes(a.solve_right(mat2).list()).decode())
 ```
 
-``` /apply/ /components/
+``` text
 $ sage solve.py 
 C0DEGATE 1s a gl0ba1 internationa1 hacking d3f3ns3 competition and 5ecurity conference. Held annually since 2008, C0D3GAT3 is known as the Olympics for hackers, wh3re hack3rs and security 3xperts from around the world gath3r t0 c0mpet3 for the title of the w0rld's best hack3r. In addition to fierce competition among tru3 white-hat hackers, a juni0r division is also he1d, s3rv1ng as a p1atform f0r discover1ng talented 1ndividuals 1n th3 fi3ld of cyb3rsecurity. You are good hacker.
 ```
 
 Input the above string yields us the flag for this challenge.
 
-``` /apply/ /components/
+``` text
                       ·£C
                      Ì0££0½
                    ¼00VVV0££{
@@ -549,7 +549,7 @@ First blood for `BKISC` 🩸!
 
 The given binary implements a client that uses `Golang grpc` to communicate with a server at `3.37.15.100:50051`. Running the binary, we get this output:
 
-``` /apply/ /components/
+``` text
 __________                __
 \______   \_______  _____/  |_  ____  ______ ______
  |     ___/\_  __ \/  _ \   __\/  _ \/  ___//  ___/
@@ -591,7 +591,7 @@ What secret do you want to read?
 
 ### Basic program flow
 
-```c caption="" showLineNumbers{1} /apply/ /components/
+```c caption="" showLineNumbers{1} 
 v125.str = (uint8 *)"Enter the server address: (server:port)\n> ";
 v125.len = 42LL;
 v105.array = 0LL;
@@ -608,7 +608,7 @@ Finally, the server returns a list of secrets and their access level requirement
 
 ### Function auth_GenerateAuthData()
 
-```c caption="" showLineNumbers{1} /apply/ /components/
+```c caption="" showLineNumbers{1} 
 void __golang protoss_58_internal_auth_GenerateAuthData(string_0 username, int32 flag, string_0 _r0)
 {
   // variables' definitions
@@ -632,17 +632,17 @@ void __golang protoss_58_internal_auth_GenerateAuthData(string_0 username, int32
 
 Let's analyze how a token is generated within this function.
 
-```c caption="The function call" /apply/ /components/
+```c caption="The function call" 
 void __golang protoss_58_internal_auth_GenerateAuthData(string_0 username, int32 flag, string_0 _r0)
 ```
 
-```c caption="" showLineNumbers{1} /apply/ /components/
+```c caption="" showLineNumbers{1} 
 v116.tab = (internal_abi_ITab *)&byte_975D1A;
 v116.data = &unk_5;
 protoss_58_internal_auth_GenerateAuthData((string_0)v116, 1, v17);
 ```
 
-```/apply/ /components/
+```
 .rodata:0000000000975D1A ; const uint8 byte_975D1A
 .rodata:0000000000975D1A byte_975D1A     db 'g', 'u', 'e', 's', 't'
 .rodata:0000000000975D1A       
@@ -652,7 +652,7 @@ The first parameter of the function requires a username, which is being read fro
 
 The second parameter requires an `int32` value. The original code has the function called with value `1`.
 
-```/apply/ /components/
+```
 .text:000000000081023B                 mov     [user+8], rcx   ; username
 .text:000000000081023F                 mov     ecx, [rsp+70h+flag]
 .text:0000000000810246                 mov     [user+18h], ecx ; value
@@ -665,7 +665,7 @@ The object that has the username and the value is then marshaled using [proto.Ma
 
 To simulate the process, we can either debug and see the return value of the function, or use the following Python code and proto definition.
 
-```proto3 showLineNumbers{1} title="protoss_58/message.proto" /apply/ /components/
+```proto3 showLineNumbers{1} title="protoss_58/message.proto" 
 syntax = "proto3";
 
 message user {
@@ -674,11 +674,11 @@ message user {
 }
 ```
 
-```bash /apply/ /components/
+```bash 
 $ protoc --python_out=. message.proto
 ```
 
-```py showLineNumbers{1} /apply/ /components/
+```py showLineNumbers{1} 
 from message_pb2 import user
 
 obj = user()
@@ -692,7 +692,7 @@ The function then generates a random number, which is used as a `seed` within th
 
 Inside the `ShuffleBase58Alphabet()` function, the `seed` is used to generate another random number - to shuffle the to-be-used alphabet.
 
-```c showLineNumbers{1} /apply/ /components/
+```c showLineNumbers{1} 
 void __golang protoss_58_pkg_utils_ShuffleBase58Alphabet(int64 seed, string_0 _r0)
 {
     // variables definition
@@ -725,13 +725,13 @@ void __golang protoss_58_pkg_utils_ShuffleBase58Alphabet(int64 seed, string_0 _r
 
 First, the original alphabet is loaded into an array. Then, `rand.Intn(i + 1)` is called to generate a random number for shuffling the alphabet, using this formula:
 
-```go /apply/ /components/
+```go 
 alphabet[i], alphabet[rand.Intn(i + 1)] = alphabet[rand.Intn(i + 1)], alphabet[i]
 ```
 
 Knowing the algorithm, we can write a golang script to generate a base58 alphabet for a specific seed:
 
-```go showLineNumbers{1} /apply/ /components/
+```go showLineNumbers{1} 
 package main
 
 import (
@@ -826,7 +826,7 @@ Focus on some of the checks in this function, we can see that to get access leve
 
 Using the previously implemented scripts, we can forge a token that satisfies these requirements.
 
-```py showLineNumbers{1} /apply/ /components/
+```py showLineNumbers{1} 
 from message_pb2 import user
 
 obj = user()
@@ -842,7 +842,7 @@ Using the alphabet that is generated from the seed `0x1337`, we can base58 encod
 
 That should give us this token: `HHnNZmYWpNmZszuUZ8Eu.1337`. Let's try to replace it into our client and see if we can read the location of the flag.
 
-```py showLineNumbers{1} /apply/ /components/
+```py showLineNumbers{1} 
 from pwn import *
 
 bp = 0x810E45
@@ -871,7 +871,7 @@ io.sendline(b'10')
 io.interactive()
 ```
 
-``` /apply/ /components/
+``` text
 1
 
 Idx Secret Titles                         Access Level
@@ -899,7 +899,7 @@ This function verifies a hidden string of length `18`, perhaps to query for the 
 
 The process of checking the string is fairly simple, here is the reimplementation in Python of the checker.
 
-```py title="protoss_58/checker.py" showLineNumbers{1} /apply/ /components/
+```py title="protoss_58/checker.py" showLineNumbers{1} 
 def rol(x, n):
     return ((x << n) | (x >> (8 - n))) & 0xFF
 
@@ -927,7 +927,7 @@ assert enc == b'lScv9oQ6VgELTPBdHnxp9dND'
 
 We can reverse the operations to solve for an input, like so:
 
-```py title="protoss_58/solve.py" showLineNumbers{1} /apply/ /components/
+```py title="protoss_58/solve.py" showLineNumbers{1} 
 from itertools import product
 
 def ror(x, n):
@@ -968,7 +968,7 @@ Now we have a working token `HHnNZmYWpNmZszuUZ8Eu.1337` and the hidden value `My
 
 Looking into the `FlagRequest` struct, we can see how to construct an object for the request.
 
-```c /apply/ /components/
+```c 
 struct __attribute__((aligned(8))) protoss_58_pkg_api_v1_FlagRequest
 {
     ...
@@ -980,7 +980,7 @@ struct __attribute__((aligned(8))) protoss_58_pkg_api_v1_FlagRequest
 
 Also, we should see how the flag is returned too - which is defined in `FlagResponse` struct.
 
-```c /apply/ /components/
+```c 
 struct __attribute__((aligned(8))) protoss_58_pkg_api_v1_FlagResponse
 {
     ...
@@ -994,7 +994,7 @@ Lastly, we have to check how the service is defined. Notice the two endpoints `/
 
 To get the flag, we create the following proto:
 
-```proto3 title="protoss_58/final.proto" showLineNumbers{1} /apply/ /components/
+```proto3 title="protoss_58/final.proto" showLineNumbers{1} 
 syntax = "proto3";
 
 package secret;
@@ -1018,12 +1018,12 @@ message FlagResponse {
 
 Then, use [grpcurl](https://github.com/fullstorydev/grpcurl) to query for the flag:
 
-```bash /apply/ /components/
+```bash 
 $ grpcurl -plaintext -d '{"token":"HHnNZmYWpNmZszuUZ8Eu.1337", "hidden":"My_1ife_F0r_Aiur!!"}' -proto final.proto 3.37.15.100:50051 secret.SecretService/Flag
 ```
 
 
-``` /apply/ /components/
+``` text
 {
   "status": 1,
   "flag": "codegate2025{c04d0a087f91f6a254b607eea68e12b91529f6b0d6f626a3773df31748661243}"

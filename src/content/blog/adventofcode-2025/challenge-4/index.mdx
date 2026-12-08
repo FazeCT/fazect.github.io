@@ -35,7 +35,7 @@ order: 4
 
 ### Part 1
 
-``` /apply/ /components/
+``` text
 You ride the escalator down to the printing department. They're clearly getting ready for Christmas; they have lots of large rolls of paper everywhere, and there's even a massive printer in the corner (to handle the really big print jobs).
 
 Decorating here will be easy: they can make their own decorations. What you really need is a way to get further into the North Pole base while the elevators are offline.
@@ -75,7 +75,7 @@ x.x.@@@.x.
 Consider your complete diagram of the paper roll locations. How many rolls of paper can be accessed by a forklift?
 ```
 
-```text title="4/problem/input.txt" /apply/ /components/
+```text title="4/problem/input.txt" 
 @..@@.@.@@@....@@..@@@.@@@@@@..@..@@.@.@@.@@...@.@.@...@@.....@..@@.@@@@.@@@.@@@..@.@@@@@@.@@@@@@@@@@...@@..@..@@.@@@@@@..@@@...@.@@@@@@
 @.@@.@@@@@@..@.@@@@.@@@@@@.@.@@@@..@@@@@@@@.@.@@@...@.@@@@@@..@..@.@@@.@@@@.@@@@.@@@@@@@@@@@..@@@@@@.@@.@@.@.@@@@.@@@@@@@@@@...@.@@.....
 @@.@@@@@.@.@@.@@@@@@@@..@@@@@.@@.@@.@@@@.@..@@@.@.@@@@@@@@.@.@@@@@@@@@@@...@@@@@@.@@@@@@@.@@@@.@@.@@.@@.@@.@@.@@@..@@..@@.@@@@@@.....@.@
@@ -277,7 +277,7 @@ The trick here is that if we use `jge` instead of `jae` - in case either `r8` or
 
 The rest of `solver` component is implemented like so: 
 
-```asm title="4/solution/solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="4/solution/solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Solver
 ; Args: rdi, rsi
@@ -373,7 +373,7 @@ solver:
 
 And finally together with the rest of the file, we have the working solution for the challenge.
 
-```asm title="4/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="4/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
     dir_x db 0, 0, 1, 1, -1, 1, -1, -1 
@@ -580,7 +580,7 @@ The result of this puzzle is `1395`.
 
 ### Part 2
 
-``` /apply/ /components/
+``` text
 Now, the Elves just need help accessing as much of the paper as they can.
 
 Once a roll of paper can be accessed by a forklift, it can be removed. Once a roll of paper is removed, the forklifts might be able to access more rolls of paper, which they might also be able to remove. How many total rolls of paper could the Elves remove if they keep repeating this process?
@@ -716,7 +716,7 @@ TL;DR: Every time a roll of paper is accessible by the forklift, we remove such 
 
 To solve this problem is a very easy task. We just need to update our previous solver logic to loop until no more roll of paper is accessible, while replacing each to-be-removed roll of paper with `.` to indicate an empty position.
 
-```asm title="4/solution/solver.asm" showLineNumbers{1} /apply/ /components/
+```asm title="4/solution/solver.asm" showLineNumbers{1} 
 ; ----------------------------------------------------------------------
 ; Component: Solver
 ; Args: rdi, rsi
@@ -820,7 +820,7 @@ solver:
 
 This results in the following update full solution.
 
-```asm title="4/solution/solve.asm" showLineNumbers{1} /apply/ /components/
+```asm title="4/solution/solve.asm" showLineNumbers{1} 
 section .data
     filename db "../problem/input.txt", 0
     dir_x db 0, 0, 1, 1, -1, 1, -1, -1 
