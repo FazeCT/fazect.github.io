@@ -161,10 +161,25 @@
 
           /* For code blocks with line numbers */
           &[data-line-numbers] {
+            --line-number-width: 4ch;
+
+            &[data-line-numbers-max-digits='1'] {
+              --line-number-width: 1ch;
+            }
+
+            &[data-line-numbers-max-digits='2'] {
+              --line-number-width: 2ch;
+            }
+
+            &[data-line-numbers-max-digits='3'] {
+              --line-number-width: 3ch;
+            }
+
             > [data-line]::before {
               counter-increment: line;
               content: counter(line);
-              @apply mr-4 inline-block w-4 text-right text-muted-foreground;
+              width: var(--line-number-width);
+              @apply mr-4 inline-block text-right text-muted-foreground;
             }
           }
 
