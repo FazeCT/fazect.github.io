@@ -1,0 +1,1065 @@
+---
+title: 'Advent of Code 2026 using WebAssembly? Day 8: Word Pass'
+description: 'A collection of writeups on ALL Advent of Code 2026 challenges using WebAssembly.'
+date: 2026/12/12
+tags: ['writeup', 'programming']
+image: '../images/day8.png'
+authors: ['fazect']
+hidden: true
+tableOfContentsTitle: "Advent of Code 2026"
+tableOfContents:
+  - { depth: 3, slug: '/blog/adventofcode-2026#overview', text: 'Overview', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#preparation', text: 'Preparation', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#challenges', text: 'Challenges', subheadings: [
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-1', text: 'Day 1: Dusty Shed', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-2', text: 'Day 2: Fulminating Farmland', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-3', text: 'Day 3: Foggy Forest', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-4', text: 'Day 4: Perilous Pier', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-5', text: 'Day 5: Rhythmic Factory', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-6', text: 'Day 6: Obscured Airfield', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-7', text: 'Day 7: Lava Flows', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-8', text: 'Day 8: Word Pass', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-9', text: 'Day 9: Peaceful Parlor', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-10', text: 'Day 10: Icy Expanse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-11', text: 'Day 11: Sprawling Warehouse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-12', text: 'Day 12: Unfathomable Workshop', subheadings: [] }
+    ] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#in-a-nutshell', text: 'In a nutshell', subheadings: [] }
+activeSlug: '/blog/adventofcode-2026/challenge-8'
+parentTitle: 'Advent of Code 2026 using WebAssembly?'
+parentSlug: '/blog/adventofcode-2026'
+order: 8
+---
+
+## Day 8: Word Pass
+
+### Part 1
+
+```text
+This mountain pass is the only entrance to a large underground neutrino collector, and so the Elves made sure to put a dedicated train station here for easy neutrino transportation.
+
+To access the facility, you need to know a special word which acts as the password for the pass. The pass password word used to be too easy to guess, so now the Elves instead generate it anticryptographically from a seed and some parameters (your puzzle input). Once generated, you can pass the pass password word challenge by passing the pass password word to the pass facility warden.
+
+The seed is a small string of letters that act as the starting point for the string extension algorithm. The algorithm lets you generate a much longer string of letters from the seed. The parameters tell you which letters in the much longer string are the actual password.
+
+The algorithm extends the seed into a much longer string over a series of steps. Each step takes the string from the previous step as input and produces a new, longer string. (On step 1, there is no previous step, and so its input is the seed.)
+
+On each step N (starting with N=1), find the N letters that start from the Nth letter in the string, and copy those letters in the reverse order to the end of the string. So, step 1 would use just the first letter of the string, step 2 would use the 2 letters starting with the 2nd letter in the string, step 3 would use the 3 letters starting with the 3rd letter in the string, and so on.
+
+For example, suppose you had the following situation:
+Seed: abcde
+Password start: 60
+Password length: 8
+
+First, use the algorithm to extend the seed until it is long enough to contain the password. In this diagram, ^ points at the letters that are about to be copied, and v points at where those letters ended up (in reverse order) after that step completed:
+
+Step 1:
+abcde
+^    v
+abcdea
+
+Step 2:
+abcdea
+ ^^   vv
+abcdeacb
+
+Step 3:
+abcdeacb
+  ^^^   vvv
+abcdeacbedc
+
+Step 4:
+abcdeacbedc
+   ^^^^    vvvv
+abcdeacbedccaed
+
+Step 5:
+abcdeacbedccaed
+    ^^^^^      vvvvv
+abcdeacbedccaedebcae
+
+Step 6:
+abcdeacbedccaedebcae
+     ^^^^^^         vvvvvv
+abcdeacbedccaedebcaecdebca
+
+Step 7:
+abcdeacbedccaedebcaecdebca
+      ^^^^^^^             vvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebc
+
+Step 8:
+abcdeacbedccaedebcaecdebcaaccdebc
+       ^^^^^^^^                  vvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb
+
+Step 9:
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb
+        ^^^^^^^^^                        vvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde
+
+Step 10:
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde
+         ^^^^^^^^^^                               vvvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+
+Step 11:
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+          ^^^^^^^^^^^                                       vvvvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
+
+Once the string is long enough to contain the password, it can be read from the string based on the "Password start" and "Password length" parameters:
+
+Password starting at 60th letter, 8 letters long:
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
+                                                           ^^^^^^^^
+So, in this example, the password is dceacbed.
+
+Using the seed, password start, and password length given to you by the Elves, what is the password?
+```
+
+```text title="8/problem/input.txt" 
+Seed: mrsnwqfb
+Password start: 1631
+Password length: 16
+```
+
+Finally a challenge that requires little to no input parsing :(
+
+The first part of this challenge is pretty straightforward with a naïve solution: Apply the steps until the string is long enough to derive our password. There is not much to explain about the solution, so here is the solver.
+
+```wasm title="8/solution/solve1.wat" showLineNumbers{1} 
+(memory (export "memory") 2)
+;; 0 input 
+;; 1 password + current end ptr
+
+(func $parse_seed (param $start i32) (param $end i32)
+  (local $pw_ptr i32)
+  
+  i32.const 0x10000 
+  local.set $pw_ptr
+
+  loop $init_pw 
+    local.get $start 
+    local.get $end
+    i32.lt_u 
+    if 
+      local.get $pw_ptr
+      local.get $start 
+      i32.load8_u
+      i32.store8
+      
+      local.get $pw_ptr 
+      i32.const 1 
+      i32.add 
+      local.set $pw_ptr
+
+      local.get $start 
+      i32.const 1 
+      i32.add 
+      local.set $start
+      br $init_pw
+    end
+  end
+
+  i32.const 0x20000
+  i32.const 4
+  i32.sub 
+
+  local.get $pw_ptr 
+  i32.store
+)
+
+(func $atoi (param $start i32) (param $end i32) (result i32)
+  (local $res i32)
+
+  loop $loop1
+    local.get $start 
+    local.get $end
+    i32.lt_u 
+    if 
+      local.get $start
+      i32.load8_u
+      i32.const 48
+      i32.sub
+
+      local.get $res 
+      i32.const 10 
+      i32.mul
+      i32.add
+      local.set $res
+
+      local.get $start
+      i32.const 1
+      i32.add
+      local.set $start
+      br $loop1
+    end
+  end
+
+  local.get $res
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i32 i32)
+  (local $i i32)
+  (local $start i32)
+  (local $chr i32)
+
+  (local $pw_start i32)
+  (local $pw_len i32)
+
+  (local $wnd_len i32)
+  (local $ptr_pw_start i32)
+  (local $ptr_pw_end i32)
+  (local $tmp_ptr i32)
+
+  block $done_seed  
+    loop $get_seed
+      local.get $i 
+      local.get $len 
+      i32.lt_u 
+      if 
+      local.get $ptr 
+      local.get $i 
+      i32.add 
+      i32.load8_u 
+      local.set $chr 
+
+      local.get $chr
+      i32.const 58 ;; :
+      i32.eq 
+      if 
+        local.get $i 
+        i32.const 2 
+        i32.add
+        local.set $start 
+      end 
+
+      local.get $chr 
+      i32.const 10 
+      i32.eq 
+      if 
+        local.get $ptr
+        local.get $start
+        i32.add 
+
+        local.get $ptr 
+        local.get $i 
+        i32.add 
+
+        call $parse_seed
+
+        local.get $i 
+        i32.const 1
+        i32.add 
+        local.set $i 
+
+        br $done_seed
+      end
+
+      local.get $i 
+      i32.const 1
+      i32.add 
+      local.set $i 
+      br $get_seed
+      end
+    end
+  end
+
+  block $done_pw_start 
+    loop $get_pw_start 
+      local.get $i 
+      local.get $len 
+      i32.lt_u 
+      if 
+      local.get $ptr 
+      local.get $i 
+      i32.add 
+      i32.load8_u 
+      local.set $chr 
+
+      local.get $chr
+      i32.const 58 ;; :
+      i32.eq 
+      if 
+        local.get $i 
+        i32.const 2 
+        i32.add
+        local.set $start 
+      end 
+
+      local.get $chr 
+      i32.const 10 
+      i32.eq 
+      if 
+        local.get $ptr
+        local.get $start
+        i32.add 
+
+        local.get $ptr 
+        local.get $i 
+        i32.add 
+
+        call $atoi
+        i32.const 1
+        i32.sub
+        local.set $pw_start
+
+        local.get $i 
+        i32.const 1
+        i32.add 
+        local.set $i
+
+        br $done_pw_start
+      end
+
+      local.get $i 
+      i32.const 1
+      i32.add 
+      local.set $i 
+      br $get_pw_start
+      end
+    end
+  end 
+
+  block $done_pw_len
+    loop $get_pw_len
+      local.get $i 
+      local.get $len 
+      i32.lt_u 
+      if 
+      local.get $ptr 
+      local.get $i 
+      i32.add 
+      i32.load8_u 
+      local.set $chr 
+
+      local.get $chr
+      i32.const 58 ;; :
+      i32.eq 
+      if 
+        local.get $i 
+        i32.const 2 
+        i32.add
+        local.set $start 
+
+        local.get $ptr
+        local.get $start
+        i32.add 
+
+        local.get $ptr
+        local.get $len
+        i32.add 
+
+        call $atoi
+        local.set $pw_len 
+        br $done_pw_len
+      end 
+
+      local.get $i 
+      i32.const 1
+      i32.add 
+      local.set $i 
+      br $get_pw_len
+      end
+    end
+  end 
+
+  i32.const 1 
+  local.set $wnd_len
+
+  i32.const 0x10000
+  local.set $ptr_pw_start 
+
+  i32.const 0x20000
+  i32.const 4
+  i32.sub 
+  i32.load 
+  local.set $ptr_pw_end 
+
+  loop $gen_pw 
+    local.get $ptr_pw_end
+    i32.const 0x10000
+    local.get $pw_start
+    local.get $pw_len 
+    i32.add 
+    i32.add
+    i32.lt_u
+    if 
+      local.get $ptr_pw_start 
+      local.get $wnd_len 
+      i32.add 
+      local.set $tmp_ptr 
+
+      loop $paste_chr 
+        local.get $tmp_ptr 
+        local.get $ptr_pw_start 
+        i32.gt_u 
+        if 
+          local.get $tmp_ptr 
+          i32.const 1
+          i32.sub 
+          local.set $tmp_ptr
+
+          local.get $ptr_pw_end 
+          local.get $tmp_ptr 
+          i32.load8_u 
+          i32.store8
+
+          local.get $ptr_pw_end 
+          i32.const 1 
+          i32.add
+          local.set $ptr_pw_end
+          br $paste_chr
+        end
+      end 
+
+      local.get $ptr_pw_start 
+      i32.const 1 
+      i32.add 
+      local.set $ptr_pw_start
+
+      local.get $wnd_len
+      i32.const 1
+      i32.add 
+      local.set $wnd_len
+      br $gen_pw
+    end 
+  end
+ 
+  i32.const 0x10000
+  local.get $pw_start
+  i32.add
+
+  local.get $pw_len
+)
+```
+
+The required password is  `swnsfqwnmbfqwrwn`.
+
+### Part 2
+
+```text
+The pass facility warden says the pass password word does not pass. The Elves look worried for a moment, but then realize they forgot to tell you about a recent change to the security protocol:
+
+You need to add 100000000000000 to the "Password start" value.
+
+So, using the same example as before:
+Seed: abcde
+Password start: 60
+Password length: 8
+
+The actual password start value you would need to use in this example is 100000000000060. After running the string extension algorithm a bit longer, you can find the correct password in the extended string by looking at the 8 letters starting with the 100000000000060th letter: edebcaac.
+
+Add 100000000000000 to your password start. What is the new password?
+```
+
+OK now the problem gets more interesting, as the naïve solution definitely fails within ordinary time and space constraints.
+
+It is easy to observe that: Every character being appended to the string originates from the seed. Thus, it is possible to map the $100000000000000^{th}$ character, for instance, with the origin in the seed.
+
+Let's start with an easy observation. Let $s$ be the seed length. Step $n$ would append $n$ more characters to the current string. Before step $n$, the previous modifications have added a total of $1 + 2 + ... + (n - 1)$ characters to the string.
+
+Thus, the block appended by step $n$ starts from offset (with 0-based indexing):
+
+$$
+\mathrm{extend}(n, s) = s + 1 + 2 + ... + (n - 1) = s + \frac{n \cdot (n - 1)}{2}
+$$
+
+This code does exactly what was described here.
+
+```wasm showLineNumbers{1}
+(func $apply_formula (param $val i64) (param $seed_len i32) (result i64)
+  ;; seed_len + res * (res - 1) // 2
+  local.get $val
+  i64.const 1
+  i64.sub 
+  local.get $val 
+  i64.mul
+  i64.const 2 
+  i64.div_u 
+  local.get $seed_len 
+  i64.extend_i32_u
+  i64.add
+)
+```
+
+The next step is to find out which step wrote the password character we need to derive. Call the position $p$, then the corresponding step will be the largest $n$ with $\mathrm{extend}(n, s) \le p$. This is solvable with a simple [binary search](https://en.wikipedia.org/wiki/Binary_search) approach. Below is the pseudocode for our version of binary search for the step.
+
+```text showLineNumbers{1}
+extend(n, seed_len):
+    return seed_len + n × (n − 1) // 2
+
+binary_search(pos, seed_len):
+    l ← 1
+    r ← 2
+
+    while extend(r, seed_len) ≤ pos:
+        l ← r
+        r ← 2 × r
+
+    while l + 1 < r:
+        m ← l + (r − l) // 2
+
+        if extend(m, seed_len) ≤ pos:
+            l ← m
+        else:
+            r ← m
+
+    return l
+```
+
+This below is the same algorithm, WebAssembly version.
+
+```wasm showLineNumbers{1}
+(func $bin_search (param $pos i64) (param $seed_len i32) (result i64)
+  (local $res i64)
+  (local $l i64)
+  (local $r i64)
+  (local $m i64)
+  (local $tmp i64)
+
+  i64.const 1
+  local.set $l 
+
+  i64.const 2 
+  local.set $r 
+
+  loop $init_bound
+    local.get $r 
+    local.get $seed_len
+    call $apply_formula 
+    local.get $pos 
+    i64.le_u 
+    if 
+      local.get $r 
+      local.set $l 
+
+      local.get $r 
+      i64.const 2 
+      i64.mul 
+      local.set $r
+      br $init_bound
+    end 
+  end
+
+  loop $search
+    local.get $l 
+    i64.const 1
+    i64.add 
+
+    local.get $r 
+    i64.lt_u 
+    if 
+      local.get $r 
+      local.get $l 
+      i64.sub 
+      i64.const 2 
+      i64.div_u
+      local.get $l 
+      i64.add 
+      local.set $m
+      
+      local.get $m 
+      local.get $seed_len
+      call $apply_formula
+      local.get $pos 
+      i64.le_u 
+      if 
+        local.get $m 
+        local.set $l
+      else
+        local.get $m 
+        local.set $r
+      end 
+      br $search
+    end
+  end 
+
+  local.get $l
+)
+```
+
+Now, we need to figure out a way to map the required password positions with indexes in the seed. We do so by applying reduction until the position matches with one in the seed.
+
+How? Step $n$ reads from indexes $n-1$ through $2n-2$ in the string. Since the extension is in reverse, the first character in the new block maps with index $2n-2$, then the second maps with $2n-3$, and so on. Now, combine this with the extend formula earlier, we have:
+
+$$
+p_{prev} = 2n - 2 - (p_{next} - \mathrm{extend}(n, s))
+$$
+
+Since we know $p_{next}$ and $n = \mathrm{binary\_search}(p_{next}, s)$, we can keep on reducing until $p_{prev}$ points to a character in the seed. That same character will be the derived password character at the index we need.
+
+```wasm showLineNumbers{1}
+(func $solve (param $pw_pos i64) (param $mem_idx i32) (param $seed_len i32)
+  (local $tmp i64)
+
+  loop $reduce_pos 
+    local.get $pw_pos 
+    local.get $seed_len 
+    i64.extend_i32_u
+    i64.ge_u
+    if
+      local.get $pw_pos 
+      local.get $seed_len
+      call $bin_search
+      local.set $tmp 
+
+      ;; new_pos = 2 * tmp - 2 - old_pos + formula(tmp)
+      local.get $tmp
+      i64.const 2 
+      i64.mul 
+      
+      i64.const 2 
+      i64.sub 
+
+      local.get $pw_pos 
+      i64.sub 
+
+      local.get $tmp 
+      local.get $seed_len 
+      call $apply_formula 
+      i64.add 
+
+      local.set $pw_pos
+       
+      br $reduce_pos
+    end
+  end
+
+  ;; pw[mem_idx] = seed[pos]
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+  local.get $mem_idx 
+  i32.add
+
+  i32.const 0x10000
+  local.get $pw_pos 
+  i32.wrap_i64
+  i32.add
+  i32.load8_u
+
+  i32.store8
+)
+```
+
+Now that we have all components, we can craft the full solver as below.
+
+```wasm title="8/solution/solve2.wat" showLineNumbers{1}
+(memory (export "memory") 3)
+;; 0 input 
+;; 1 seed
+;; 2 password
+
+(func $parse_seed (param $start i32) (param $end i32) (result i32)
+  (local $pw_ptr i32)
+  
+  i32.const 0x10000 
+  local.set $pw_ptr
+
+  loop $init_pw 
+    local.get $start 
+    local.get $end
+    i32.lt_u 
+    if 
+      local.get $pw_ptr
+      local.get $start 
+      i32.load8_u
+      i32.store8
+      
+      local.get $pw_ptr 
+      i32.const 1 
+      i32.add 
+      local.set $pw_ptr
+
+      local.get $start 
+      i32.const 1 
+      i32.add 
+      local.set $start
+      br $init_pw
+    end
+  end
+
+  local.get $pw_ptr 
+  i32.const 0x10000
+  i32.sub
+)
+
+(func $atoi (param $start i32) (param $end i32) (result i32)
+  (local $res i32)
+
+  loop $loop1
+    local.get $start 
+    local.get $end
+    i32.lt_u 
+    if 
+      local.get $start
+      i32.load8_u
+      i32.const 48
+      i32.sub
+
+      local.get $res 
+      i32.const 10 
+      i32.mul
+      i32.add
+      local.set $res
+
+      local.get $start
+      i32.const 1
+      i32.add
+      local.set $start
+      br $loop1
+    end
+  end
+
+  local.get $res
+)
+
+(func $apply_formula (param $val i64) (param $seed_len i32) (result i64)
+  ;; seed_len + res * (res - 1) // 2
+  local.get $val
+  i64.const 1
+  i64.sub 
+  local.get $val 
+  i64.mul
+  i64.const 2 
+  i64.div_u 
+  local.get $seed_len 
+  i64.extend_i32_u
+  i64.add
+)
+
+(func $bin_search (param $pos i64) (param $seed_len i32) (result i64)
+  (local $res i64)
+  (local $l i64)
+  (local $r i64)
+  (local $m i64)
+  (local $tmp i64)
+
+  i64.const 1
+  local.set $l 
+
+  i64.const 2 
+  local.set $r 
+
+  loop $init_bound
+    local.get $r 
+    local.get $seed_len
+    call $apply_formula 
+    local.get $pos 
+    i64.le_u 
+    if 
+      local.get $r 
+      local.set $l 
+
+      local.get $r 
+      i64.const 2 
+      i64.mul 
+      local.set $r
+      br $init_bound
+    end 
+  end
+
+  loop $search
+    local.get $l 
+    i64.const 1
+    i64.add 
+
+    local.get $r 
+    i64.lt_u 
+    if 
+      local.get $r 
+      local.get $l 
+      i64.sub 
+      i64.const 2 
+      i64.div_u
+      local.get $l 
+      i64.add 
+      local.set $m
+      
+      local.get $m 
+      local.get $seed_len
+      call $apply_formula
+      local.get $pos 
+      i64.le_u 
+      if 
+        local.get $m 
+        local.set $l
+      else
+        local.get $m 
+        local.set $r
+      end 
+      br $search
+    end
+  end 
+
+  local.get $l
+)
+
+(func $solve (param $pw_pos i64) (param $mem_idx i32) (param $seed_len i32)
+  (local $tmp i64)
+
+  loop $reduce_pos 
+    local.get $pw_pos 
+    local.get $seed_len 
+    i64.extend_i32_u
+    i64.ge_u
+    if
+      local.get $pw_pos 
+      local.get $seed_len
+      call $bin_search
+      local.set $tmp 
+
+      ;; new_pos = 2 * tmp - 2 - old_pos + formula(tmp)
+      local.get $tmp
+      i64.const 2 
+      i64.mul 
+      
+      i64.const 2 
+      i64.sub 
+
+      local.get $pw_pos 
+      i64.sub 
+
+      local.get $tmp 
+      local.get $seed_len 
+      call $apply_formula 
+      i64.add 
+
+      local.set $pw_pos
+       
+      br $reduce_pos
+    end
+  end
+
+  ;; pw[mem_idx] = seed[pos]
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+  local.get $mem_idx 
+  i32.add
+
+  i32.const 0x10000
+  local.get $pw_pos 
+  i32.wrap_i64
+  i32.add
+  i32.load8_u
+
+  i32.store8
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i32 i32)
+  (local $i i32)
+  (local $start i32)
+  (local $chr i32)
+
+  (local $seed_len i32)
+  (local $pw_start i32)
+  (local $pw_len i32)
+  (local $base_pos i64)
+
+  block $done_seed  
+    loop $get_seed
+      local.get $i 
+      local.get $len 
+      i32.lt_u 
+      if 
+      local.get $ptr 
+      local.get $i 
+      i32.add 
+      i32.load8_u 
+      local.set $chr 
+
+      local.get $chr
+      i32.const 58 ;; :
+      i32.eq 
+      if 
+        local.get $i 
+        i32.const 2 
+        i32.add
+        local.set $start 
+      end 
+
+      local.get $chr 
+      i32.const 10 
+      i32.eq 
+      if 
+        local.get $ptr
+        local.get $start
+        i32.add 
+
+        local.get $ptr 
+        local.get $i 
+        i32.add 
+
+        call $parse_seed
+        local.set $seed_len
+
+        local.get $i 
+        i32.const 1
+        i32.add 
+        local.set $i 
+
+        br $done_seed
+      end
+
+      local.get $i 
+      i32.const 1
+      i32.add 
+      local.set $i 
+      br $get_seed
+      end
+    end
+  end
+
+  block $done_pw_start 
+    loop $get_pw_start 
+      local.get $i 
+      local.get $len 
+      i32.lt_u 
+      if 
+      local.get $ptr 
+      local.get $i 
+      i32.add 
+      i32.load8_u 
+      local.set $chr 
+
+      local.get $chr
+      i32.const 58 ;; :
+      i32.eq 
+      if 
+        local.get $i 
+        i32.const 2 
+        i32.add
+        local.set $start 
+      end 
+
+      local.get $chr 
+      i32.const 10 
+      i32.eq 
+      if 
+        local.get $ptr
+        local.get $start
+        i32.add 
+
+        local.get $ptr 
+        local.get $i 
+        i32.add 
+
+        call $atoi
+        i32.const 1
+        i32.sub
+        local.set $pw_start
+
+        local.get $i 
+        i32.const 1
+        i32.add 
+        local.set $i
+
+        br $done_pw_start
+      end
+
+      local.get $i 
+      i32.const 1
+      i32.add 
+      local.set $i 
+      br $get_pw_start
+      end
+    end
+  end 
+
+  block $done_pw_len
+    loop $get_pw_len
+      local.get $i 
+      local.get $len 
+      i32.lt_u 
+      if 
+      local.get $ptr 
+      local.get $i 
+      i32.add 
+      i32.load8_u 
+      local.set $chr 
+
+      local.get $chr
+      i32.const 58 ;; :
+      i32.eq 
+      if 
+        local.get $i 
+        i32.const 2 
+        i32.add
+        local.set $start 
+
+        local.get $ptr
+        local.get $start
+        i32.add 
+
+        local.get $ptr
+        local.get $len
+        i32.add 
+
+        call $atoi
+        local.set $pw_len 
+        br $done_pw_len
+      end 
+
+      local.get $i 
+      i32.const 1
+      i32.add 
+      local.set $i 
+      br $get_pw_len
+      end
+    end
+  end 
+
+  i32.const 0 
+  local.set $i 
+
+  i64.const 100000000000000
+  local.get $pw_start 
+  i64.extend_i32_u
+  i64.add 
+  local.set $base_pos
+
+  loop $gen_pw 
+    local.get $i 
+    local.get $pw_len 
+    i32.lt_u 
+    if 
+      local.get $base_pos 
+      local.get $i 
+      i64.extend_i32_u
+      i64.add 
+      
+      local.get $i
+      local.get $seed_len
+      call $solve
+
+      local.get $i 
+      i32.const 1
+      i32.add 
+      local.set $i
+      br $gen_pw
+    end
+  end
+
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+
+  local.get $pw_len
+)
+```
+
+The new password should be `smbwqfsnrsmbfqnw`.
+
+## Appendix 
+
+Since we are required to output a string for this challenge, the `run.js` file is updated so that it uses the returned pointer and length to print out the string.
+
+```js 
+const [addr, len] = instance.exports.solver(input_ptr, input.length);
+const pw_bytes = new Uint8Array(instance.exports.memory.buffer, addr, len);
+const pw = new TextDecoder().decode(pw_bytes);
+console.log(pw)
+```

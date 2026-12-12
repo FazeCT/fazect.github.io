@@ -1,0 +1,3772 @@
+---
+title: 'Advent of Code 2026 using WebAssembly? Day 7: Lava Flows'
+description: 'A collection of writeups on ALL Advent of Code 2026 challenges using WebAssembly.'
+date: 2026/12/12
+tags: ['writeup', 'programming']
+image: '../images/day7.png'
+authors: ['fazect']
+hidden: true
+tableOfContentsTitle: "Advent of Code 2026"
+tableOfContents:
+  - { depth: 3, slug: '/blog/adventofcode-2026#overview', text: 'Overview', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#preparation', text: 'Preparation', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#challenges', text: 'Challenges', subheadings: [
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-1', text: 'Day 1: Dusty Shed', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-2', text: 'Day 2: Fulminating Farmland', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-3', text: 'Day 3: Foggy Forest', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-4', text: 'Day 4: Perilous Pier', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-5', text: 'Day 5: Rhythmic Factory', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-6', text: 'Day 6: Obscured Airfield', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-7', text: 'Day 7: Lava Flows', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-8', text: 'Day 8: Word Pass', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-9', text: 'Day 9: Peaceful Parlor', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-10', text: 'Day 10: Icy Expanse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-11', text: 'Day 11: Sprawling Warehouse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-12', text: 'Day 12: Unfathomable Workshop', subheadings: [] }
+    ] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#in-a-nutshell', text: 'In a nutshell', subheadings: [] }
+activeSlug: '/blog/adventofcode-2026/challenge-7'
+parentTitle: 'Advent of Code 2026 using WebAssembly?'
+parentSlug: '/blog/adventofcode-2026'
+order: 7
+---
+
+## Day 7: Lava Flows
+
+### Part 1
+
+```text
+The Elves bring the train to a stop at the base of a large volcano. An entire barrel of quantum uncertainty has been buried here under the ash and volcanic rock for security reasons.
+
+For additional security reasons (and definitely not just because the Elf responsible for bringing the shovel forgot to bring the shovel), the Elves didn't bring the shovel.
+
+Fortunately, there is an emergency backup shovel nearby, which can be found by following the very convenient emergency backup shovel location instructions (your puzzle input) that one of the Elves keeps taped to the inside of his hat at all times.
+
+The location instructions describe a set of 2D locations, each named by a unique sequence of capital letters. The locations are described in the following ways:
+X is at 123,456 means that location X is at coordinates 123,456.
+Y is -2,+8 from X means that location Y's coordinates can be found by starting at location X and then going -2,+8 from there. (So, if X were at 123,456, then Y would be at 121,464.)
+Z is between X and Y means that location Z is exactly halfway between locations X and Y. (So, if X were at 123,456 and Y were at 121,464, then Z would be at 122,460.)
+
+For example:
+A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B
+
+You can find the SHOVEL by following the instructions as necessary:
+SHOVEL is between F and C. F is at 9960,13817, but C is unknown.
+C is -91,+60 from D, but the location of D is unknown.
+D is between E (at 10379,13888) and B (unknown).
+B is +17,-161 from A (which is at 10606,13707). So, B must be at 10623,13546.
+Now that B and E are known, D must be exactly halfway between them at 10501,13717.
+That means C must be at 10410,13777 (-91,+60 from D).
+Since SHOVEL is exactly halfway between F (9960,13817) and C, SHOVEL must be at 10185,13797.
+So, in this example, the SHOVEL is at 10185,13797.
+
+As he hands you the document from the inside of his hat, the Elf warns you to be careful; there are a lot of extra unrelated instructions in there for non-shovel things. What are the coordinates of the SHOVEL?
+```
+
+```text title="7/problem/input.txt" 
+HFTJTR is between KDVJC and WGD
+RPCJNJ is between TKSWK and VTJCGN
+NKBT is at 14197,15519
+RNKB is between VPMKS and HWFVP
+KSD is -56,+56 from SRC
+MCRTTC is between KGS and BGNG
+TWMG is at 18856,14166
+MGB is -69,+77 from TFPCK
+HCTP is -12,+94 from CWJR
+NVHNP is between HHQ and RFS
+PBBM is between SJP and JBS
+VJVRBP is between BGQ and JRS
+PTHCBC is -86,+189 from MM
+PQCWD is between CHT and CCD
+NMSKMB is -137,+52 from DBCH
+NKJCJ is between RSGF and DQG
+HFB is +141,+63 from FC
+HSC is between MPRST and FWMHSB
+PJGFS is -205,+152 from VBWG
+BWKNR is +134,-227 from BV
+GNS is between FTDTQ and WBJ
+MSGGKQ is -21,+197 from BQC
+QVNPJ is between BKG and CFN
+RN is between RBJS and MRG
+FRBNCJ is +34,-74 from PBMK
+SBGPHC is +54,+172 from QGWS
+GNKVF is at 18475,13984
+WBPFJF is at 18448,13726
+DGFGVF is between DMGG and KWSGHR
+WHJ is at 20074,14317
+QMJWMR is +125,-105 from PCQ
+JPT is -170,-13 from GFH
+FTHD is between FSBR and HTGM
+SF is +150,-20 from QPS
+WSDN is +315,+15 from WVDSDG
+DFTJJ is between JKB and SKVC
+WGGTND is between JCK and RC
+FPG is between SKVC and RSFHVD
+BTF is between HVSRF and TV
+WFVH is between SRKN and GKSNFK
+GP is between QPCVQJ and MCN
+TGKC is between VVM and HDTK
+TDM is +158,+75 from SCBH
+BKBSRB is at 18621,13257
+SW is between GHBRJ and PQ
+TJR is between KPSD and TWPVN
+MPFM is between RGWB and SWHSN
+GHMB is at 18144,13673
+SGTPM is between NWJBDR and QQF
+QMRVRT is between RMM and DQTF
+SKW is -171,+234 from CTB
+MWG is +30,+122 from GTMFQB
+WWRBB is at 14006,16682
+T is between SRCDKW and SDWJ
+MDT is between VRKFT and VCMHF
+DKBQKS is -207,-163 from VSVNP
+GJ is between FMRFN and NNSR
+WC is -61,+68 from MSG
+X is between PSDP and TKQPJF
+RFRTM is +61,-180 from GWPTP
+N is between BKJHP and P
+RJ is -108,-33 from SQ
+PP is -56,-208 from HFTJTR
+HCCFQ is between SWGNWM and SBGPHC
+PPSV is between VKM and DQQKVQ
+GPWT is between QCRFQG and PTHCBC
+D is between GKF and JH
+QSQRQ is -111,-85 from SKBPC
+T is between SDWJ and HMJT
+GVCNJ is between GHSBCH and RFBDW
+FDHFT is -112,-18 from HRMHC
+BJHHJ is between CDK and TQ
+TH is between WHB and VB
+TGKC is -90,+164 from G
+QFG is +66,+229 from TGVQBD
+CMQSR is between SPBBB and NQQDFK
+JNJFWH is -24,-102 from RFKV
+BB is +280,-61 from MPJFD
+MNSWWT is at 18252,14369
+DFVP is at 18178,15227
+CDS is -197,+14 from TKQWF
+VHHQCQ is +83,+142 from RWGHM
+HNGW is -65,-143 from RQJKTG
+FQRGD is +171,+18 from RSJB
+DHKR is +266,-70 from GFCQC
+BJVTT is between SJ and NPB
+FJ is at 14571,16659
+HFW is between WSDN and PJWWM
+TJR is between SMVWVN and HJJSB
+FFTGW is at 14132,16400
+NNSR is between HFS and BPHRW
+FNBHTS is between JKDVKT and BJPSVM
+SNMP is +49,+119 from WKGC
+GFNNN is -252,+194 from FDHFT
+HGRWJ is between NK and FSHBG
+PNVHQ is -68,-50 from SPKT
+MGDPQ is -63,+191 from PJWWM
+DJP is between KSH and JPMDMN
+RVTRWG is between NWJBDR and QQF
+VSCWCJ is between WBRQD and WQNWFC
+HP is -71,-31 from MTMR
+MQWQ is between DD and CSHMW
+WMDCH is -19,-22 from RHBQ
+CRRD is -143,-108 from CHT
+MW is between NW and BQJQJV
+MFWD is -92,+334 from TB
+GTDTN is at 17847,13572
+BRQK is -13,+52 from FN
+QCSMTK is between NPSTHD and CRKCFJ
+KNH is at 20159,14571
+NCPNG is -120,+102 from GWPTP
+MCH is -32,+179 from PD
+KVTH is at 14950,15880
+M is -163,-92 from WC
+GRNVKD is between BCSF and QJ
+HMJT is between TDQSQF and TGFKPB
+HKPKCP is between HP and HSVCVG
+NJDRR is -11,-139 from WH
+QPR is between FW and WVR
+PHTQ is between HTRDBN and MNFBD
+HQVGP is between SRQ and QDM
+NGH is between TQ and CDK
+SBQPVC is between GNM and VHHQCQ
+QH is +205,-244 from SM
+PRMJ is at 20188,14957
+QCKSP is between KS and PQCPQ
+NTHH is between PMQKJ and VMWQNG
+FNN is at 17642,13022
+FDMN is at 13876,16464
+NGH is between THMF and DG
+QJKNH is between HVSRF and TV
+QRQGSD is -86,+189 from MM
+HTNGRJ is at 14965,16733
+QH is +205,-244 from JVM
+SRW is +260,-33 from VNGGBW
+D is between QSMVN and MRG
+MHTP is at 14332,17488
+CTDTC is -114,+64 from MRS
+VCSM is -294,+215 from C
+DSV is -244,-176 from TRQ
+MCKMHK is between DMKTS and TDWN
+CH is -240,-81 from GNH
+TSGW is +97,-222 from JB
+SVCV is +192,-139 from SGTPM
+TG is at 14301,16377
+WJD is between TVVNB and M
+RKH is at 17362,14159
+TWMG is -341,-34 from NPFN
+JKB is between WW and RS
+QPS is +227,-154 from NHF
+HFS is between QKCF and VJ
+RJD is +234,-163 from TMM
+FHRNF is +35,-17 from WTVGSV
+KCJ is between RGHBW and RHQK
+KSD is -56,+56 from SJP
+SVCV is at 20395,14759
+MTR is +233,-23 from PNWHN
+HTGM is at 19987,15011
+SKC is at 18843,14212
+PQCPQ is at 15464,16636
+RMQ is -49,+117 from VVM
+QDCJ is between HNC and HQVGP
+PQTG is +219,+240 from QJNC
+GC is -116,+182 from W
+BMPV is +92,-334 from FRG
+MBHKHF is +219,+240 from QJNC
+WJC is between GTMVC and CD
+WJGF is +27,+44 from JCCMV
+PBBM is between JBS and MDHF
+KCJ is between QGMQKV and VJCDD
+JBRJ is +188,+166 from FNCTN
+KDTT is between WPJ and WKGC
+JHK is +3,-165 from NKSK
+WR is between TPNSP and DG
+CD is between TBFC and FJWCHM
+TBB is between MGDPQ and RVBCK
+QQBBNB is between JGDCJ and JBHKJR
+KBRJTQ is between QGWS and MC
+JPMDMN is at 14374,16185
+RKR is between RPDQDF and WNBT
+WG is at 18458,14567
+THNTT is +150,+184 from JNCQWW
+JGBNPR is between FCJH and TS
+QTHCD is -155,-239 from DFCJKQ
+TDM is -128,-172 from NJ
+BQG is at 15242,16939
+GDM is between GVJ and RGNV
+DJ is between CSJS and DNVC
+JJ is between PPNSWT and JV
+WFVH is -68,-268 from SQVKCD
+RBJFH is +199,+116 from NBTSV
+SPBBB is +200,+84 from JKDVKT
+BMSPR is between RKJJP and NSVWN
+DKNM is -271,-169 from GPR
+JDHQFN is -69,+72 from PQVM
+DW is -237,-121 from PSSHK
+TS is at 18727,14212
+JK is between VBWMF and CWJR
+SKN is between NTKN and HRMHC
+QCSMTK is +226,-320 from VRQST
+RPW is at 19519,15261
+B is +61,+48 from WWRBB
+HSC is +142,+162 from JFRD
+GJF is +1,+26 from RVNF
+SFSSJ is +12,+163 from HFWPQ
+JMQKFM is -109,-214 from TFQ
+SMVWVN is -6,+162 from VRB
+RMQ is -49,+117 from WFRKP
+MDHF is between QMRVRT and HJF
+HNGW is -42,+96 from NDDMW
+JKNFW is +65,-180 from BMFSQR
+QMNDPW is between HN and KVVVNK
+TBB is +36,+26 from SWHSN
+GM is between FCTTB and GNKP
+VMHW is at 18374,15056
+NTKN is at 18954,13583
+JQQNVR is between FK and JNJVB
+SRQ is between NDBJWH and BFDT
+DM is +87,-153 from CM
+FQRGD is +171,+18 from HJHF
+NJDRR is -11,-139 from HF
+TBFC is between FG and PTBQ
+WQHBG is +110,-128 from TKP
+NRQ is +144,+148 from FFM
+SHOVEL is -332,+29 from PGGQKM
+JP is -252,-172 from TSJRRF
+PK is -172,-207 from NK
+CVNTWW is +109,+38 from DFVP
+CTDTC is +131,-271 from RHJS
+DG is +65,-68 from CN
+SPDVSP is at 14266,15821
+CMG is between DDQT and PG
+WD is between KKMKQV and RBJFH
+MF is between RHQK and RGHBW
+FVFQC is -75,-59 from NPB
+DD is +21,+219 from JGDCJ
+DBKPR is between TBJRVH and NN
+RSGF is between QBDDW and GJ
+PMJTDP is +189,-136 from RGNV
+RG is at 18287,14170
+MNJW is -293,-13 from WQPKPM
+NKRRHS is +88,+22 from FDMN
+MB is -219,-22 from RKQGN
+TQHSB is between CTB and KBCGK
+SRVNWC is +151,+63 from TWPVN
+VRW is -87,+153 from FFCSVS
+CRK is between KCVP and QGWS
+BCJQ is -76,+114 from BCKCF
+MR is between MD and GNH
+VKRQS is between VD and CPBV
+HHQ is -172,-20 from STBJGJ
+PHTQ is between MNFBD and MWG
+KF is -268,+204 from NQSN
+GGP is -65,+37 from JCCMV
+MJR is at 14769,16347
+QFVS is between WKGC and GRTR
+GTBCCG is +50,-6 from TQR
+DNVQ is -196,+316 from QMRVRT
+FPVTV is between VS and HQD
+KDQSP is +47,-61 from KSDF
+FCJH is between MR and VFHV
+GQW is at 14386,16188
+WFRKP is between MWBV and JP
+RMSQBH is between NJBPKP and VQRJKS
+FNCTN is between RCT and BS
+KNK is between MWJF and QCSMTK
+DKNM is between CP and GBB
+MCG is +111,+85 from WJ
+JKW is between TH and CRJJSJ
+PWBM is +79,-52 from QC
+FNMD is between WCN and VJF
+RC is +103,+87 from FDTKRR
+TGFKPB is +79,-52 from QC
+WS is -52,-18 from VMVF
+QKN is between JQ and WQPKPM
+SR is between MGS and F
+TMM is between GFSM and TT
+BMFSQR is between DRB and HNSPG
+KDWB is -130,-130 from FT
+NP is between PQG and KNH
+SPKT is +41,-123 from DHPNSJ
+PNVHQ is -68,-50 from RKR
+JJ is between JV and HCCFQ
+FMRFN is at 14126,16760
+KKF is between HPVDJ and FTPFSK
+QR is +71,-39 from MVT
+CQG is between PC and VJQGN
+CBFWM is between GJB and N
+NJRHV is between VC and MSKHGF
+BW is +22,-5 from PFNMB
+BCCD is +50,+54 from HRKMRJ
+NNP is -288,-255 from SD
+VFBJ is +142,+162 from JFRD
+RDF is between DVPCRC and MSTSJS
+KDMBV is between GQF and PK
+FSHBG is +172,+207 from GQF
+BCCD is +294,-317 from DQDP
+GWPN is between SJ and CN
+TKP is +1,-290 from DFFFSW
+SW is between QSNP and PQ
+NGNHTN is at 14337,16230
+DFGB is -58,+244 from HNTHC
+TSGW is -281,+42 from VPV
+SSPFP is +170,+13 from DHGKFF
+JNCQWW is +37,-191 from KVTH
+TSGW is -273,-150 from QKRRTR
+RVDRWN is +252,+172 from MWBV
+TQJQ is -339,+2 from TC
+PJR is -127,+256 from PTBQ
+JWJV is between HQ and VMVF
+TGHR is between PFQPSD and GSPQG
+QKCF is -211,+44 from SBR
+RN is between HTGM and CPWPTQ
+BFDT is at 15103,16854
+KRVKB is -201,-268 from TDCSDF
+NCCJTT is -387,-83 from CRRD
+GQCKMH is +150,-20 from QPS
+MNJW is +33,-39 from GPVSF
+DBKPR is between QPCVQJ and MCN
+Q is -28,-105 from FBTG
+GRNVKD is at 20322,15065
+HHGPK is between NH and FNBHTS
+RBCDJ is +12,-354 from MHTP
+KRDMHD is between DM and FFCSVS
+GB is between VKK and HV
+BJPPK is +285,+85 from HFTBF
+WJQ is +85,-187 from GWQ
+QMVQTV is -65,-143 from RQJKTG
+FRBNCJ is between VJQGN and PC
+RGWB is +148,+215 from BJQMQ
+BKJHP is +155,-135 from JQQNVR
+MTR is +233,-23 from PRMJ
+NDQDS is at 19000,14455
+JG is at 14125,16307
+RSJB is between MCG and SKBPC
+SJPQ is +4,-86 from DVR
+DQG is between PVN and HTNGRJ
+KQ is +97,-222 from JB
+CH is at 19147,14264
+QPR is between KFCK and BJK
+HBBH is -53,+16 from RDQQ
+RNJD is +132,-252 from KRDMHD
+TKQPJF is -166,+60 from FTDTQ
+CRJJSJ is at 20125,14836
+QVRD is at 14557,16148
+DSDVWT is at 14196,17218
+KSH is at 14616,16443
+WPJ is -49,-119 from SC
+TCF is between CBFWM and THNTT
+JPWMP is +45,-38 from PSGGDM
+QWPDPK is between PNG and HJ
+VTRWBP is +136,-319 from PQQ
+VFHV is at 20448,14209
+TMV is -111,-169 from QQBBNB
+QJKNH is +158,+75 from SCBH
+SSMBJ is between CKHKBH and WWB
+GFQ is -41,+33 from B
+WSDN is +63,-191 from PVFT
+QG is at 19681,15533
+DFW is between VB and WHB
+GW is between BQ and QGSG
+CQBQK is between HJPQSP and DHKR
+RMSQBH is between NJBPKP and BGGPQ
+KCCWGK is between MB and GQCKMH
+WD is -124,+169 from PPSV
+CBWSD is between BN and SF
+MPJN is -181,+159 from QG
+WVR is at 19031,14105
+NNP is -288,-255 from VCQTWB
+GTBCCG is +50,-6 from HDTK
+GP is between RD and RJ
+VWDP is -28,+171 from MNWS
+TD is -105,+229 from NPB
+KVVCRG is between FNN and TBFB
+TD is -105,+229 from DKBQKS
+KRDK is at 18381,14240
+DGNJ is between PNWHN and QVNPJ
+QVPDVG is between GW and MCKMHK
+FW is -250,-35 from VBK
+RFCGP is +69,-72 from NPPPR
+FVTTRJ is between JRPPVW and SKC
+TW is +130,+130 from BWRH
+CWD is between GW and RFS
+SQN is between RPDQDF and NJSTNW
+NMSKMB is between GJF and SRF
+VCDCGS is -226,+320 from MWJF
+JHK is +3,-165 from WNBT
+JPWMP is at 20464,14657
+KRS is between JPT and DHGKFF
+MHNSNT is between CBWSD and BKBSRB
+SDVSB is between QFVS and SRVNWC
+SJPQ is +4,-86 from MWQ
+TKQWF is between SSHT and SBQ
+RT is +53,+94 from WBC
+PQNGC is between WKMH and NJSTNW
+CNKRQF is at 20201,15031
+WR is between PS and SWJVV
+DFGB is between HQD and FFH
+RPGCHH is +118,+259 from SVCNPK
+SVCNPK is at 14530,16389
+VMVF is between BCJQ and RQKPFG
+SSMBJ is +294,-317 from DQDP
+SH is between SWDD and CPGC
+BHRSMP is at 14273,16797
+RGMKVV is -1,-26 from SRF
+KRFRJ is between QFG and S
+TFCSB is at 17836,13515
+DMWJPT is +85,+30 from TFPCK
+CWJCN is between RGMKVV and RVNF
+KS is at 15170,16048
+SBQPVC is between GNM and QHMT
+GWS is at 15499,16439
+GDM is -209,-12 from BRGWM
+QMNDPW is between FNN and BGGPQ
+TKSWK is at 14671,16076
+KQ is -271,-169 from GPR
+NJRHV is between WTVGSV and DWHGFD
+SFPBPT is -292,-263 from SM
+QFDVR is between BD and QVRD
+GM is +14,-150 from FVW
+GVJ is -189,+136 from HBDSSS
+JCRSDN is between PDCTR and PD
+MGB is -69,+77 from PGPRB
+BB is +285,+85 from HFTBF
+GKSNFK is +50,+54 from HRKMRJ
+KBCGK is +171,-234 from VDW
+DT is between SFH and PQQ
+VKM is -108,+188 from NKSHC
+PP is -56,-208 from SH
+HFB is +30,+122 from GTMFQB
+GTS is between QSNP and FRKGG
+TVVNB is between BGQFB and R
+TBK is at 14944,16379
+KBPRG is -156,-56 from FWHCV
+BN is at 18792,13154
+QQSFTF is between MQ and RBCDJ
+MC is -54,-172 from SWGNWM
+MSTSJS is between KTD and TKS
+TMKQQ is at 14200,16551
+WJT is +76,-114 from RQKPFG
+DMGG is between VRW and CM
+DMKTS is between BRGWM and GSPQG
+S is between MJR and FJ
+CS is +230,-148 from BMSPR
+RBPDF is +24,+241 from K
+V is +135,+59 from TBK
+WBC is +141,-6 from JBRJ
+WBJ is +166,-60 from PSDP
+HGTSQ is between QWP and KQWQP
+CJWDKQ is -137,+52 from DBCH
+PFM is at 20010,14774
+MVM is +339,-169 from MCRTTC
+FVFQC is -75,-59 from CMG
+JWCMV is between RH and BBQ
+TTNKC is between VPWRJ and FSDK
+MBHKHF is between GMSB and NBTSV
+FSBR is at 19785,15177
+BS is between SPDVSP and BG
+CC is at 15040,15686
+GJB is between SR and WJD
+QBDDW is +10,+61 from PJGFS
+MSG is between GNCKQ and DJP
+QPR is at 18860,13852
+DMN is at 15052,17045
+HCR is between GDK and BKHN
+FMJWHM is between SFSSJ and JHNN
+KDTT is -197,+212 from QJR
+MCRV is -107,-183 from GHBRJ
+NPSTHD is -61,+300 from MPFM
+DNVC is +84,-70 from CP
+TTGG is between FMJWHM and GHSBCH
+GFWBBG is -33,+90 from QRPTS
+J is between FH and TG
+MR is +148,+215 from BJQMQ
+HHQ is at 20536,15154
+WKN is between HGH and KKFV
+JTPNB is -108,+188 from NKSHC
+TGVQBD is at 14556,16216
+FFM is between RHBCQN and PRJGV
+WGDHRV is -165,-24 from QNNWT
+GWPTP is between HNSPG and DRB
+GFCQC is between GMVG and JCFVRN
+JMMRDG is -64,+179 from JFV
+JNJVB is -140,+246 from VFBC
+MW is between BQJQJV and WPPWMC
+TKS is at 15370,16896
+SB is +86,-133 from BMFSQR
+BWKNR is -143,-108 from CHT
+NTS is between VKK and HV
+TSMTNV is between DSDS and QGMQKV
+JCFVRN is -303,-59 from DTGBB
+TTBHDH is -344,+104 from VJCDD
+HWWD is +68,-94 from QPCVQJ
+MJBKV is between HCHFVN and CFW
+PQNGC is between MJBKV and NJSTNW
+PGGQKM is -70,+125 from TCF
+HSCV is at 20149,14667
+PPKWKF is -341,-34 from NPFN
+VT is -54,+54 from DFVJBC
+PVN is at 14475,17085
+VBWG is at 14712,16682
+VDMQJV is +1,-115 from NKSV
+VKRBV is between TDCSDF and QFDBT
+GVKTWF is +58,+310 from KGS
+GNCKQ is at 14399,16678
+FGN is between PQRTTG and SPH
+PNHJP is between CFW and HCHFVN
+QNNWT is -90,+164 from G
+NFV is at 17618,13829
+PPKWKF is -219,-22 from RKQGN
+RFSB is -140,-223 from WWB
+GH is between PHH and QSK
+TSMTNV is between DSDS and VDMQJV
+WS is -52,-18 from HDS
+HFW is -137,+383 from HTRDBN
+RJD is +234,-163 from GPNTWM
+VWDP is -28,+171 from WBRQD
+QNGPTK is between DVPB and WDW
+QMJWMR is between NPPPR and JDHQFN
+MVT is between DQQKVQ and DFCJKQ
+NCPNG is -120,+102 from GB
+GTS is between FRKGG and KQDKW
+VBRVKK is between KSDF and HTPMT
+DPKMCG is at 15066,16219
+CCHFPS is at 13703,16140
+TMPW is -16,-271 from HG
+NDDMW is between HTTW and TFPCK
+TQR is +270,-96 from TSHFSW
+MDT is between NNP and KPFMTD
+H is at 13766,16487
+BGQ is at 14499,16797
+QMVQTV is between QNNWT and FBJFJ
+RDQQ is -58,+244 from HNTHC
+FV is -131,+71 from VJVRBP
+KWSGHR is between BMPV and TB
+WCWMG is between CGHS and FGN
+NSVWN is at 14134,17045
+MDHF is between PQCWD and GFNNN
+TC is between WW and RS
+HF is at 20354,14604
+TGR is between NQSN and DSWQJF
+SRC is at 18749,13856
+GNS is between WJT and BCKCF
+SQ is between VMHW and MWQ
+FWMHSB is +178,-88 from CRK
+VV is +23,-25 from NNCNTD
+FG is +127,-256 from BC
+QCRFQG is between PJR and BC
+MKS is between SKN and PS
+FTHD is between RPPBP and JMMRDG
+CQBQK is between PFM and HJPQSP
+PHH is between FJMHQ and FVTTRJ
+JMQKFM is -109,-214 from JW
+JWGS is +131,-271 from RHJS
+DVPCRC is between KRFRJ and VCSM
+KTD is between GC and QCKSP
+QTB is -207,-163 from VSVNP
+QVVD is +112,-6 from TGQ
+P is between V and RDF
+VTRWBP is +136,-319 from CPD
+PWBM is -95,+165 from JW
+TGHR is between CNKRQF and PFQPSD
+MQWQ is between KDVJC and WGD
+FVW is -137,-6 from FN
+C is +98,+63 from CC
+WPPWMC is -130,-64 from DWMPF
+WCK is +90,-40 from BWMGT
+WKMH is at 19923,15051
+HKB is +44,-139 from KHMC
+RCT is between DPTRGW and WGGTND
+RMM is +12,+163 from HFWPQ
+KRS is at 17600,13128
+VQRJKS is at 17728,13046
+WJGF is +27,+44 from PBMK
+RKJJP is between QQQC and DSDVWT
+HSCV is -243,-114 from TBFB
+JRS is between DDPQ and RPGCHH
+NJQGJ is +112,-6 from TGQ
+CK is +85,-187 from GWQ
+DNVQ is +313,-306 from BNFQP
+PNG is +260,-33 from VNGGBW
+QPN is +116,+173 from GNKP
+FPG is between JVM and RSFHVD
+GVCNJ is +303,+59 from GMVG
+BPHRW is at 13772,16658
+CQG is +188,-24 from NFPQWS
+RHBCQN is between GQW and VDNKTG
+FCTTB is -116,-173 from GGTTPW
+GBB is -84,+70 from CSJS
+FH is at 13721,16051
+CMSS is between JWJV and SKN
+MJBKV is between QGTG and PGPRB
+NJQGJ is -72,+14 from RQKGVM
+FRD is between CPD and DSWQJF
+DFTT is between VDW and SKW
+MF is -240,-81 from GNH
+VT is -54,+54 from FJMHQ
+KJC is between GPNTWM and BDMMV
+QRPTS is at 19024,13804
+KCCWGK is between PM and GFWBBG
+NKSK is at 20290,15260
+KPSD is -151,-63 from QFVS
+WCK is at 19024,14305
+KQWQP is between WBPFJF and PFNMB
+TBFB is -196,+163 from RTFS
+WCWMG is between HHQF and CGHS
+WMDCH is +339,-169 from MCRTTC
+TTGG is between SRW and GHSBCH
+DVPB is between SNMP and SC
+NCCJTT is -387,-83 from WG
+TQHSB is +188,-24 from NFPQWS
+FMDFN is between FHRNF and HBJN
+QTHCD is between QJR and KGS
+HP is between PQTG and MTMW
+VCMHF is at 19694,15553
+WDW is +41,-123 from DHPNSJ
+DS is at 19105,14839
+MSGGKQ is +142,-97 from HDS
+DGSTFF is between QTB and MFD
+FTPFSK is at 18511,14222
+TDQSQF is between RQKGVM and BTF
+TRQ is at 14512,15786
+JTPNB is between STBJGJ and TFKMHT
+BG is +19,-42 from HCR
+FJVHGN is between WH and DDD
+SKRCFK is between GKF and JH
+JCK is -152,-97 from FFTGW
+VFBC is -7,-291 from NRQ
+VWGT is between SRW and RMQ
+GVKTWF is +58,+310 from ST
+FJH is between HHGPK and GJPFDC
+F is between CS and RPCJNJ
+DDPQ is at 14738,16334
+FNMD is between QGSG and BQ
+CPD is between GWBG and KBPRG
+PQCWD is +49,-35 from WJQ
+NDQDS is between CRK and BJK
+BKG is at 18679,13333
+SBR is +157,-136 from TMPW
+VTJCGN is +195,+161 from DPKMCG
+PWF is between KKFV and PHJVBS
+PDCTR is +32,-179 from PFVW
+CPGC is -170,-159 from CPBV
+PNHJP is +105,+73 from QNGPTK
+MTMW is between NCR and WQDJ
+QQQC is +15,+71 from BHRSMP
+TFVF is -218,+59 from NKBT
+FW is -128,-172 from NJ
+TBB is +36,+26 from WHJ
+JQ is -36,+62 from QR
+PSGGDM is between NCR and WQDJ
+BRQK is -13,+52 from JRPPVW
+GPWT is -273,-150 from QKRRTR
+R is between FMVKMW and FV
+QVNPJ is between CFN and MHNSNT
+CFBPWF is -189,+54 from JKB
+PRJGV is between QGF and J
+TSHFSW is between TT and DGFGVF
+CFW is between GFW and JNJFWH
+PGPRB is +100,-58 from VS
+KRVKB is -201,-268 from TFKMHT
+MNSWWT is between CWJCN and GNKVF
+VSCWCJ is between FHR and WQNWFC
+KVVVNK is between GFH and SSPFP
+GMSB is -199,-116 from KKMKQV
+DFW is at 20343,14790
+TGR is between DSWQJF and PBNWF
+JTNN is +141,+63 from FC
+NPSTHD is -34,-98 from JNJFWH
+BKHN is between TFVF and NGNHTN
+QVDHV is between MCH and PFVW
+VF is -116,-117 from PPKWKF
+WMFDGQ is between FFH and SD
+FNBHTS is between KWDPG and QHMT
+SPBBB is between NMPQG and JBS
+QVDHV is -19,-22 from RHBQ
+MCKMHK is between TDWN and RVTRWG
+KQDKW is +175,+42 from TS
+JKW is between PS and SWJVV
+KB is -212,+165 from PRK
+DGMV is between DS and RPW
+VKRQS is between VCDCGS and VRQST
+PSP is between QPN and GGTTPW
+CRGP is -217,-187 from GFSM
+KF is -268,+204 from RG
+NTHH is between VMWQNG and BJHHJ
+DQ is +125,-105 from PCQ
+RNJD is +132,-252 from FJH
+KDQSP is between TBJRVH and NN
+CRGP is -217,-187 from QM
+BD is at 14367,16272
+HQRH is between SMMDGD and JJJJQ
+QDM is at 14804,16824
+PSP is +245,+217 from KRDK
+DGSTFF is -23,+276 from RDQQ
+KBRJTQ is at 20586,14526
+MTRH is -108,+76 from BQG
+CPT is between FSDK and VPWRJ
+BJK is -178,+88 from MPRST
+PQHGC is between HHGPK and GJPFDC
+PTMD is between DKNM and FG
+MFD is -31,-8 from NKSV
+FCJH is at 20403,14189
+KKF is between HPVDJ and JJJJQ
+CKHKBH is +140,+223 from HQDFFJ
+DMK is between RFCGP and PQVM
+QM is between MGDPQ and PVFT
+WQ is -21,+197 from BQC
+VDNKTG is at 14354,15902
+BGQFB is -80,-295 from QQSFTF
+QGF is between RBPDF and CCHFPS
+JWCMV is between ST and BBQ
+WQ is between TW and FT
+BJPPK is between HN and SQF
+FMRK is +132,+61 from WBJ
+FMDFN is -179,-107 from NW
+MGS is -111,-67 from WQHBG
+WKN is between DQTF and HGH
+KDMBV is between QSQRQ and WJ
+GWPN is between MVM and FBTG
+VD is +170,+159 from SWDD
+FJVHGN is between DDD and VPMKS
+MQ is +172,+95 from GFQ
+PWF is between PPNSWT and PHJVBS
+VJ is between TMKQQ and H
+SJ is -65,+68 from TPNSP
+PNWHN is +313,-306 from BNFQP
+CWD is -348,+35 from HJHF
+BQC is +99,+54 from VDBFND
+KSVD is at 17881,14134
+WGRJ is between JK and TFCSB
+SRCDKW is between PBNWF and CK
+NP is between JCRSDN and PQG
+TF is between BR and QRQGSD
+FCTTB is between NCF and NCR
+TQJQ is -339,+2 from RH
+VV is +83,+142 from RWGHM
+QKN is -15,+75 from NDDMW
+NGH is at 18464,13946
+JHNN is between MRS and CTJ
+TMV is -111,-169 from CWJR
+HG is at 13487,16952
+CDS is -197,+14 from HKB
+SDVSB is between VJF and WCN
+NNCNTD is between RVDRWN and TSJRRF
+RFKV is +9,-41 from SKSJSN
+QWPDPK is between PMJTDP and HBDSSS
+WK is at 19129,13644
+WFVH is between SRKN and DT
+BB is at 17792,13329
+TF is between PMQKJ and BR
+CVNTWW is +109,+38 from DFTT
+KWDPG is at 19905,14902
+DPTRGW is between NKRRHS and QFDVR
+TFQ is between DJ and WMFDGQ
+Q is between SPH and PQRTTG
+HQRH is at 18602,14247
+JTNN is at 20228,14385
+PSSHK is +9,-41 from SKSJSN
+RN is between RBJS and GPVSF
+DVR is at 18488,15228
+MDT is between VRKFT and PQHGC
+KHMC is between MGGJPD and FWHCV
+HGTSQ is between KB and QWP
+CMSS is between WK and JWJV
+DW is -237,-121 from DWMPF
+VKRBV is between RTFS and QFDBT
+SFPBPT is -292,-263 from DQ
+RPDQDF is between RPPBP and JMMRDG
+DMK is at 20077,14840
+MPJN is -181,+159 from RFS
+W is -92,+49 from GWS
+GH is between SMMDGD and QSK
+FDTKRR is at 13931,16266
+HGRWJ is between MFWD and FRG
+NDBJWH is between MTRH and DMN
+GDK is -156,+16 from DSV
+VBWMF is between GTDTN and KSVD
+VCQTWB is between KNK and NTS
+DFVJBC is between MCRV and QVVD
+JBHKJR is -21,-219 from CSHMW
+DGMV is between SMVWVN and HJJSB
+MNWS is at 20225,14770
+SKRCFK is between KDWB and BWRH
+DMWJPT is +85,+30 from QSMVN
+SQF is between JKNFW and GHMB
+GGP is -65,+37 from RD
+MGGJPD is +156,+56 from GWBG
+BW is +90,-40 from BWMGT
+DFTJJ is between GVCNJ and DTGBB
+KJC is between CPT and BDMMV
+BBWGK is +26,+112 from NKJCJ
+BV is between HQDFFJ and RFSB
+CTJ is between MSKHGF and VC
+WJC is between PM and GTMVC
+CMQSR is between BCSF and QJ
+DWHGFD is -35,+17 from HBJN
+TTNKC is at 20000,15005
+VFBJ is -34,+120 from TTBHDH
+FMVKMW is -248,-184 from JG
+CJWDKQ is between DDQT and PG
+FPVTV is between SSHT and SBQ
+BJPSVM is -200,-84 from NQQDFK
+K is at 13931,15859
+FBJFJ is between HHQF and JWGS
+RNKB is between HJ and HWFVP
+HKPKCP is between FHR and HSVCVG
+HNC is at 15175,17217
+DFFFSW is +85,+121 from QDCJ
+FK is between RT and BBWGK
+VBRVKK is between HTPMT and SFH
+FJWCHM is -212,+165 from PRK
+NFV is between WGRJ and RKH
+```
+
+For the first part, we can keep on deriving the locations until nothing can be changed (which by then `SHOVEL` should be found).
+
+Start with the parsing, for each rule we determine its type by checking if:
+- The third token is `at` -> A definite location of an item. We store the `x` and `y` coordinates accordingly.
+- The third token is `between` -> A relative location between 2 items. We store the name of the item in LHS and 2 items in RHS.
+- Else -> A relative location from an item. We store the name of the item in LHS and the item in RHS.
+
+Now, names are too annoying to be stored in WebAssembly. I chose to encode them with an implementation of base27, simply because the alphabet has 26 characters. This version gives us `1` to `26` for `A` to `Z` and lets `0` be used for empty hash table slot.
+
+```wasm showLineNumbers{1}
+(func $get_key (param $start i32) (param $end i32) (result i32)
+  (local $res i32)
+
+  loop $loop1
+    local.get $start
+    local.get $end
+    i32.lt_u
+    if
+      local.get $res
+      i32.const 27
+      i32.mul
+
+      local.get $start
+      i32.load8_u
+      i32.const 64
+      i32.sub
+      i32.add
+      local.set $res
+
+      local.get $start
+      i32.const 1
+      i32.add
+      local.set $start
+      br $loop1
+    end
+  end
+
+  local.get $res
+)
+```
+
+Now for each rule, we have `$scan_line` along with some helpers to parse and store the type, name pointers and coordinates (or offsets). When encountering `at` rule, we apply it straight away without storing it.
+
+```wasm showLineNumbers{1}
+(func $get_pos (param $addr i32) (result f64 f64)
+  local.get $addr
+  i32.const 8
+  i32.add
+  f64.load
+
+  local.get $addr
+  i32.const 16
+  i32.add
+  f64.load
+)
+
+(func $set_pos (param $addr i32) (param $x f64) (param $y f64)
+  local.get $addr
+  i32.const 8
+  i32.add
+  local.get $x
+  f64.store
+
+  local.get $addr
+  i32.const 16
+  i32.add
+  local.get $y
+  f64.store
+
+  local.get $addr
+  i32.const 4
+  i32.add
+  i32.const 1
+  i32.store
+)
+
+(func $parse_pos (param $start i32) (param $end i32) (result i32 i32)
+  (local $i i32)
+
+  local.get $start
+  local.set $i
+
+  loop $loop1
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load8_u
+      i32.const 44 ;; ,
+      i32.ne
+      if
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $i
+        br $loop1
+      end
+    end
+  end
+
+  local.get $start
+  local.get $i
+  call $atoi
+  i32.wrap_i64
+
+  local.get $i
+  i32.const 1
+  i32.add
+  local.get $end
+  call $atoi
+  i32.wrap_i64
+)
+
+(func $scan_line (param $start i32) (param $end i32) (param $rule i32)
+  (local $name i32)
+  (local $type i32)
+  (local $ref1 i32)
+  (local $ref2 i32)
+  (local $x i32)
+  (local $y i32)
+
+  (local $tkn_end i32)
+  (local $third i32)
+  (local $third_end i32)
+  (local $fourth i32)
+  (local $fourth_end i32)
+  (local $chr i32)
+
+  local.get $start
+  local.get $end
+  call $get_tkn_end
+  local.set $tkn_end
+
+  local.get $start
+  local.get $tkn_end
+  call $get_key
+  call $get_name
+  local.set $name
+
+  local.get $tkn_end
+  i32.const 4
+  i32.add
+  local.set $third
+
+  local.get $third
+  local.get $end
+  call $get_tkn_end
+  local.set $third_end
+
+  local.get $third_end
+  i32.const 1
+  i32.add
+  local.set $fourth
+
+  local.get $fourth
+  local.get $end
+  call $get_tkn_end
+  local.set $fourth_end
+
+  local.get $third
+  i32.load8_u
+  local.set $chr
+
+  local.get $chr
+  i32.const 97 ;; at
+  i32.eq
+  if
+    local.get $fourth
+    local.get $fourth_end
+    call $parse_pos
+    local.set $y
+    local.set $x
+  else
+    local.get $chr
+    i32.const 98 ;; between
+    i32.eq
+    if
+      i32.const 2
+      local.set $type
+
+      local.get $fourth
+      local.get $fourth_end
+      call $get_key
+      call $get_name
+      local.set $ref1
+
+      local.get $fourth_end
+      i32.const 5
+      i32.add
+      local.get $end
+      call $get_key
+      call $get_name
+      local.set $ref2
+    else ;; from
+      i32.const 1
+      local.set $type
+
+      local.get $third
+      local.get $third_end
+      call $parse_pos
+      local.set $y
+      local.set $x
+
+      local.get $fourth_end
+      i32.const 1
+      i32.add
+      local.get $end
+      call $get_key
+      call $get_name
+      local.set $ref1
+    end
+  end
+
+  local.get $rule
+  local.get $type
+  i32.store
+
+  local.get $rule
+  i32.const 4
+  i32.add
+  local.get $name
+  i32.store
+
+  local.get $rule
+  i32.const 8
+  i32.add
+  local.get $ref1
+  i32.store
+
+  local.get $rule
+  i32.const 12
+  i32.add
+  local.get $ref2
+  i32.store
+
+  local.get $rule
+  i32.const 16
+  i32.add
+  local.get $x
+  i32.store
+
+  local.get $rule
+  i32.const 20
+  i32.add
+  local.get $y
+  i32.store
+
+  local.get $type
+  i32.const 0
+  i32.eq
+  if
+    local.get $rule
+    call $apply_rule
+    drop
+  end
+)
+```
+
+Next, we have `$apply_rule` to apply the rules (duh). This returns `0` if nothing can be changed and `1` if something has changed. We use `f64` to make sure that the `between` rules work correctly.
+
+```wasm showLineNumbers{1}
+(func $apply_rule (param $rule i32) (result i32)
+  (local $name i32)
+  (local $type i32)
+  (local $ref1 i32)
+  (local $ref2 i32)
+  (local $res i32)
+
+  (local $x f64)
+  (local $y f64)
+  (local $x2 f64)
+  (local $y2 f64)
+
+  block $done
+    local.get $rule
+    i32.const 4
+    i32.add
+    i32.load
+    local.set $name
+
+    local.get $name
+    call $get_known
+    i32.const 1
+    i32.eq
+    if
+      br $done
+    end
+
+    local.get $rule
+    i32.load
+    local.set $type
+
+    local.get $type
+    i32.const 0
+    i32.eq
+    if
+      local.get $rule
+      i32.const 16
+      i32.add
+      i32.load
+      f64.convert_i32_s
+      local.set $x
+
+      local.get $rule
+      i32.const 20
+      i32.add
+      i32.load
+      f64.convert_i32_s
+      local.set $y
+    else
+      local.get $rule
+      i32.const 8
+      i32.add
+      i32.load
+      local.set $ref1
+
+      local.get $ref1
+      call $get_known
+      i32.const 0
+      i32.eq
+      if
+        br $done
+      end
+
+      local.get $ref1
+      call $get_pos
+      local.set $y
+      local.set $x
+
+      local.get $type
+      i32.const 1
+      i32.eq
+      if
+        local.get $x
+        local.get $rule
+        i32.const 16
+        i32.add
+        i32.load
+        f64.convert_i32_s
+        f64.add
+        local.set $x
+
+        local.get $y
+        local.get $rule
+        i32.const 20
+        i32.add
+        i32.load
+        f64.convert_i32_s
+        f64.add
+        local.set $y
+      else
+        local.get $rule
+        i32.const 12
+        i32.add
+        i32.load
+        local.set $ref2
+
+        local.get $ref2
+        call $get_known
+        i32.const 0
+        i32.eq
+        if
+          br $done
+        end
+
+        local.get $ref2
+        call $get_pos
+        local.set $y2
+        local.set $x2
+
+        local.get $x
+        local.get $x2
+        f64.add
+        f64.const 2
+        f64.div
+        local.set $x
+
+        local.get $y
+        local.get $y2
+        f64.add
+        f64.const 2
+        f64.div
+        local.set $y
+      end
+    end
+
+    local.get $name
+    local.get $x
+    local.get $y
+    call $set_pos
+
+    i32.const 1
+    local.set $res
+  end
+
+  local.get $res
+)
+```
+
+Finally we have the `$solve` function that finds the coordinates of `SHOVEL` (which is encoded to `277192191` in our base27 encoding). It keeps on filling the coordinates from rules.
+
+```wasm showLineNumbers{1}
+(func $solve (param $rule_end i32) (result f64 f64)
+  (local $target i32)
+  (local $rule i32)
+  (local $flag i32)
+  (local $x f64)
+  (local $y f64)
+
+  i32.const 277192191 ;; base 27 SHOVEL
+  call $get_name
+  local.set $target
+
+  block $done
+    local.get $target
+    call $get_known
+    i32.const 1
+    i32.eq
+    if
+      br $done
+    end
+
+    loop $loop_pass
+      i32.const 0
+      local.set $flag
+
+      i32.const 0x10000
+      local.set $rule
+
+      loop $loop_rule
+        local.get $rule
+        local.get $rule_end
+        i32.lt_u
+        if
+          local.get $rule
+          call $apply_rule
+          local.get $flag
+          i32.or
+          local.set $flag
+
+          local.get $target
+          call $get_known
+          i32.const 1
+          i32.eq
+          if
+            br $done
+          end
+
+          local.get $rule
+          i32.const 24
+          i32.add
+          local.set $rule
+          br $loop_rule
+        end
+      end
+
+      local.get $flag
+      i32.const 1
+      i32.eq
+      if
+        br $loop_pass
+      end
+    end
+  end
+
+  local.get $target
+  call $get_known
+  i32.const 1
+  i32.eq
+  if
+    local.get $target
+    call $get_pos
+    local.set $y
+    local.set $x
+  else
+    f64.const -1
+    local.set $x
+
+    f64.const -1
+    local.set $y
+  end
+
+  local.get $x
+  local.get $y
+)
+```
+
+Now we can combine everything into this final solver for the challenge.
+
+```wasm title="7/solution/solve1.wat" showLineNumbers{1} 
+(memory (export "memory") 9)
+;; 0 input
+;; 1-2 rules (type + name ptr + ref1 ptr + ref2 ptr + x + y)
+;; 3-8 name table (key i32 + known i32 + x f64 + y f64)
+;; type 0 at 1 from 2 between
+
+(func $atoi (param $start i32) (param $end i32) (result i64)
+  (local $res i64)
+  (local $sign i64)
+  (local $chr i32)
+
+  i64.const 1
+  local.set $sign
+
+  local.get $start
+  local.get $end
+  i32.lt_u
+  if
+    local.get $start
+    i32.load8_u
+    local.set $chr
+
+    local.get $chr
+    i32.const 45 ;; -
+    i32.eq
+    if
+      i64.const 0xffffffffffffffff
+      local.set $sign
+    end
+
+    local.get $chr
+    i32.const 43 ;; +
+    i32.eq
+    local.get $chr
+    i32.const 45 ;; -
+    i32.eq
+    i32.or
+    if
+      local.get $start
+      i32.const 1
+      i32.add
+      local.set $start
+    end
+  end
+
+  loop $loop1
+    local.get $start
+    local.get $end
+    i32.lt_u
+    if
+      local.get $start
+      i32.load8_u
+      i32.const 48
+      i32.sub
+      i64.extend_i32_u
+
+      local.get $res
+      i64.const 10
+      i64.mul
+      i64.add
+      local.set $res
+
+      local.get $start
+      i32.const 1
+      i32.add
+      local.set $start
+      br $loop1
+    end
+  end
+
+  local.get $res
+  local.get $sign
+  i64.mul
+)
+
+(func $get_tkn_end (param $start i32) (param $end i32) (result i32)
+  (local $i i32)
+
+  local.get $start
+  local.set $i
+
+  loop $loop1
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load8_u
+      i32.const 32 ;; space
+      i32.ne
+      if
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $i
+        br $loop1
+      end
+    end
+  end
+
+  local.get $i
+)
+
+(func $get_key (param $start i32) (param $end i32) (result i32)
+  (local $res i32)
+
+  loop $loop1
+    local.get $start
+    local.get $end
+    i32.lt_u
+    if
+      local.get $res
+      i32.const 27
+      i32.mul
+
+      local.get $start
+      i32.load8_u
+      i32.const 64
+      i32.sub
+      i32.add
+      local.set $res
+
+      local.get $start
+      i32.const 1
+      i32.add
+      local.set $start
+      br $loop1
+    end
+  end
+
+  local.get $res
+)
+
+(func $get_name (param $key i32) (result i32)
+  (local $slot i32)
+  (local $addr i32)
+  (local $entry i32)
+
+  local.get $key
+  i32.const 0x9e3779b1
+  i32.mul
+  i32.const 18
+  i32.shr_u
+  local.set $slot
+
+  block $done
+    loop $loop_name
+      i32.const 0x10000
+      i32.const 3
+      i32.mul
+
+      local.get $slot
+      i32.const 24
+      i32.mul
+      i32.add
+      local.set $addr
+
+      local.get $addr
+      i32.load
+      local.set $entry
+
+      local.get $entry
+      local.get $key
+      i32.eq
+      if
+        br $done
+      end
+
+      local.get $entry
+      i32.const 0
+      i32.eq
+      if
+        local.get $addr
+        local.get $key
+        i32.store
+        br $done
+      end
+
+      local.get $slot
+      i32.const 1
+      i32.add
+      i32.const 0x3fff
+      i32.and
+      local.set $slot
+      br $loop_name
+    end
+  end
+
+  local.get $addr
+)
+
+(func $get_known (param $addr i32) (result i32)
+  local.get $addr
+  i32.const 4
+  i32.add
+  i32.load
+)
+
+(func $get_pos (param $addr i32) (result f64 f64)
+  local.get $addr
+  i32.const 8
+  i32.add
+  f64.load
+
+  local.get $addr
+  i32.const 16
+  i32.add
+  f64.load
+)
+
+(func $set_pos (param $addr i32) (param $x f64) (param $y f64)
+  local.get $addr
+  i32.const 8
+  i32.add
+  local.get $x
+  f64.store
+
+  local.get $addr
+  i32.const 16
+  i32.add
+  local.get $y
+  f64.store
+
+  local.get $addr
+  i32.const 4
+  i32.add
+  i32.const 1
+  i32.store
+)
+
+(func $parse_pos (param $start i32) (param $end i32) (result i32 i32)
+  (local $i i32)
+
+  local.get $start
+  local.set $i
+
+  loop $loop1
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load8_u
+      i32.const 44 ;; ,
+      i32.ne
+      if
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $i
+        br $loop1
+      end
+    end
+  end
+
+  local.get $start
+  local.get $i
+  call $atoi
+  i32.wrap_i64
+
+  local.get $i
+  i32.const 1
+  i32.add
+  local.get $end
+  call $atoi
+  i32.wrap_i64
+)
+
+(func $scan_line (param $start i32) (param $end i32) (param $rule i32)
+  (local $name i32)
+  (local $type i32)
+  (local $ref1 i32)
+  (local $ref2 i32)
+  (local $x i32)
+  (local $y i32)
+
+  (local $tkn_end i32)
+  (local $third i32)
+  (local $third_end i32)
+  (local $fourth i32)
+  (local $fourth_end i32)
+  (local $chr i32)
+
+  local.get $start
+  local.get $end
+  call $get_tkn_end
+  local.set $tkn_end
+
+  local.get $start
+  local.get $tkn_end
+  call $get_key
+  call $get_name
+  local.set $name
+
+  local.get $tkn_end
+  i32.const 4
+  i32.add
+  local.set $third
+
+  local.get $third
+  local.get $end
+  call $get_tkn_end
+  local.set $third_end
+
+  local.get $third_end
+  i32.const 1
+  i32.add
+  local.set $fourth
+
+  local.get $fourth
+  local.get $end
+  call $get_tkn_end
+  local.set $fourth_end
+
+  local.get $third
+  i32.load8_u
+  local.set $chr
+
+  local.get $chr
+  i32.const 97 ;; at
+  i32.eq
+  if
+    local.get $fourth
+    local.get $fourth_end
+    call $parse_pos
+    local.set $y
+    local.set $x
+  else
+    local.get $chr
+    i32.const 98 ;; between
+    i32.eq
+    if
+      i32.const 2
+      local.set $type
+
+      local.get $fourth
+      local.get $fourth_end
+      call $get_key
+      call $get_name
+      local.set $ref1
+
+      local.get $fourth_end
+      i32.const 5
+      i32.add
+      local.get $end
+      call $get_key
+      call $get_name
+      local.set $ref2
+    else ;; from
+      i32.const 1
+      local.set $type
+
+      local.get $third
+      local.get $third_end
+      call $parse_pos
+      local.set $y
+      local.set $x
+
+      local.get $fourth_end
+      i32.const 1
+      i32.add
+      local.get $end
+      call $get_key
+      call $get_name
+      local.set $ref1
+    end
+  end
+
+  local.get $rule
+  local.get $type
+  i32.store
+
+  local.get $rule
+  i32.const 4
+  i32.add
+  local.get $name
+  i32.store
+
+  local.get $rule
+  i32.const 8
+  i32.add
+  local.get $ref1
+  i32.store
+
+  local.get $rule
+  i32.const 12
+  i32.add
+  local.get $ref2
+  i32.store
+
+  local.get $rule
+  i32.const 16
+  i32.add
+  local.get $x
+  i32.store
+
+  local.get $rule
+  i32.const 20
+  i32.add
+  local.get $y
+  i32.store
+
+  local.get $type
+  i32.const 0
+  i32.eq
+  if
+    local.get $rule
+    call $apply_rule
+    drop
+  end
+)
+
+(func $apply_rule (param $rule i32) (result i32)
+  (local $name i32)
+  (local $type i32)
+  (local $ref1 i32)
+  (local $ref2 i32)
+  (local $res i32)
+
+  (local $x f64)
+  (local $y f64)
+  (local $x2 f64)
+  (local $y2 f64)
+
+  block $done
+    local.get $rule
+    i32.const 4
+    i32.add
+    i32.load
+    local.set $name
+
+    local.get $name
+    call $get_known
+    i32.const 1
+    i32.eq
+    if
+      br $done
+    end
+
+    local.get $rule
+    i32.load
+    local.set $type
+
+    local.get $type
+    i32.const 0
+    i32.eq
+    if
+      local.get $rule
+      i32.const 16
+      i32.add
+      i32.load
+      f64.convert_i32_s
+      local.set $x
+
+      local.get $rule
+      i32.const 20
+      i32.add
+      i32.load
+      f64.convert_i32_s
+      local.set $y
+    else
+      local.get $rule
+      i32.const 8
+      i32.add
+      i32.load
+      local.set $ref1
+
+      local.get $ref1
+      call $get_known
+      i32.const 0
+      i32.eq
+      if
+        br $done
+      end
+
+      local.get $ref1
+      call $get_pos
+      local.set $y
+      local.set $x
+
+      local.get $type
+      i32.const 1
+      i32.eq
+      if
+        local.get $x
+        local.get $rule
+        i32.const 16
+        i32.add
+        i32.load
+        f64.convert_i32_s
+        f64.add
+        local.set $x
+
+        local.get $y
+        local.get $rule
+        i32.const 20
+        i32.add
+        i32.load
+        f64.convert_i32_s
+        f64.add
+        local.set $y
+      else
+        local.get $rule
+        i32.const 12
+        i32.add
+        i32.load
+        local.set $ref2
+
+        local.get $ref2
+        call $get_known
+        i32.const 0
+        i32.eq
+        if
+          br $done
+        end
+
+        local.get $ref2
+        call $get_pos
+        local.set $y2
+        local.set $x2
+
+        local.get $x
+        local.get $x2
+        f64.add
+        f64.const 2
+        f64.div
+        local.set $x
+
+        local.get $y
+        local.get $y2
+        f64.add
+        f64.const 2
+        f64.div
+        local.set $y
+      end
+    end
+
+    local.get $name
+    local.get $x
+    local.get $y
+    call $set_pos
+
+    i32.const 1
+    local.set $res
+  end
+
+  local.get $res
+)
+
+(func $solve (param $rule_end i32) (result f64 f64)
+  (local $target i32)
+  (local $rule i32)
+  (local $flag i32)
+  (local $x f64)
+  (local $y f64)
+
+  i32.const 277192191 ;; base 27 SHOVEL
+  call $get_name
+  local.set $target
+
+  block $done
+    local.get $target
+    call $get_known
+    i32.const 1
+    i32.eq
+    if
+      br $done
+    end
+
+    loop $loop_pass
+      i32.const 0
+      local.set $flag
+
+      i32.const 0x10000
+      local.set $rule
+
+      loop $loop_rule
+        local.get $rule
+        local.get $rule_end
+        i32.lt_u
+        if
+          local.get $rule
+          call $apply_rule
+          local.get $flag
+          i32.or
+          local.set $flag
+
+          local.get $target
+          call $get_known
+          i32.const 1
+          i32.eq
+          if
+            br $done
+          end
+
+          local.get $rule
+          i32.const 24
+          i32.add
+          local.set $rule
+          br $loop_rule
+        end
+      end
+
+      local.get $flag
+      i32.const 1
+      i32.eq
+      if
+        br $loop_pass
+      end
+    end
+  end
+
+  local.get $target
+  call $get_known
+  i32.const 1
+  i32.eq
+  if
+    local.get $target
+    call $get_pos
+    local.set $y
+    local.set $x
+  else
+    f64.const -1
+    local.set $x
+
+    f64.const -1
+    local.set $y
+  end
+
+  local.get $x
+  local.get $y
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result f64 f64)
+  (local $i i32)
+  (local $start i32)
+  (local $end i32)
+  (local $rule_end i32)
+
+  local.get $ptr
+  local.set $i
+
+  local.get $ptr
+  local.set $start
+
+  local.get $ptr
+  local.get $len
+  i32.add
+  local.set $end
+
+  i32.const 0x10000
+  local.set $rule_end
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+  i32.const 0
+  i32.const 0x10000
+  i32.const 6
+  i32.mul
+  memory.fill
+
+  loop $loop1
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load8_u
+      i32.const 10 ;; newline
+      i32.eq
+      if
+        local.get $start
+        local.get $i
+        i32.lt_u
+        if
+          local.get $start
+          local.get $i
+          local.get $rule_end
+          call $scan_line
+
+          local.get $rule_end
+          i32.const 24
+          i32.add
+          local.set $rule_end
+        end
+
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $start
+      end
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop1
+    end
+  end
+
+  local.get $start
+  local.get $end
+  i32.lt_u
+  if
+    local.get $start
+    local.get $end
+    local.get $rule_end
+    call $scan_line
+
+    local.get $rule_end
+    i32.const 24
+    i32.add
+    local.set $rule_end
+  end
+
+  local.get $rule_end
+  call $solve
+)
+```
+
+`SHOVEL` resides at `(14500, 16325)`.
+
+### Part 2
+
+```text
+The Elves excitedly locate the shovel under a pile of excellent metamorphic rocks! Unfortunately, there's another problem.
+
+As an even further layer of security, the Elves also don't actually know where the barrel of quantum uncertainty was buried.
+
+Fortunately, the Elf who gave you the instructions remembers one important detail: they buried it under a giant X.
+
+Check your location instructions again. What are the coordinates of the X?
+```
+
+Short but powerful, the second part is much harder because we can't apply our method of filling the coordinates blindly anymore. When finding `X`, some unknowns depend on each other. This breaks the current solution.
+
+However, we can still gather information from the rules if we treat them as equations that we can form a system of equation for solving the unknowns. For each type of rule:
+- `A is at x,y` -> $A = (x, y)$,
+- `A is dx,dy from B` -> $A - B = (dx, dy)$,
+- `A is between B and C` -> $2A = B + C$.
+
+To combine these rules and solve the system of linear equations, we will use [Gaussian Elimination](https://en.wikipedia.org/wiki/Gaussian_elimination).
+
+We introduce some new helpers to the implementation to do this. With `$idx_names`, we assign each name a column and stores the column's byte offset in the hash table entry. `X` goes last.
+
+```wasm showLineNumbers{1}
+(func $idx_names (param $target i32) (result i32)
+  (local $i i32)
+  (local $end i32)
+  (local $col i32)
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+  local.set $i
+
+  i32.const 0x10000
+  i32.const 9
+  i32.mul
+  local.set $end
+
+  loop $loop_name
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load
+      i32.const 0
+      i32.ne
+
+      local.get $i
+      local.get $target
+      i32.ne
+      i32.and
+      if
+        local.get $i
+        i32.const 4
+        i32.add
+        local.get $col
+        i32.store
+
+        local.get $col
+        i32.const 8
+        i32.add
+        local.set $col
+      end
+
+      local.get $i
+      i32.const 24
+      i32.add
+      local.set $i
+      br $loop_name
+    end
+  end
+
+  local.get $target
+  i32.const 4
+  i32.add
+  local.get $col
+  i32.store
+
+  local.get $col
+)
+```
+
+`$add_coeff` finds the corresponding column and adds the coefficients to the corresponding row. This also handles rules with multiple similar name.
+
+```wasm showLineNumbers{1} 
+(func $add_coeff (param $row i32) (param $name i32) (param $value i64)
+  (local $addr i32)
+
+  local.get $row
+  local.get $name
+  i32.const 4
+  i32.add
+  i32.load
+  i32.add
+  local.set $addr
+
+  local.get $addr
+  local.get $addr
+  i64.load
+  local.get $value
+  i64.add
+  i64.store
+)
+```
+
+Then, `$build_row` clears the row and write a rule's equation. For instance, `A is between B and C` will insert `2` in column of `A`, `-1` in column of `B` and `C`, then `0` in both RHS.
+
+```wasm showLineNumbers{1} 
+(func $build_row (param $rule i32) (param $row i32) (param $rhs i32) (param $stride i32)
+  (local $type i32)
+  (local $coeff i64)
+
+  local.get $row
+  i32.const 0
+  local.get $stride
+  memory.fill
+
+  local.get $rule
+  i32.load
+  local.set $type
+
+  i64.const 1
+  local.set $coeff
+
+  local.get $type
+  i32.const 2
+  i32.eq
+  if
+    i64.const 2
+    local.set $coeff
+  end
+
+  local.get $row
+
+  local.get $rule
+  i32.const 4
+  i32.add
+  i32.load
+
+  local.get $coeff
+  call $add_coeff
+
+  local.get $type
+  i32.const 0
+  i32.ne
+  if
+    local.get $row
+
+    local.get $rule
+    i32.const 8
+    i32.add
+    i32.load
+
+    i64.const 0xffffffffffffffff
+    call $add_coeff
+  end
+
+  local.get $type
+  i32.const 2
+  i32.eq
+  if
+    local.get $row
+
+    local.get $rule
+    i32.const 12
+    i32.add
+    i32.load
+
+    i64.const 0xffffffffffffffff
+    call $add_coeff
+  end
+
+  local.get $row
+  local.get $rhs
+  i32.add
+
+  local.get $rule
+  i32.const 16
+  i32.add
+  i32.load
+  i64.extend_i32_s
+  i64.store
+
+  local.get $row
+  local.get $rhs
+  i32.add
+  i32.const 8
+  i32.add
+
+  local.get $rule
+  i32.const 20
+  i32.add
+  i32.load
+  i64.extend_i32_s
+  i64.store
+)
+```
+
+Now come the Gaussian elimination helpers. We define these functions:
+- `$gcd`: Computes the GCD.
+- `$cancel_col`: Combines the working row with a stored pivot row to zero out the current column.
+- `$insert_row`: Scans the working row for nonzero coefficients, on which it uses a pivot to cancel it out or saves the row as that column's pivot.
+
+```wasm showLineNumbers{1}
+(func $gcd (param $a i64) (param $b i64) (result i64)
+  (local $rem i64)
+
+  loop $loop1
+    local.get $b
+    i64.const 0
+    i64.ne
+    if
+      local.get $a
+      local.get $b
+      i64.rem_s
+      local.set $rem
+
+      local.get $b
+      local.set $a
+      local.get $rem
+      local.set $b
+      br $loop1
+    end
+  end
+
+  local.get $a
+  i64.const 0
+  i64.lt_s
+  if
+    i64.const 0
+    local.get $a
+    i64.sub
+    local.set $a
+  end
+
+  local.get $a
+)
+
+(func $cancel_col (param $row i32) (param $pivot i32) (param $end i32)
+  (local $i i32)
+  (local $a i64)
+  (local $b i64)
+  (local $gcd i64)
+  (local $factor1 i64)
+  (local $factor2 i64)
+  (local $value i64)
+
+  local.get $row
+  i64.load
+  local.set $a
+
+  local.get $pivot
+  i64.load
+  local.set $b
+
+  local.get $a
+  local.get $b
+  call $gcd
+  local.set $gcd
+
+  local.get $b
+  local.get $gcd
+  i64.div_s
+  local.set $factor1
+
+  local.get $a
+  local.get $gcd
+  i64.div_s
+  local.set $factor2
+
+  local.get $row
+  i64.const 0
+  i64.store
+
+  local.get $row
+  i32.const 8
+  i32.add
+  local.set $i
+
+  local.get $pivot
+  i32.const 8
+  i32.add
+  local.set $pivot
+
+  i64.const 0
+  local.set $gcd
+
+  loop $loop_col
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i64.load
+      local.get $factor1
+      i64.mul
+
+      local.get $pivot
+      i64.load
+      local.get $factor2
+      i64.mul
+      i64.sub
+      local.set $value
+
+      local.get $i
+      local.get $value
+      i64.store
+
+      local.get $gcd
+      i64.const 1
+      i64.ne
+      if
+        local.get $gcd
+        local.get $value
+        call $gcd
+        local.set $gcd
+      end
+
+      local.get $i
+      i32.const 8
+      i32.add
+      local.set $i
+
+      local.get $pivot
+      i32.const 8
+      i32.add
+      local.set $pivot
+      br $loop_col
+    end
+  end
+
+  local.get $gcd
+  i64.const 1
+  i64.gt_s
+  if
+    local.get $row
+    i32.const 8
+    i32.add
+    local.set $i
+
+    loop $loop_gcd
+      local.get $i
+      local.get $end
+      i32.lt_u
+      if
+        local.get $i
+        local.get $i
+        i64.load
+        local.get $gcd
+        i64.div_s
+        i64.store
+
+        local.get $i
+        i32.const 8
+        i32.add
+        local.set $i
+        br $loop_gcd
+      end
+    end
+  end
+)
+
+(func $insert_row (param $row i32) (param $rhs i32) (param $stride i32) (result i32)
+  (local $col i32)
+  (local $pivot i32)
+  (local $addr i32)
+  (local $end i32)
+  (local $res i32)
+
+  i32.const 0x10000
+  i32.const 9
+  i32.mul
+  local.set $pivot
+
+  local.get $row
+  local.get $stride
+  i32.add
+  local.set $end
+
+  block $done
+    loop $loop_col
+      local.get $col
+      local.get $rhs
+      i32.lt_u
+      if
+        local.get $row
+        local.get $col
+        i32.add
+        local.set $addr
+
+        local.get $addr
+        i64.load
+        i64.const 0
+        i64.ne
+        if
+          local.get $pivot
+          local.get $col
+          i32.add
+          i64.load
+          i64.const 0
+          i64.eq
+          if
+            local.get $pivot
+            local.get $row
+            local.get $stride
+            memory.copy
+
+            i32.const 1
+            local.set $res
+            br $done
+          end
+
+          local.get $addr
+
+          local.get $pivot
+          local.get $col
+          i32.add
+
+          local.get $end
+          call $cancel_col
+        end
+
+        local.get $col
+        i32.const 8
+        i32.add
+        local.set $col
+
+        local.get $pivot
+        local.get $stride
+        i32.add
+        local.set $pivot
+        br $loop_col
+      end
+    end
+
+    local.get $row
+    local.get $rhs
+    i32.add
+    i64.load
+
+    local.get $row
+    local.get $rhs
+    i32.add
+    i32.const 8
+    i32.add
+    i64.load
+
+    i64.or
+    i64.const 0
+    i64.eq
+    local.set $res
+  end
+
+  local.get $res
+)
+```
+
+Then, we have `$solve` that solves for `X` (encoded into `24` in our base27 encoding). 
+
+```wasm showLineNumbers{1}
+(func $solve (param $rule_end i32) (result f64 f64)
+  (local $x_col i32)
+  (local $rhs i32)
+  (local $stride i32)
+  (local $mat i32)
+  (local $row i32)
+  (local $bytes i32)
+  (local $pages i32)
+  (local $rule i32)
+
+  (local $coeff i64)
+  (local $x f64)
+  (local $y f64)
+
+  f64.const -1
+  local.set $x
+
+  f64.const -1
+  local.set $y
+
+  block $done
+    i32.const 24 ;; base 27 X
+    call $get_name
+    call $idx_names
+    local.set $x_col
+
+    local.get $x_col
+    i32.const 8
+    i32.add
+    local.set $rhs
+
+    local.get $rhs
+    i32.const 16
+    i32.add
+    local.set $stride
+
+    i32.const 0x10000
+    i32.const 9
+    i32.mul
+    local.set $mat
+
+    local.get $rhs
+    i32.const 8
+    i32.div_u
+    local.get $stride
+    i32.mul
+    local.set $bytes
+
+    local.get $mat
+    local.get $bytes
+    i32.add
+    local.set $row
+
+    local.get $bytes
+    local.get $stride
+    i32.add
+    local.set $bytes
+
+    local.get $bytes
+    i32.const 0xffff
+    i32.add
+    i32.const 0x10000
+    i32.div_u
+    i32.const 9
+    i32.add
+    local.set $pages
+
+    local.get $pages
+    memory.size
+    i32.gt_u
+    if
+      local.get $pages
+      memory.size
+      i32.sub
+      memory.grow
+      i32.const 0xffffffff
+      i32.eq
+      if
+        br $done
+      end
+    end
+
+    local.get $mat
+    i32.const 0
+    local.get $bytes
+    memory.fill
+
+    i32.const 0x10000
+    local.set $rule
+
+    loop $loop_rule
+      local.get $rule
+      local.get $rule_end
+      i32.lt_u
+      if
+        local.get $rule
+        local.get $row
+        local.get $rhs
+        local.get $stride
+        call $build_row
+
+        local.get $row
+        local.get $rhs
+        local.get $stride
+        call $insert_row
+        i32.const 0
+        i32.eq
+        if
+          br $done
+        end
+
+        local.get $rule
+        i32.const 24
+        i32.add
+        local.set $rule
+        br $loop_rule
+      end
+    end
+
+    local.get $row
+    local.get $stride
+    i32.sub
+    local.set $row
+
+    local.get $row
+    local.get $x_col
+    i32.add
+    i64.load
+    local.set $coeff
+
+    local.get $coeff
+    i64.const 0
+    i64.ne
+    if
+      local.get $row
+      local.get $rhs
+      i32.add
+      i64.load
+      f64.convert_i64_s
+
+      local.get $coeff
+      f64.convert_i64_s
+      f64.div
+      local.set $x
+
+      local.get $row
+      local.get $rhs
+      i32.add
+      i32.const 8
+      i32.add
+      i64.load
+      f64.convert_i64_s
+
+      local.get $coeff
+      f64.convert_i64_s
+      f64.div
+      local.set $y
+    end
+  end
+
+  local.get $x
+  local.get $y
+)
+```
+
+Altogether, we have the final working solution for the second part of the challenge.
+
+```wasm title="7/solution/solve2.wat" showLineNumbers{1} 
+(memory (export "memory") 9)
+;; 0 input
+;; 1-2 rules (type + name ptr + ref1 ptr + ref2 ptr + x + y)
+;; 3-8 name table (key i32 + column offset i32 in each 24-byte entry)
+;; 9 onward pivot rows, followed by the working row (i64 cells)
+;; type 0 at, 1 from, 2 between
+
+(func $atoi (param $start i32) (param $end i32) (result i64)
+  (local $res i64)
+  (local $sign i64)
+  (local $chr i32)
+
+  i64.const 1
+  local.set $sign
+
+  local.get $start
+  local.get $end
+  i32.lt_u
+  if
+    local.get $start
+    i32.load8_u
+    local.set $chr
+
+    local.get $chr
+    i32.const 45 ;; -
+    i32.eq
+    if
+      i64.const 0xffffffffffffffff
+      local.set $sign
+    end
+
+    local.get $chr
+    i32.const 43 ;; +
+    i32.eq
+    local.get $chr
+    i32.const 45 ;; -
+    i32.eq
+    i32.or
+    if
+      local.get $start
+      i32.const 1
+      i32.add
+      local.set $start
+    end
+  end
+
+  loop $loop1
+    local.get $start
+    local.get $end
+    i32.lt_u
+    if
+      local.get $start
+      i32.load8_u
+      i32.const 48
+      i32.sub
+      i64.extend_i32_u
+
+      local.get $res
+      i64.const 10
+      i64.mul
+      i64.add
+      local.set $res
+
+      local.get $start
+      i32.const 1
+      i32.add
+      local.set $start
+      br $loop1
+    end
+  end
+
+  local.get $res
+  local.get $sign
+  i64.mul
+)
+
+(func $get_tkn_end (param $start i32) (param $end i32) (result i32)
+  (local $i i32)
+
+  local.get $start
+  local.set $i
+
+  loop $loop1
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load8_u
+      i32.const 32 ;; space
+      i32.ne
+      if
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $i
+        br $loop1
+      end
+    end
+  end
+
+  local.get $i
+)
+
+(func $get_key (param $start i32) (param $end i32) (result i32)
+  (local $res i32)
+
+  loop $loop1
+    local.get $start
+    local.get $end
+    i32.lt_u
+    if
+      local.get $res
+      i32.const 27
+      i32.mul
+
+      local.get $start
+      i32.load8_u
+      i32.const 64
+      i32.sub
+      i32.add
+      local.set $res
+
+      local.get $start
+      i32.const 1
+      i32.add
+      local.set $start
+      br $loop1
+    end
+  end
+
+  local.get $res
+)
+
+(func $get_name (param $key i32) (result i32)
+  (local $slot i32)
+  (local $addr i32)
+  (local $entry i32)
+
+  local.get $key
+  i32.const 0x9e3779b1
+  i32.mul
+  i32.const 18
+  i32.shr_u
+  local.set $slot
+
+  block $done
+    loop $loop_name
+      i32.const 0x10000
+      i32.const 3
+      i32.mul
+
+      local.get $slot
+      i32.const 24
+      i32.mul
+      i32.add
+      local.set $addr
+
+      local.get $addr
+      i32.load
+      local.set $entry
+
+      local.get $entry
+      local.get $key
+      i32.eq
+      if
+        br $done
+      end
+
+      local.get $entry
+      i32.const 0
+      i32.eq
+      if
+        local.get $addr
+        local.get $key
+        i32.store
+        br $done
+      end
+
+      local.get $slot
+      i32.const 1
+      i32.add
+      i32.const 0x3fff
+      i32.and
+      local.set $slot
+      br $loop_name
+    end
+  end
+
+  local.get $addr
+)
+
+(func $parse_pos (param $start i32) (param $end i32) (result i32 i32)
+  (local $i i32)
+
+  local.get $start
+  local.set $i
+
+  loop $loop1
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load8_u
+      i32.const 44 ;; ,
+      i32.ne
+      if
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $i
+        br $loop1
+      end
+    end
+  end
+
+  local.get $start
+  local.get $i
+  call $atoi
+  i32.wrap_i64
+
+  local.get $i
+  i32.const 1
+  i32.add
+  local.get $end
+  call $atoi
+  i32.wrap_i64
+)
+
+(func $scan_line (param $start i32) (param $end i32) (param $rule i32)
+  (local $name i32)
+  (local $type i32)
+  (local $ref1 i32)
+  (local $ref2 i32)
+  (local $x i32)
+  (local $y i32)
+
+  (local $tkn_end i32)
+  (local $third i32)
+  (local $third_end i32)
+  (local $fourth i32)
+  (local $fourth_end i32)
+  (local $chr i32)
+
+  local.get $start
+  local.get $end
+  call $get_tkn_end
+  local.set $tkn_end
+
+  local.get $start
+  local.get $tkn_end
+  call $get_key
+  call $get_name
+  local.set $name
+
+  local.get $tkn_end
+  i32.const 4
+  i32.add
+  local.set $third
+
+  local.get $third
+  local.get $end
+  call $get_tkn_end
+  local.set $third_end
+
+  local.get $third_end
+  i32.const 1
+  i32.add
+  local.set $fourth
+
+  local.get $fourth
+  local.get $end
+  call $get_tkn_end
+  local.set $fourth_end
+
+  local.get $third
+  i32.load8_u
+  local.set $chr
+
+  local.get $chr
+  i32.const 97 ;; at
+  i32.eq
+  if
+    local.get $fourth
+    local.get $fourth_end
+    call $parse_pos
+    local.set $y
+    local.set $x
+  else
+    local.get $chr
+    i32.const 98 ;; between
+    i32.eq
+    if
+      i32.const 2
+      local.set $type
+
+      local.get $fourth
+      local.get $fourth_end
+      call $get_key
+      call $get_name
+      local.set $ref1
+
+      local.get $fourth_end
+      i32.const 5
+      i32.add
+      local.get $end
+      call $get_key
+      call $get_name
+      local.set $ref2
+    else ;; from
+      i32.const 1
+      local.set $type
+
+      local.get $third
+      local.get $third_end
+      call $parse_pos
+      local.set $y
+      local.set $x
+
+      local.get $fourth_end
+      i32.const 1
+      i32.add
+      local.get $end
+      call $get_key
+      call $get_name
+      local.set $ref1
+    end
+  end
+
+  local.get $rule
+  local.get $type
+  i32.store
+
+  local.get $rule
+  i32.const 4
+  i32.add
+  local.get $name
+  i32.store
+
+  local.get $rule
+  i32.const 8
+  i32.add
+  local.get $ref1
+  i32.store
+
+  local.get $rule
+  i32.const 12
+  i32.add
+  local.get $ref2
+  i32.store
+
+  local.get $rule
+  i32.const 16
+  i32.add
+  local.get $x
+  i32.store
+
+  local.get $rule
+  i32.const 20
+  i32.add
+  local.get $y
+  i32.store
+)
+
+(func $idx_names (param $target i32) (result i32)
+  (local $i i32)
+  (local $end i32)
+  (local $col i32)
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+  local.set $i
+
+  i32.const 0x10000
+  i32.const 9
+  i32.mul
+  local.set $end
+
+  loop $loop_name
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load
+      i32.const 0
+      i32.ne
+
+      local.get $i
+      local.get $target
+      i32.ne
+      i32.and
+      if
+        local.get $i
+        i32.const 4
+        i32.add
+        local.get $col
+        i32.store
+
+        local.get $col
+        i32.const 8
+        i32.add
+        local.set $col
+      end
+
+      local.get $i
+      i32.const 24
+      i32.add
+      local.set $i
+      br $loop_name
+    end
+  end
+
+  local.get $target
+  i32.const 4
+  i32.add
+  local.get $col
+  i32.store
+
+  local.get $col
+)
+
+(func $add_coeff (param $row i32) (param $name i32) (param $value i64)
+  (local $addr i32)
+
+  local.get $row
+  local.get $name
+  i32.const 4
+  i32.add
+  i32.load
+  i32.add
+  local.set $addr
+
+  local.get $addr
+  local.get $addr
+  i64.load
+  local.get $value
+  i64.add
+  i64.store
+)
+
+(func $build_row (param $rule i32) (param $row i32) (param $rhs i32) (param $stride i32)
+  (local $type i32)
+  (local $coeff i64)
+
+  local.get $row
+  i32.const 0
+  local.get $stride
+  memory.fill
+
+  local.get $rule
+  i32.load
+  local.set $type
+
+  i64.const 1
+  local.set $coeff
+
+  local.get $type
+  i32.const 2
+  i32.eq
+  if
+    i64.const 2
+    local.set $coeff
+  end
+
+  local.get $row
+
+  local.get $rule
+  i32.const 4
+  i32.add
+  i32.load
+
+  local.get $coeff
+  call $add_coeff
+
+  local.get $type
+  i32.const 0
+  i32.ne
+  if
+    local.get $row
+
+    local.get $rule
+    i32.const 8
+    i32.add
+    i32.load
+
+    i64.const 0xffffffffffffffff
+    call $add_coeff
+  end
+
+  local.get $type
+  i32.const 2
+  i32.eq
+  if
+    local.get $row
+
+    local.get $rule
+    i32.const 12
+    i32.add
+    i32.load
+
+    i64.const 0xffffffffffffffff
+    call $add_coeff
+  end
+
+  local.get $row
+  local.get $rhs
+  i32.add
+
+  local.get $rule
+  i32.const 16
+  i32.add
+  i32.load
+  i64.extend_i32_s
+  i64.store
+
+  local.get $row
+  local.get $rhs
+  i32.add
+  i32.const 8
+  i32.add
+
+  local.get $rule
+  i32.const 20
+  i32.add
+  i32.load
+  i64.extend_i32_s
+  i64.store
+)
+
+(func $gcd (param $a i64) (param $b i64) (result i64)
+  (local $rem i64)
+
+  loop $loop1
+    local.get $b
+    i64.const 0
+    i64.ne
+    if
+      local.get $a
+      local.get $b
+      i64.rem_s
+      local.set $rem
+
+      local.get $b
+      local.set $a
+      local.get $rem
+      local.set $b
+      br $loop1
+    end
+  end
+
+  local.get $a
+  i64.const 0
+  i64.lt_s
+  if
+    i64.const 0
+    local.get $a
+    i64.sub
+    local.set $a
+  end
+
+  local.get $a
+)
+
+(func $cancel_col (param $row i32) (param $pivot i32) (param $end i32)
+  (local $i i32)
+  (local $a i64)
+  (local $b i64)
+  (local $gcd i64)
+  (local $factor1 i64)
+  (local $factor2 i64)
+  (local $value i64)
+
+  local.get $row
+  i64.load
+  local.set $a
+
+  local.get $pivot
+  i64.load
+  local.set $b
+
+  local.get $a
+  local.get $b
+  call $gcd
+  local.set $gcd
+
+  local.get $b
+  local.get $gcd
+  i64.div_s
+  local.set $factor1
+
+  local.get $a
+  local.get $gcd
+  i64.div_s
+  local.set $factor2
+
+  local.get $row
+  i64.const 0
+  i64.store
+
+  local.get $row
+  i32.const 8
+  i32.add
+  local.set $i
+
+  local.get $pivot
+  i32.const 8
+  i32.add
+  local.set $pivot
+
+  i64.const 0
+  local.set $gcd
+
+  loop $loop_col
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i64.load
+      local.get $factor1
+      i64.mul
+
+      local.get $pivot
+      i64.load
+      local.get $factor2
+      i64.mul
+      i64.sub
+      local.set $value
+
+      local.get $i
+      local.get $value
+      i64.store
+
+      local.get $gcd
+      i64.const 1
+      i64.ne
+      if
+        local.get $gcd
+        local.get $value
+        call $gcd
+        local.set $gcd
+      end
+
+      local.get $i
+      i32.const 8
+      i32.add
+      local.set $i
+
+      local.get $pivot
+      i32.const 8
+      i32.add
+      local.set $pivot
+      br $loop_col
+    end
+  end
+
+  local.get $gcd
+  i64.const 1
+  i64.gt_s
+  if
+    local.get $row
+    i32.const 8
+    i32.add
+    local.set $i
+
+    loop $loop_gcd
+      local.get $i
+      local.get $end
+      i32.lt_u
+      if
+        local.get $i
+        local.get $i
+        i64.load
+        local.get $gcd
+        i64.div_s
+        i64.store
+
+        local.get $i
+        i32.const 8
+        i32.add
+        local.set $i
+        br $loop_gcd
+      end
+    end
+  end
+)
+
+(func $insert_row (param $row i32) (param $rhs i32) (param $stride i32) (result i32)
+  (local $col i32)
+  (local $pivot i32)
+  (local $addr i32)
+  (local $end i32)
+  (local $res i32)
+
+  i32.const 0x10000
+  i32.const 9
+  i32.mul
+  local.set $pivot
+
+  local.get $row
+  local.get $stride
+  i32.add
+  local.set $end
+
+  block $done
+    loop $loop_col
+      local.get $col
+      local.get $rhs
+      i32.lt_u
+      if
+        local.get $row
+        local.get $col
+        i32.add
+        local.set $addr
+
+        local.get $addr
+        i64.load
+        i64.const 0
+        i64.ne
+        if
+          local.get $pivot
+          local.get $col
+          i32.add
+          i64.load
+          i64.const 0
+          i64.eq
+          if
+            local.get $pivot
+            local.get $row
+            local.get $stride
+            memory.copy
+
+            i32.const 1
+            local.set $res
+            br $done
+          end
+
+          local.get $addr
+
+          local.get $pivot
+          local.get $col
+          i32.add
+
+          local.get $end
+          call $cancel_col
+        end
+
+        local.get $col
+        i32.const 8
+        i32.add
+        local.set $col
+
+        local.get $pivot
+        local.get $stride
+        i32.add
+        local.set $pivot
+        br $loop_col
+      end
+    end
+
+    local.get $row
+    local.get $rhs
+    i32.add
+    i64.load
+
+    local.get $row
+    local.get $rhs
+    i32.add
+    i32.const 8
+    i32.add
+    i64.load
+
+    i64.or
+    i64.const 0
+    i64.eq
+    local.set $res
+  end
+
+  local.get $res
+)
+
+(func $solve (param $rule_end i32) (result f64 f64)
+  (local $x_col i32)
+  (local $rhs i32)
+  (local $stride i32)
+  (local $mat i32)
+  (local $row i32)
+  (local $bytes i32)
+  (local $pages i32)
+  (local $rule i32)
+
+  (local $coeff i64)
+  (local $x f64)
+  (local $y f64)
+
+  f64.const -1
+  local.set $x
+
+  f64.const -1
+  local.set $y
+
+  block $done
+    i32.const 24 ;; base 27 X
+    call $get_name
+    call $idx_names
+    local.set $x_col
+
+    local.get $x_col
+    i32.const 8
+    i32.add
+    local.set $rhs
+
+    local.get $rhs
+    i32.const 16
+    i32.add
+    local.set $stride
+
+    i32.const 0x10000
+    i32.const 9
+    i32.mul
+    local.set $mat
+
+    local.get $rhs
+    i32.const 8
+    i32.div_u
+    local.get $stride
+    i32.mul
+    local.set $bytes
+
+    local.get $mat
+    local.get $bytes
+    i32.add
+    local.set $row
+
+    local.get $bytes
+    local.get $stride
+    i32.add
+    local.set $bytes
+
+    local.get $bytes
+    i32.const 0xffff
+    i32.add
+
+    i32.const 0x10000
+    i32.div_u
+    
+    i32.const 9
+    i32.add
+
+    local.set $pages
+
+    local.get $pages
+    memory.size
+    i32.gt_u
+    if
+      local.get $pages
+      memory.size
+      i32.sub
+      memory.grow
+      i32.const 0xffffffff
+      i32.eq
+      if
+        br $done
+      end
+    end
+
+    local.get $mat
+    i32.const 0
+    local.get $bytes
+    memory.fill
+
+    i32.const 0x10000
+    local.set $rule
+
+    loop $loop_rule
+      local.get $rule
+      local.get $rule_end
+      i32.lt_u
+      if
+        local.get $rule
+        local.get $row
+        local.get $rhs
+        local.get $stride
+        call $build_row
+
+        local.get $row
+        local.get $rhs
+        local.get $stride
+        call $insert_row
+        i32.const 0
+        i32.eq
+        if
+          br $done
+        end
+
+        local.get $rule
+        i32.const 24
+        i32.add
+        local.set $rule
+        br $loop_rule
+      end
+    end
+
+    local.get $row
+    local.get $stride
+    i32.sub
+    local.set $row
+
+    local.get $row
+    local.get $x_col
+    i32.add
+    i64.load
+    local.set $coeff
+
+    local.get $coeff
+    i64.const 0
+    i64.ne
+    if
+      local.get $row
+      local.get $rhs
+      i32.add
+      i64.load
+      f64.convert_i64_s
+
+      local.get $coeff
+      f64.convert_i64_s
+      f64.div
+      local.set $x
+
+      local.get $row
+      local.get $rhs
+      i32.add
+      i32.const 8
+      i32.add
+      i64.load
+      f64.convert_i64_s
+
+      local.get $coeff
+      f64.convert_i64_s
+      f64.div
+      local.set $y
+    end
+  end
+
+  local.get $x
+  local.get $y
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result f64 f64)
+  (local $i i32)
+  (local $start i32)
+  (local $end i32)
+  (local $rule_end i32)
+
+  local.get $ptr
+  local.set $i
+
+  local.get $ptr
+  local.set $start
+
+  local.get $ptr
+  local.get $len
+  i32.add
+  local.set $end
+
+  i32.const 0x10000
+  local.set $rule_end
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+  i32.const 0
+  i32.const 0x10000
+  i32.const 6
+  i32.mul
+  memory.fill
+
+  loop $loop1
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load8_u
+      i32.const 10 ;; newline
+      i32.eq
+      if
+        local.get $start
+        local.get $i
+        i32.lt_u
+        if
+          local.get $start
+          local.get $i
+          local.get $rule_end
+          call $scan_line
+
+          local.get $rule_end
+          i32.const 24
+          i32.add
+          local.set $rule_end
+        end
+
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $start
+      end
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop1
+    end
+  end
+
+  local.get $start
+  local.get $end
+  i32.lt_u
+  if
+    local.get $start
+    local.get $end
+    local.get $rule_end
+    call $scan_line
+
+    local.get $rule_end
+    i32.const 24
+    i32.add
+    local.set $rule_end
+  end
+
+  local.get $rule_end
+  call $solve
+)
+```
+
+`X` appears at `(19344, 15159)`.

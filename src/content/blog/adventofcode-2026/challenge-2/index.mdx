@@ -1,0 +1,554 @@
+---
+title: 'Advent of Code 2026 using WebAssembly? Day 2: Fulminating Farmland'
+description: 'A collection of writeups on ALL Advent of Code 2026 challenges using WebAssembly.'
+date: 2026/12/12
+tags: ['writeup', 'programming']
+image: '../images/day2.jpg'
+authors: ['fazect']
+hidden: true
+tableOfContentsTitle: "Advent of Code 2026"
+tableOfContents:
+  - { depth: 3, slug: '/blog/adventofcode-2026#overview', text: 'Overview', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#preparation', text: 'Preparation', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#challenges', text: 'Challenges', subheadings: [
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-1', text: 'Day 1: Dusty Shed', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-2', text: 'Day 2: Fulminating Farmland', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-3', text: 'Day 3: Foggy Forest', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-4', text: 'Day 4: Perilous Pier', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-5', text: 'Day 5: Rhythmic Factory', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-6', text: 'Day 6: Obscured Airfield', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-7', text: 'Day 7: Lava Flows', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-8', text: 'Day 8: Word Pass', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-9', text: 'Day 9: Peaceful Parlor', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-10', text: 'Day 10: Icy Expanse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-11', text: 'Day 11: Sprawling Warehouse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-12', text: 'Day 12: Unfathomable Workshop', subheadings: [] }
+    ] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#in-a-nutshell', text: 'In a nutshell', subheadings: [] }
+activeSlug: '/blog/adventofcode-2026/challenge-2'
+parentTitle: 'Advent of Code 2026 using WebAssembly?'
+parentSlug: '/blog/adventofcode-2026'
+order: 2
+---
+
+## Day 2: Fulminating Farmland
+
+### Part 1
+
+```text 
+You ride the train to its first stop: a large farm surrounded by fields. The Elves explain that you're not actually here for anything the farm grows; apparently, this farm also collects thunder from passing storms. This explains the surprisingly rumbly crates being loaded onto the train.
+
+In an attempt to distance yourself from the noise, you take a walk and explore some of the farm. After a few minutes, you come across some Elves tinkering with an interesting-looking robot.
+
+From a brief conversation, you learn that the robot's job is to follow a long series of colorful waypoints, automatically watering, fertilizing, and weeding as it travels. The Elves are trying to figure out how far the robot's current program will take it.
+
+The waypoints appear in a repeating pattern of six colors: red (r), orange (o), yellow (y), green (g), blue (b), and violet (v). The robot starts at a red waypoint. So, the first few waypoints look like this:
+
+roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv...
+
+The robot has a program (your puzzle input) which tells it which color of waypoint to go to next. The robot always goes to the very next waypoint of the indicated color. So, if the robot were at a red waypoint, an instruction of o would cause it to travel a distance of 1 (to the waypoint directly in front of it), while an instruction of r would cause it to travel a distance of 6 before it found the next red waypoint.
+
+For example, using ^ to mark the robot's current position, suppose the robot had a program of obbvb:
+
+roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
+^ initial robot position
+
+roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
+ ^ robot travels distance 1 to next orange waypoint
+
+roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
+    ^ robot travels distance 3 to next blue waypoint
+
+roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
+          ^ robot travels distance 6 to next blue waypoint
+
+roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
+           ^ robot travels distance 1 to next violet waypoint
+
+roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
+                ^ robot travels distance 5 to next blue waypoint
+
+After these instructions, the robot has traveled a total distance of 16.
+
+Here are a few more examples:
+
+A robot with program roygbv would travel a total distance of 11.
+A robot with program vbgyor would travel a total distance of 30.
+A robot with program vvvvvv would travel a total distance of 35.
+
+However, the robot's actual program is much longer. Starting at a red waypoint, what distance would the program cause the robot to travel?
+```
+
+```text title="2/problem/input.txt" 
+vrroyvrorbryvryvrrbrvrvyvvvbrrorrrrrrybbvbbbrvrvbryoryvobbbyorbvbrborrvvyvyobroyvbyyovyyvybryvorrbvbryyyrryrvvbyyvvyyyrrrvrbboryyrrovryvoyroovvvvbovrrvbbrrvyvbvvyrobrvvvrybbryvrrvrvrrvrbbyrrvvvrorybyrryrrbrrbvvyybrybbryyvvvyrrboryyyrvorovybbbyvyrbyvbbrbbbbobryyrvrvvobvvvoryybvybrbrvbyryovvvbvvoobbrbyrryrbrrrvybvrrrorbryrbvbvbbbyvyvyrbbbbryboboobrrbovyvvborvrvyyvryrvrrrbvryybvbvyrboyyvrovyobyobroryboboyvyroybrybbbryybrrrvvyyooyorrrbvvrroyryrvbbbrbbbyybrbybybybborvbrbbybrrrbboyyybbrvryyvovoyroobyrbbobrovovrvyrybobryvvbrbvyrbbbrvryvovrrvrybbvbvvvrrbbrvbrvvrbybryyyoovryobybvybbbrybvvorrrrbyyyvbvorrbrrrryrvobyrrbbybbrvbvvyyoovybyyyryyovrrrrbvbyorbbbbvrryvyoboybbbvvorbbbbvoybbrroryorrvvryyyybyoyyybyoyorvvyorrrrbryvybyrbvvrrrbrrrrryvybvbbvrbybborroyborbvrboyryyrovbbbbvbrvoyvvrybrrrrbvrvvbvyyvbvbvyyrbvvrvrrbrybvrrybbbovvobrrrvvryvbrbrorryrrobrybbrrvrryrybyyorbvovbooryvrbybrroyvovobvbyvbryryvvrvrrrrborbbborbyrbryorbrorbrybrbbrvyryyvroyvbvyrvbroyrrvrvyyyrovoobbrrorvbyrrryryboyyoovrbobbobvr
+```
+
+The whole problem took me a while to understand (yeah I had trouble finding the "example" input with my terrible skimming skill).
+
+Now if you take a look at the sequence of checkpoints...
+
+```text
+roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv...
+```
+
+...it is pretty clear that you can encode the characters into digits in $\{0,1,2,3,4,5\}$ and treat the loop as modulo $6$. Then the distance between each pair of waypoints in the program input will be:
+
+$$
+(\operatorname{digit}_{x + 1} - \operatorname{digit}_{x}) \bmod 6
+$$
+
+There is a catch to the modulo thing: If you attempt to move from `x` to `x`, you will travel a total distance of $6$, not $0$.
+
+You might be thinking that this is enough to start solving the challenge, but let's look at the following example with program input `vb`:
+
+$$
+\mathrm{dist} = (\operatorname{digit}_{0} - \mathrm{start}) \bmod 6 + (\operatorname{digit}_{1} - \operatorname{digit}_{0}) \bmod 6 = 5 + (-1) \bmod 6
+$$
+
+WebAssembly apparently uses **truncated division**, that is when `i32.rem_s` is used, `-1 % 6 = -1` and that is not what we want.
+
+Its friend, `i32.rem_u`, is even worse. It converts $-1$ to $4294967295$ and calculate $4294967295 \bmod 6 = 3$, which is also far from our expectation for a $5$.
+
+So we need a function `mod(a, b)` that does $(a + nb) \bmod b$ with $a + nb \geq 0$. Here I have a version of $(a + b) \bmod b$ and it is enough to solve this challenge (though I should not have named it `mod` because it is only partially correct).
+
+```wasm title="2/solution/mod.wat" showLineNumbers{1} 
+(func $mod (param $a i32) (param $b i32) (result i32)
+  local.get $a
+  local.get $b
+  i32.rem_s
+
+  local.get $b
+  i32.add
+
+  local.get $b
+  i32.rem_s
+)
+```
+
+With that, it is easy to finish off the challenge with the proposed conversion and calculation.
+
+```wasm title="2/solution/solve1.wat" showLineNumbers{1} 
+(memory (export "memory") 1)
+
+(func $mod (param $a i32) (param $b i32) (result i32)
+  local.get $a
+  local.get $b
+  i32.rem_s
+
+  local.get $b
+  i32.add
+
+  local.get $b
+  i32.rem_s
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i32)
+  (local $i i32)
+  (local $chr i32)
+  (local $prev i32)
+  (local $res i32)
+  (local $tmp i32)
+
+  loop $loop1
+    local.get $i
+    local.get $len
+    i32.lt_u
+    if
+      local.get $ptr
+      local.get $i
+      i32.add
+      i32.load8_u
+      local.set $chr
+
+      local.get $chr
+      i32.const 114 ;; r = 0
+      i32.eq
+      if 
+        i32.const 0 
+        local.get $prev 
+        i32.sub
+        local.set $tmp 
+
+        local.get $tmp 
+        i32.const 0 
+        i32.eq 
+        if 
+          local.get $res 
+          i32.const 6 
+          i32.add 
+          local.set $res 
+        else 
+          local.get $res
+          local.get $tmp 
+          i32.const 6 
+          call $mod 
+          i32.add 
+          local.set $res
+        end
+
+        i32.const 0
+        local.set $prev
+      else 
+        local.get $chr
+        i32.const 111 ;; o = 1
+        i32.eq
+        if  
+          i32.const 1 
+          local.get $prev 
+          i32.sub
+          local.set $tmp 
+
+          local.get $tmp 
+          i32.const 0 
+          i32.eq 
+          if 
+            local.get $res 
+            i32.const 6 
+            i32.add 
+            local.set $res 
+          else 
+            local.get $res
+            local.get $tmp 
+            i32.const 6 
+            call $mod 
+            i32.add 
+            local.set $res
+          end
+
+          i32.const 1
+          local.set $prev
+        else 
+          local.get $chr
+          i32.const 121 ;; y = 2
+          i32.eq
+          if 
+            i32.const 2
+            local.get $prev 
+            i32.sub
+            local.set $tmp 
+
+            local.get $tmp 
+            i32.const 0 
+            i32.eq 
+            if 
+              local.get $res 
+              i32.const 6 
+              i32.add 
+              local.set $res 
+            else 
+              local.get $res
+              local.get $tmp 
+              i32.const 6 
+              call $mod 
+              i32.add 
+              local.set $res
+            end
+
+            i32.const 2
+            local.set $prev
+          else 
+            local.get $chr
+            i32.const 103 ;; g = 3
+            i32.eq
+            if 
+              i32.const 3 
+              local.get $prev 
+              i32.sub
+              local.set $tmp 
+
+              local.get $tmp 
+              i32.const 0 
+              i32.eq 
+              if 
+                local.get $res 
+                i32.const 6 
+                i32.add 
+                local.set $res 
+              else 
+                local.get $res
+                local.get $tmp 
+                i32.const 6 
+                call $mod 
+                i32.add 
+                local.set $res
+              end
+
+              i32.const 3
+              local.set $prev
+            else
+              local.get $chr
+              i32.const 98 ;; b = 4
+              i32.eq
+              if  
+                i32.const 4
+                local.get $prev 
+                i32.sub
+                local.set $tmp 
+
+                local.get $tmp 
+                i32.const 0 
+                i32.eq 
+                if 
+                  local.get $res 
+                  i32.const 6 
+                  i32.add 
+                  local.set $res 
+                else 
+                  local.get $res
+                  local.get $tmp 
+                  i32.const 6 
+                  call $mod 
+                  i32.add 
+                  local.set $res
+                end
+
+                i32.const 4
+                local.set $prev
+              else 
+                local.get $chr
+                i32.const 118 ;; v = 5
+                i32.eq
+                if 
+                  i32.const 5
+                  local.get $prev 
+                  i32.sub
+                  local.set $tmp 
+
+                  local.get $tmp 
+                  i32.const 0 
+                  i32.eq 
+                  if 
+                    local.get $res 
+                    i32.const 6 
+                    i32.add 
+                    local.set $res 
+                  else 
+                    local.get $res
+                    local.get $tmp 
+                    i32.const 6 
+                    call $mod 
+                    i32.add 
+                    local.set $res
+                  end
+
+                  i32.const 5
+                  local.set $prev
+                end 
+              end 
+            end
+          end
+        end
+      end
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop1
+    end
+  end
+
+  local.get $res
+)
+```
+
+This gives us a result of `3672` for the puzzle.
+
+### Part 2
+
+```text
+Unfortunately, you've confirmed the Elves' suspicions: this program simply won't take the robot far enough.
+
+The Elves would just give the robot a longer program, but some of the keys on their keyboard are broken, so they can't type the letters they need. The only thing they can do is rearrange the colors in the existing program.
+
+However, they do know a trick for making the robot travel long distances. Whenever the robot is about to move, it should always get the instruction that would cause it to move the furthest. So, if the robot is at an orange waypoint, it would be best if the robot's next instruction were o (for distance 6); if there aren't any o instructions left, the next-best instruction would be r (for distance 5), and so on.
+
+So, your job is to rearrange the colors in the robot's program so that each color causes the robot to move as far as possible. For example, suppose the robot had an initial program of rybryb:
+
+The robot starts at a red waypoint.
+The first instruction in the rearranged program could be r (distance 6), y (distance 2), or b (distance 4), so the first instruction should be r.
+The next instruction could again be r (distance 6), y (distance 2), or b (distance 4), so the next instruction should be r.
+Next, there are no more r instructions left to use; the options are y (distance 2) or b (distance 4). So, the next instruction should be b.
+Now, the options are b (distance 6) or y (distance 4), so the next instruction should again be b.
+Finally, the only instructions left are all y, so the last two instructions will both be y (distance 4, then distance 6).
+So, the program rybryb could be rearranged into rrbbyy, giving a total distance of 32.
+
+Here are a few more examples:
+
+The program vrvbvg could be rearranged into rvvvbg, a total distance of 33.
+The program groovyyoyo could be rearranged for a total distance of 55.
+The program roygbvroygbvroygbv could be rearranged for a total distance of 103.
+
+Use the Elves' trick to rearrange the instructions in the program. Starting at a red waypoint, what distance would the rearranged program cause the robot to travel?
+```
+
+Now we need to rearrange the program input to get the highest sum of the distances between each move. We will start by categorizing the "pairs" by the distance:
+
+- Distance of $6$: `rr`, `oo`, `yy`, `gg`, `bb`, `vv`.
+
+- Distance of $5$: `or`, `yo`, `gy`, `bg`, `vb`, `rv`.
+
+- And so on...
+
+From this point, you might have recognized how we should rearrange the program input. We want to place the waypoints in a way that **maximize the occurences of pairs with higher distances**.
+
+The sequence with the highest sum of distances should look like this and you can use automata or topological sort to verify the formula:
+
+```text
+rr...rrvv...vvbb...bbgg...ggyy...yyoo...oo
+```
+
+To make the problem easier, we might assume that each waypoint exists at least **once** (which is the right case for the challenge input). Then, the total distance will be:
+
+$$
+\mathrm{dist}
+= 6 + 6(\mathrm{cnt}_r - 1)
+  + \sum_{x \in \{v,b,g,y,o\}}
+    \bigl(5 + 6(\mathrm{cnt}_x - 1)\bigr)
+$$
+
+As said, the above formula holds true when every waypoint exists at least once. If not, change the "bridge" distance (distance between `rb` in `rrrbbb`, for example) accordingly instead of $5$.
+
+With that in mind, we have the following solver (that uses the simpler assumption above) for the second part of the challenge.
+
+```wasm title="2/solution/solve2.wat" showLineNumbers{1} 
+(memory (export "memory") 2)
+
+(func $inc (param $n i32)
+  (local $addr i32)
+
+  i32.const 0x10000
+  local.get $n
+  i32.const 4
+  i32.mul
+  i32.add
+  local.set $addr
+
+  local.get $addr
+  local.get $addr
+  i32.load
+  i32.const 1
+  i32.add
+  i32.store
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i32)
+  (local $i i32)
+  (local $chr i32)
+
+  loop $loop1
+    local.get $i
+    local.get $len
+    i32.lt_u
+    if
+      local.get $ptr
+      local.get $i
+      i32.add
+      i32.load8_u
+
+      call $inc
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop1
+    end
+  end
+
+  i32.const 0
+  
+  i32.const 0x10000
+  i32.const 114 ;; r 
+  i32.const 4 
+  i32.mul
+  i32.add
+  i32.load
+
+  i32.const 6 
+  i32.mul
+  i32.add 
+
+  i32.const 5
+  i32.add 
+
+  i32.const 0x10000
+  i32.const 118 ;; v 
+  i32.const 4 
+  i32.mul
+  i32.add
+  i32.load
+  i32.const 1
+  i32.sub
+
+  i32.const 6 
+  i32.mul
+  i32.add 
+
+  i32.const 5
+  i32.add 
+
+  i32.const 0x10000
+  i32.const 98 ;; b 
+  i32.const 4 
+  i32.mul
+  i32.add
+  i32.load
+  i32.const 1
+  i32.sub
+
+  i32.const 6 
+  i32.mul
+  i32.add 
+
+  i32.const 5
+  i32.add 
+
+  i32.const 0x10000
+  i32.const 103 ;; g 
+  i32.const 4 
+  i32.mul
+  i32.add
+  i32.load
+  i32.const 1
+  i32.sub
+
+  i32.const 6 
+  i32.mul
+  i32.add 
+
+  i32.const 5
+  i32.add 
+
+  i32.const 0x10000
+  i32.const 121 ;; y 
+  i32.const 4 
+  i32.mul
+  i32.add
+  i32.load
+  i32.const 1
+  i32.sub
+
+  i32.const 6 
+  i32.mul
+  i32.add 
+
+  i32.const 5
+  i32.add 
+
+  i32.const 0x10000
+  i32.const 111 ;; o 
+  i32.const 4 
+  i32.mul
+  i32.add
+  i32.load
+  i32.const 1
+  i32.sub
+
+  i32.const 6 
+  i32.mul
+  i32.add 
+)
+```
+
+This yields us the final result to the problem: `5959`.

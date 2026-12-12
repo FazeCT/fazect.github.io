@@ -1,0 +1,430 @@
+---
+title: 'Advent of Code 2026 using WebAssembly?'
+description: 'A collection of writeups on ALL Advent of Code 2026 challenges using WebAssembly.'
+date: 2026/12/12
+tags: ['writeup', 'programming']
+image: './aoc-2026.png'
+authors: ['fazect']
+---
+
+import day1 from 'images/day1.png'
+import day2 from 'images/day2.jpg'
+import day3 from 'images/day3.png'
+import day4 from 'images/day4.png'
+import day5 from 'images/day5.png'
+import day6 from 'images/day6.png'
+import day7 from 'images/day7.png'
+import day8 from 'images/day8.png'
+import day9 from 'images/day9.png'
+import day10 from 'images/day10.png'
+import day11 from 'images/day11.png'
+import day12 from 'images/day12.png'
+import { Icon } from 'astro-icon/components'
+
+export const options = [
+  {
+    title: 'Day 1',
+    description: 'Dusty Shed',
+    image: day1.src,
+  },
+  {
+    title: 'Day 2',
+    description: 'Fulminating Farmland',
+    image: day2.src,
+  },
+  {
+    title: 'Day 3',
+    description: 'Foggy Forest',
+    image: day3.src,
+  },
+  {
+    title: 'Day 4',
+    description: 'Perilous Pier',
+    image: day4.src,
+  },
+
+  {
+    title: 'Day 5',
+    description: 'Rhythmic Factory',
+    image: day5.src,
+  },
+{
+    title: 'Day 6',
+    description: 'Obscured Airfield',
+    image: day6.src,
+  },
+{
+    title: 'Day 7',
+    description: 'Lava Flows',
+    image: day7.src,
+  },
+{
+    title: 'Day 8',
+    description: 'Word Pass',
+    image: day8.src,
+  },
+{
+    title: 'Day 9',
+    description: 'Peaceful Parlor',
+    image: day9.src,
+  },
+{
+    title: 'Day 10',
+    description: 'Factory',
+    image: day10.src,
+  },
+{
+    title: 'Day 11',
+    description: 'Sprawling Warehouse',
+    image: day11.src,
+  },
+{
+    title: 'Day 12',
+    description: 'Unfathomable Workshop',
+    image: day12.src,
+  },
+
+]
+
+## Overview
+
+Back to back Advent of Code blogs? Guess I am that lazy then...
+
+Anyways, over the last two weeks, I played `Advent of Code 2026` - a series of daily programming puzzles that get progressively harder. Every year, the event consists of **12** challenges in total, each challenge has two parts (except the last challenge) where the second part is more advanced than the previous one.
+
+Well [last time](https://blog.fazect.com/blog/adventofcode-2025/) I had fun ~~and nightmares~~ with [x86 Assembly](https://en.wikipedia.org/wiki/X86_assembly_language). I still remember it until today.
+
+Set that aside, I realized that while I have reverse engineered countless WebAssembly binaries, I never tried to write a single line using the language itself. So this time, I challenged myself to solve all problems entirely in [WebAssembly](https://webassembly.org), **still without clankers duh**.
+
+I will provide my thought process during the challenges and explain how I constructed the algorithms using WebAssembly in the sections below. 
+
+**Disclaimer:** Again, due to the large amount of challenges within one post, I will try my best to only briefly explain each WebAssembly snippet, not in detail. Methodology of constructing the solutions will be more focused than the execution. 
+
+All of the solutions can be found [here](https://github.com/FazeCT/Advent-of-Code-2026).
+
+*(link to the event: https://adventofcode.com/2026/)*
+
+## Preparation 
+
+For the "frontend", I will use JavaScript to read input streams, call the "backend" WebAssembly code and retrieve the result. For the WebAssembly writing, I will be working with [WebAssembly Text Format](https://component-model.bytecodealliance.org/language-support/building-a-simple-component/wat.html).
+
+```js title="run.js" showLineNumbers{1} 
+const { readFileSync, writeFileSync } = require("fs");
+const wabtInit = require("wabt");
+const path = require("path");
+
+const ver = process.argv[2] || "1";
+
+const inp = `solve${ver}.wat`;
+const out = `solve${ver}.wasm`;
+
+const run = async () => {
+  const wabt = await wabtInit(); 
+
+  const wasm_module = wabt.parseWat(inp, readFileSync(inp, "utf8"));
+  const { buffer } = wasm_module.toBinary({});
+  
+  writeFileSync(out, Buffer.from(buffer)); 
+
+  const buf = readFileSync(`solve${ver}.wasm`);
+  const module = await WebAssembly.compile(buf);
+  const instance = await WebAssembly.instantiate(module);
+
+  const input_file = path.join(__dirname, "../problem/input.txt");
+  const input = Buffer.from(readFileSync(input_file, "utf8").trim());
+
+  const input_ptr = 0;
+  const wasm_memory = new Uint8Array(instance.exports.memory.buffer, input_ptr, input.length);
+  wasm_memory.set(input);
+  
+  console.log(instance.exports.solver(input_ptr, input.length));
+};
+
+run().catch(console.error);
+```
+
+For the sake of simplicity, the input read by the JavaScript code will be placed at the start of the **first WebAssembly memory page** (thus starts at 0x0). Any in-air buffering will happen from the **second WebAssembly memory page** onwards (from 0x10000).
+
+## Challenges 
+
+<div class="not-prose grid grid-cols-1 sm:grid-cols-3 gap-6 my-8">
+  <a 
+    href="/blog/adventofcode-2026/challenge-1"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 1: Dusty Shed</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day1.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 1</h3>
+      <p class="text-sm text-muted-foreground">Dusty Shed</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+
+  <a 
+    href="/blog/adventofcode-2026/challenge-2"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 2: Fulminating Farmland</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day2.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 2</h3>
+      <p class="text-sm text-muted-foreground">Fulminating Farmland</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+
+    <a 
+    href="/blog/adventofcode-2026/challenge-3"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 3: Foggy Forest</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day3.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 3</h3>
+      <p class="text-sm text-muted-foreground">Foggy Forest</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+
+  <a 
+    href="/blog/adventofcode-2026/challenge-4"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 4: Perilous Pier</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day4.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 4</h3>
+      <p class="text-sm text-muted-foreground">Perilous Pier</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+
+  <a 
+    href="/blog/adventofcode-2026/challenge-5"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 5: Rhythmic Factory</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day5.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 5</h3>
+      <p class="text-sm text-muted-foreground">Rhythmic Factory</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+<a 
+    href="/blog/adventofcode-2026/challenge-6"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 6: Obscured Airfield</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day6.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 6</h3>
+      <p class="text-sm text-muted-foreground">Obscured Airfield</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+<a 
+    href="/blog/adventofcode-2026/challenge-7"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 7: Lava Flows</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day7.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 7</h3>
+      <p class="text-sm text-muted-foreground">Lava Flows</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+<a 
+    href="/blog/adventofcode-2026/challenge-8"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 8: Word Pass</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day8.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 8</h3>
+      <p class="text-sm text-muted-foreground">Word Pass</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+<a 
+    href="/blog/adventofcode-2026/challenge-9"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 9: Peaceful Parlor</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day9.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 9</h3>
+      <p class="text-sm text-muted-foreground">Peaceful Parlor</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+<a 
+    href="/blog/adventofcode-2026/challenge-10"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 10: Icy Expanse</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day10.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 10</h3>
+      <p class="text-sm text-muted-foreground">Icy Expanse</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+<a 
+    href="/blog/adventofcode-2026/challenge-11"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 11: Sprawling Warehouse</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day11.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 11</h3>
+      <p class="text-sm text-muted-foreground">Sprawling Warehouse</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+<a 
+    href="/blog/adventofcode-2026/challenge-12"
+    class="group relative flex flex-col overflow-hidden rounded-xl border bg-card hover:bg-accent/10 hover:border-primary/50 transition-all duration-300"
+  >
+    <div class="invisible !h-0"> ### Day 12: Unfathomable Workshop</div>
+
+    <div class="aspect-[4/3] overflow-hidden">
+      <img
+        src={day12.src}
+        alt=""
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+
+    <div class="flex flex-col p-4">
+      <h3 class="text-xl font-semibold tracking-tight mb-1" id="">Day 12</h3>
+      <p class="text-sm text-muted-foreground">Unfathomable Workshop</p>
+      <div class="absolute bottom-4 right-4 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </div>
+    </div>
+  </a>
+
+</div>
+
+*(yes I STILL vibe-designed all of these thumbnails with Gemini, within the same chat as the one last year...)*
+
+## In a nutshell
+
+![](images/full_solve.png)
+
+I really enjoyed solving all the challenges this year ~~with WebAssembly~~.
+
+Fun fact: It was a battle between WebAssembly and Lean 4 (with actual formal verification) for this edition, but for the sake of my sanity, I had to skip the formal proofs. Maybe next year?

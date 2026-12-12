@@ -1,0 +1,3589 @@
+---
+title: 'Advent of Code 2026 using WebAssembly? Day 10: Icy Expanse'
+description: 'A collection of writeups on ALL Advent of Code 2026 challenges using WebAssembly.'
+date: 2026/12/12
+tags: ['writeup', 'programming']
+image: '../images/day10.png'
+authors: ['fazect']
+hidden: true
+tableOfContentsTitle: "Advent of Code 2026"
+tableOfContents:
+  - { depth: 3, slug: '/blog/adventofcode-2026#overview', text: 'Overview', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#preparation', text: 'Preparation', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#challenges', text: 'Challenges', subheadings: [
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-1', text: 'Day 1: Dusty Shed', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-2', text: 'Day 2: Fulminating Farmland', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-3', text: 'Day 3: Foggy Forest', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-4', text: 'Day 4: Perilous Pier', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-5', text: 'Day 5: Rhythmic Factory', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-6', text: 'Day 6: Obscured Airfield', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-7', text: 'Day 7: Lava Flows', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-8', text: 'Day 8: Word Pass', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-9', text: 'Day 9: Peaceful Parlor', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-10', text: 'Day 10: Icy Expanse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-11', text: 'Day 11: Sprawling Warehouse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-12', text: 'Day 12: Unfathomable Workshop', subheadings: [] }
+    ] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#in-a-nutshell', text: 'In a nutshell', subheadings: [] }
+activeSlug: '/blog/adventofcode-2026/challenge-10'
+parentTitle: 'Advent of Code 2026 using WebAssembly?'
+parentSlug: '/blog/adventofcode-2026'
+order: 10
+---
+
+## Day 10: Icy Expanse
+
+### Part 1
+
+```text
+The train comes to rest alongside a large frozen lake. The thick layer of ice makes the lakebed an ideal location for harvesting time crystals, which are absolutely critical for... actually, nobody seems to know what they're for. But you apparently need a lot of them.
+
+The time crystals are harvested by groups of robots; to prevent interference, each group of robots is isolated from the others. Before time crystals can be safely collected from a particular group of robots, all of the robots need to be simultaneously safe in specially-shielded shelters.
+
+Each robot's area is mildly labyrinthian; after hearing stories of your adventures on Neptune, the Elves have asked if you can help navigate the robots to safety. They would like to minimize the amount of time that the delicate harvesting operations are disrupted.
+
+Fortunately, the Elves already have a complete map of the region managed by each group of robots (your puzzle input). Regions are separated by blank lines; each region consists of paths (.), crystals (#), robots (@), and shelters (S). (Robots are shown in their starting position; each robot starts on a path tile.) For example:
+###################
+#@#...#@....#@....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+#########################
+#@..#.#@....#@..#.#@....#
+#.###.#.#####.#.#.#####.#
+#.....#.#...#.#.#.#.#...#
+#####.#.#.###.###.#.#.###
+#....S#....S#....S#....S#
+#########################
+
+#########################
+#@..#...#@....#.#@......#
+#.#.#.#.#.#####.#.#.#####
+#.#...#.#.#.....#.#.....#
+#.#######.#.###.#.#####.#
+#...#...#.#...#.#.#...#.#
+#.#.#.###.###.#.#.###.#.#
+#.#....S#.....#S#...#..S#
+#########################
+
+As many times as you need to, you can send any single robot an instruction to move up, down, left, or right. For each region, you need to determine the fewest instructions required to move all robots onto a shelter. Robots may only occupy paths or shelters; they will never move onto crystals, as doing so would disrupt them. Two robots may not simultaneously occupy the same path or shelter.
+
+Consider the first region in the above example:
+###################
+#@#...#@....#@....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+This region contains three robots and three shelters. The fewest instructions required to place all three robots in separate shelters is 28; one way to do this is:
+The leftmost robot can move to a shelter in 8 instructions: DDDDRRRR
+The middle robot can move to a shelter in 8 instructions: RRRRDDDD
+The last robot can move to a shelter in 12 instructions: DDDDRRUURRDD
+
+The second region contains four robots. The fewest instructions required to place all four robots in shelters is 36.
+
+The third region contains three robots. The fewest instructions required to place all three robots in shelters is 48.
+
+Due to issues with signal interference, the Elves need to know what you get if you multiply together the minimum instructions required for each region. In this example, this product is 28 * 36 * 48 = 48384.
+
+For each region, determine the minimum number of instructions required to move every robot in that region into its own shelter. What do you get if you multiply these values together?
+```
+
+```text title="10/problem/input.txt" 
+#################################
+#@#.....#@......#@..#...#@......#
+#.#.###.#######.#.#####.#.#####.#
+#...#.#.#.......#...#...#.#.....#
+#.###.#.#.#####.#.#.#.#####.###.#
+#.#.#...#.....#.#.#...#.#...#...#
+#.#.#####.###.###.#####.#.###.###
+#......S#...#..S#......S#...#..S#
+#################################
+
+#########################################################################
+#@....#@....#@....#@....#@....#@....#@..#.#@....#@....#@....#@....#@....#
+#####.#.#####.###.###.#######.#.###.#.#.#.#.#######.###.#.###.#####.###.#
+#...#.#.#...#.#...#...#.#...#.#.#.#.#.#.#.#...#.#.#...#.#.#.#.#...#.#...#
+#.#.#.#.###.#.#.#.#.###.#.###.#.#.#####.#.#.#.#.#.###.#.###.#.#.###.#.###
+#.#..S#....S#.#.#S#....S#....S#....S#....S#.#..S#....S#....S#....S#.#..S#
+#########################################################################
+
+#########################################
+#@......#@......#@#...#.#@....#.#@..#...#
+#.#.###.###.###.#.#.#.#.#.###.#.#.#.###.#
+#.#.#...#...#.#.#.#.#.#.#.#.#...#.#...#.#
+###.#.###.###.#.#.###.#.###.###.#.#####.#
+#...#...#.#.#.#.#...#...#.....#.#.#.....#
+#.#######.#.#.#.#.#.###.#.#.###.#.#####.#
+#......S#...#..S#.#....S#.#....S#......S#
+#########################################
+
+#################################################
+#@....#.........#@....#.....#...#@..#...........#
+#.###.#.#####.#####.#.###.#.#.#.#.#.#.#######.#.#
+#.#...#...#.#...#...#.....#...#.#.#.#.#.....#.#.#
+#.#.#####.#.###.#.#############.#.###.#####.#.#.#
+#.#.#.......#...#.#...........#.#.....#...#.#.#.#
+#.###.#######.#.#.#.#########.#.#.#####.#.#.#.###
+#.......#...#.#.#...#.......#.#.#.#.....#.#.#...#
+#.#####.#.#.#.#.#.###.#######.#.#.#.#####.#.###.#
+#.#...#.#.#...#.#...#...#.....#.#...#...#.#...#.#
+#.#.#.###.#####.###.#.#.#.#####.#####.###.#.###.#
+#.#.#...#.#.#...#...#.#.#...#.#.#.#.....#.#...#.#
+###.###.#.#.#.###.#####.###.#.#.#.#.###.#.#.#.###
+#...#.#...#...#.#.#...#...#.#.#.#...#...#.#.#...#
+#.###.#####.###.#.#.#.###.#.#.#.#.###.###.#####.#
+#...#..........S#...#.....#...#S#...#..........S#
+#################################################
+
+#################################################################################################
+#@..#...................#.........#...#.........#@......#.......#.....#.....#.........#.......#.#
+#.###.#################.#.###.#.###.#.#.#######.#.#####.#.#####.#.#.###.#.#.#.#.#######.#####.#.#
+#.....#.......#.......#...#...#.#...#...#.......#.#.....#...#.#.#.#.....#.#.#.#...#.....#...#.#.#
+#.#####.#####.#.#####.#####.###.#.#######.#####.#.#########.#.#.#.#######.###.###.#.#####.###.#.#
+#...#...#.....#.#.#...#...#.#...#.#.#...#.....#.#...#.....#.#.#...#...#.#.#...#.#...#.....#...#.#
+###.#.###.#####.#.#.###.#.#.#####.#.#.#.#####.#.###.#.###.#.#.#####.#.#.#.#.###.#####.###.#.###.#
+#...#.#.#.......#.#.#.#.#...#.....#.#.#.#...#.#.#...#...#...#.....#.#.#.#...#.........#...#.#...#
+#.###.#.#########.#.#.#.#####.#####.#.#.#.#.#.#.#.#####.#######.#.#.#.#.#####.#######.#####.#.#.#
+#.#...#...#...#...#.#.#.............#.#...#...#.#.....#.#.#.....#...#...#...#...#.....#.....#.#.#
+#.###.###.#.#.#.#.#.#.###############.#########.#.#.#.#.#.#.#.#########.#.#####.#.#.###.#######.#
+#.....#...#.#...#.#.....#.#...........#...#.#...#.#.#.#.#...#.#.........#.......#.#.#...#.......#
+#######.###.#####.#####.#.#.###########.#.#.#.###.#.###.#####.#.#################.###.###.###.#.#
+#...#...#...#...#.....#.#.#...#.......#.#...#...#.#.....#.....#...................#...#...#...#.#
+#.#.#.###.###.#####.###.#.###.#.#####.#.###.###.#.#######.#.#################.###.#.#######.#####
+#.#...#...#.......#...#.#.#...#.#...#...#.#.#.#.#.#.......#.#...#.#...........#.#.#...#.....#...#
+#.###.#.#######.#.###.#.#.#.###.#.#.#####.#.#.#.#.#.###.#.###.#.#.#.###########.#.###.#.#####.#.#
+#...#.#.#.......#...#...#.#.#.....#.#.........#.#.#...#.#.#...#.#.#.#.......#...#.#...#.......#.#
+#.#.###.#.#####.#########.#.#.#####.#####.#####.#.#####.###.###.#.#.###.#####.#####.#######.###.#
+#.#.....#.#...#.#.........#.#.#...#.#...#...#...#.#.....#...#.#.#.#...#...#...#.....#.....#...#.#
+#.#######.#.#.#.#.#####.###.#.#.#.#.#.#.#####.###.#.###.#.###.#.#.###.###.#.#####.###.#.#.#####.#
+#.#.....#.#.#...#.#.#...#...#...#.#.#.#.......#.#.#...#.#...#.#.#.#...#...#.....#.#...#.#.....#.#
+#.#.###.#.#.#####.#.#.#.#.#######.#.#.#########.#.#.#.#.###.#.#.#.#.###.#######.#.#####.#####.#.#
+#.#...#...#...#.....#.#.#.#.....#.#.#.#.....#...#.#.#.#.#.....#.#...#.......#.#.#...#...#...#.#.#
+#.###.#########.#####.###.#.#####.#.#.###.#.#.#.#.###.###.#####.#.#####.#.#.#.#.###.#.#####.#.#.#
+#...#.....#...#.#...#...#.#.....#.#.#...#.#.#.#.#...#.#...#.....#.#...#.#.#.#.#...#.#.#.....#.#.#
+###.#.###.#.#.#.#.#.###.#.#.###.#.#.###.#.#.#.#.###.#.#.###.#####.#.#.###.#.#.###.#.#.###.#.#.#.#
+#...#.#...#.#...#.#.#...#.#...#...#.......#...#.#...#.....#.#.....#.#.....#.....#...#.#...#.#...#
+#.###.#.#.#.#####.#.#.#.#.###.#################.#.#########.#.#####.###########.#####.#.###.###.#
+#.#.#.#.#.#...#...#...#.#...#.........#.#...#...#.....#.....#.#...#.....#...#...#.....#.#.#...#.#
+#.#.#.#.#####.#.#######.###.#########.#.#.#.#########.#.#####.#.#.#####.#.#.#.#####.###.#.###.#.#
+#.#...#...#...#.#.....#.#.#.....#.#...#.#.#.....#...#...#...#...#.......#.#.#.#.....#...#.....#.#
+#.###.###.#.###.#.###.#.#.#####.#.#.###.#.#####.#.#.#####.#.#############.###.#.#####.#########.#
+#...#.#.#...#...#...#.#.#.....#.#.#.....#.#...#.#.#...#...#...#.........#.....#.#.....#.........#
+###.#.#.#####.###.#.#.#.#.#.###.#.#.#####.#.#.#.#.###.#.#####.#.#######.#.#####.#.#.###.#########
+#...#...#...#.#...#.#.#.#.#...#.#...#.....#.#.#.#...#...#.....#...#...#.#.#.....#.#.#...#.......#
+#.#####.#.###.#####.#.#.#.###.#.#####.#####.#.#.###.#########.###.###.#.#.#.#####.###.###.###.#.#
+#.#...#.#.#...#.....#.#.#...#.#...#...#.#...#...#...#.......#.#.#...#.#...#.#.#.......#.#...#.#.#
+#.#.#.#.#.#.###.#.#####.#.###.###.#####.#.#######.###.#####.#.#.###.#.#####.#.#.#######.###.#.###
+#.#.#.#...#...#.#.#.....#.#...#.#.....#...#.....#.#...#...#.#...#...#.......#...#.........#.#...#
+#.###.###.###.#.###.#######.#.#.#####.#.###.#.###.#.###.#.#.###.#.###.#######.#####.###.###.###.#
+#...#.....#.#.#...#.#.......#.#.....#.#.#.#.#...#...#...#.#...#.#...#.#...#.#.....#...#.....#...#
+###.#####.#.#.#.#.#.#.###.###.#.#####.#.#.#.###.#.###.###.###.#.###.#.#.#.#.#####.###.#######.#.#
+#...#...#...#.#.#...#.#...#.#.#.....#...#.....#.#.....#.#...#.#.#...#.#.#.......#...#.#.......#.#
+#.###.#.#####.#.#####.#.###.#.###.#.#########.#.#######.###.#.#.#.###.#.###########.###.#######.#
+#...#.#...#...#...#...#...#.#...#.#.........#.#.#.#.......#.#.#.#...#.#.#.........#...#.#...#...#
+###.#.###.#.#####.#######.#.###.###.#######.###.#.#.#####.#.#.#####.#.#.#.#######.###.#.#.###.###
+#.....#.....#.............#.........#..........S#.......#...#.........#.........#.......#......S#
+#################################################################################################
+```
+
+For this problem, we will apply [BFS](https://en.wikipedia.org/wiki/Breadth-first_search) again for each grid, on each robot to find the shortest distance between each robot and the corresponding shelter.
+
+We will be reusing utils from [Day 3: Foggy Forest](/blog/adventofcode-2026/challenge-3) and [Day 6: Obscured Airfield](/blog/adventofcode-2026/challenge-6) to solve this challenge.
+
+The only change is that, we won't need a `dist` matrix. Instead, we will update the queue implementation to accept a tuple of `x`, `y` and `dist` as an item. Those correspond to the current tile position and the distance between it and the starting point.
+
+```wasm showLineNumbers{1}
+(memory (export "memory") 5)
+;; 0 input
+;; 1 grid
+;; 2 vis array (i8)
+;; 3 queue (x + y + dist) + queue ptr
+
+(func $init_queue
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; end
+)
+
+(func $enqueue (param $x i32) (param $y i32) (param $dist i32)
+  (local $end i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.load
+  local.set $end
+
+  ;; enqueue
+  local.get $end
+  local.get $x
+  i32.store
+
+  local.get $end
+  i32.const 4
+  i32.add
+  local.get $y
+  i32.store
+
+  local.get $end
+  i32.const 8
+  i32.add
+  local.get $dist
+  i32.store
+
+  ;; end + 12
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  local.get $end
+  i32.const 12
+  i32.add
+
+  i32.store
+)
+
+(func $dequeue (result i32 i32 i32)
+  (local $start i32)
+  (local $end i32)
+  (local $x i32)
+  (local $y i32)
+  (local $dist i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.load
+  local.set $start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.load
+  local.set $end
+
+  local.get $start
+  local.get $end
+  i32.lt_u ;; start < end
+  if
+    ;; dequeue
+    local.get $start
+    i32.load
+    local.set $x
+
+    local.get $start
+    i32.const 4
+    i32.add
+    i32.load
+    local.set $y
+
+    local.get $start
+    i32.const 8
+    i32.add
+    i32.load
+    local.set $dist
+
+    ;; start + 12
+    i32.const 0x10000
+    i32.const 4
+    i32.mul
+
+    i32.const 8
+    i32.sub
+
+    local.get $start
+    i32.const 12
+    i32.add
+
+    i32.store
+
+  else
+    i32.const 0xffffffff
+    local.set $x
+
+    i32.const 0xffffffff
+    local.set $y
+
+    i32.const 0xffffffff
+    local.set $dist
+  end
+
+  local.get $x
+  local.get $y
+  local.get $dist
+)
+```
+
+We define some helpers to store the robots' starting points. 
+
+```wasm showLineNumbers{1}
+(memory (export "memory") 5)
+;; 0 input
+;; 1 grid
+;; 2 vis array (i8)
+;; 3 queue (x + y + dist) + queue ptr
+;; 4 start list (x + y) + end ptr
+
+(func $init_start_list
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  i32.const 4
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+  i32.store
+)
+
+(func $get_start_end (result i32)
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  i32.const 4
+  i32.sub
+  i32.load
+)
+
+(func $add_start (param $x i32) (param $y i32)
+  (local $end i32)
+
+  call $get_start_end
+  local.set $end
+
+  local.get $end
+  local.get $x
+  i32.store
+
+  local.get $end
+  i32.const 4
+  i32.add
+  local.get $y
+  i32.store
+
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  i32.const 4
+  i32.sub
+
+  local.get $end
+  i32.const 8
+  i32.add
+  i32.store
+)
+```
+
+For each parsed grid, we call `$solve_grid` to get the required moves sum. This solver performs BFS with each of the robots and returns the sum of the distances between the robots and the shelters.
+
+```wasm showLineNumbers{1}
+(func $solve_grid (param $size_x i32) (param $size_y i32) (result i32)
+  (local $start_ptr i32)
+  (local $end_ptr i32)
+  (local $res i32)
+
+  (local $start_x i32)
+  (local $start_y i32)
+
+  (local $cur_x i32)
+  (local $cur_y i32)
+  (local $cur_dist i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+  local.set $start_ptr 
+
+  call $get_start_end
+  local.set $end_ptr 
+
+  loop $all_start
+    local.get $start_ptr 
+    local.get $end_ptr 
+    i32.lt_u 
+    if 
+      local.get $start_ptr 
+      i32.load
+      local.set $start_x 
+
+      local.get $start_ptr
+      i32.const 4
+      i32.add 
+      i32.load 
+      local.set $start_y
+
+      ;; queue <- x, y, 0
+      call $init_queue
+
+      local.get $start_x 
+      local.get $start_y 
+      i32.const 0
+      call $enqueue
+
+      ;; vis[x][y] = 1
+      local.get $size_x 
+      local.get $size_y
+      i32.mul 
+      call $init_vis
+
+      local.get $start_x
+      local.get $size_y 
+      i32.mul 
+      local.get $start_y 
+      i32.add
+      call $set_vis
+
+      block $done_bfs
+        loop $loop_bfs 
+          call $dequeue
+          local.set $cur_dist
+          local.set $cur_y
+          local.set $cur_x
+
+          local.get $cur_dist
+          i32.const 0xffffffff
+          i32.ne 
+          if
+            ;; if (x, y) = S
+            local.get $cur_x 
+            local.get $cur_y
+            local.get $size_x 
+            local.get $size_y 
+            call $get 
+
+            i32.const 83 ;; S
+            i32.eq
+            if 
+              local.get $res 
+              local.get $cur_dist
+              i32.add 
+              local.set $res
+
+              br $done_bfs
+            end
+            
+            ;; (x - 1, y) != #
+            local.get $cur_x 
+            i32.const 1
+            i32.sub
+            local.get $cur_y
+            local.get $size_x 
+            local.get $size_y 
+            call $get
+
+            i32.const 35
+            i32.ne 
+            if 
+              ;; vis = 0
+              local.get $cur_x
+              i32.const 1
+              i32.sub
+              local.get $size_y 
+              i32.mul 
+              local.get $cur_y 
+              i32.add
+              call $get_vis
+
+              i32.const 0
+              i32.eq
+              if 
+                local.get $cur_x
+                i32.const 1
+                i32.sub
+                local.get $size_y 
+                i32.mul 
+                local.get $cur_y 
+                i32.add
+                call $set_vis
+
+                local.get $cur_x 
+                i32.const 1
+                i32.sub
+                local.get $cur_y 
+                local.get $cur_dist 
+                i32.const 1 
+                i32.add
+                call $enqueue
+              end
+            end
+
+            ;; (x, y - 1) != #
+            local.get $cur_x 
+            local.get $cur_y
+            i32.const 1
+            i32.sub
+            local.get $size_x 
+            local.get $size_y 
+            call $get
+
+            i32.const 35
+            i32.ne 
+            if 
+              ;; vis = 0
+              local.get $cur_x
+              local.get $size_y 
+              i32.mul 
+              local.get $cur_y
+              i32.const 1
+              i32.sub 
+              i32.add
+              call $get_vis
+
+              i32.const 0
+              i32.eq
+              if 
+                local.get $cur_x
+                local.get $size_y 
+                i32.mul 
+                local.get $cur_y 
+                i32.const 1
+                i32.sub
+                i32.add
+                call $set_vis
+
+                local.get $cur_x
+                local.get $cur_y
+                i32.const 1
+                i32.sub 
+                local.get $cur_dist 
+                i32.const 1 
+                i32.add
+                call $enqueue
+              end
+            end
+
+            ;; (x + 1, y) != #
+            local.get $cur_x 
+            i32.const 1
+            i32.add
+            local.get $cur_y
+            local.get $size_x 
+            local.get $size_y 
+            call $get
+
+            i32.const 35
+            i32.ne 
+            if 
+              ;; vis = 0
+              local.get $cur_x
+              i32.const 1
+              i32.add
+              local.get $size_y 
+              i32.mul 
+              local.get $cur_y 
+              i32.add
+              call $get_vis
+
+              i32.const 0
+              i32.eq
+              if 
+                local.get $cur_x
+                i32.const 1
+                i32.add
+                local.get $size_y 
+                i32.mul 
+                local.get $cur_y 
+                i32.add
+                call $set_vis
+
+                local.get $cur_x 
+                i32.const 1
+                i32.add
+                local.get $cur_y 
+                local.get $cur_dist 
+                i32.const 1 
+                i32.add
+                call $enqueue
+              end
+            end
+
+            ;; (x, y + 1) != #
+            local.get $cur_x 
+            local.get $cur_y
+            i32.const 1
+            i32.add
+            local.get $size_x 
+            local.get $size_y 
+            call $get
+
+            i32.const 35
+            i32.ne 
+            if 
+              ;; vis = 0
+              local.get $cur_x
+              local.get $size_y 
+              i32.mul 
+              local.get $cur_y
+              i32.const 1
+              i32.add 
+              i32.add
+              call $get_vis
+
+              i32.const 0
+              i32.eq
+              if 
+                local.get $cur_x
+                local.get $size_y 
+                i32.mul 
+                local.get $cur_y 
+                i32.const 1
+                i32.add
+                i32.add
+                call $set_vis
+
+                local.get $cur_x
+                local.get $cur_y
+                i32.const 1
+                i32.add 
+                local.get $cur_dist 
+                i32.const 1 
+                i32.add
+                call $enqueue
+              end
+            end
+
+            br $loop_bfs
+          end
+        end
+      end
+
+      local.get $start_ptr
+      i32.const 8
+      i32.add 
+      local.set $start_ptr 
+      br $all_start
+    end
+  end
+
+  local.get $res
+)
+```
+
+We finally have this full solution for the first part.
+
+```wasm title="10/solution/solve1.wat" showLineNumbers{1}
+(memory (export "memory") 5)
+;; 0 input
+;; 1 grid
+;; 2 vis array (i8)
+;; 3 queue (x + y + dist) + queue ptr
+;; 4 start list (x + y) + end ptr
+
+(func $set (param $tile i32) (param $pos i32)
+  i32.const 0x10000
+  local.get $pos
+  i32.add
+
+  local.get $tile
+  i32.store8
+)
+
+(func $get (param $x i32) (param $y i32) (param $size_x i32) (param $size_y i32) (result i32)
+  (local $tile i32)
+
+  ;; bound check 
+  i32.const 0
+  local.get $x
+  i32.le_s
+  i32.const 0
+  local.get $y
+  i32.le_s
+  i32.and 
+
+  local.get $x
+  local.get $size_x
+  i32.lt_s
+  local.get $y
+  local.get $size_y
+  i32.lt_s
+  i32.and 
+
+  i32.and
+  i32.const 1 
+  i32.eq
+  if 
+    i32.const 0x10000
+    local.get $x
+    local.get $size_y 
+    i32.mul 
+    local.get $y
+    i32.add
+    i32.add
+    i32.load8_u
+    local.set $tile
+    
+  else 
+    i32.const 35 ;; #
+    local.set $tile
+  end
+
+  local.get $tile 
+)
+
+(func $init_vis (param $size i32)
+  (local $i i32)
+
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.set $i
+
+  loop $loop_vis 
+    local.get $i 
+    i32.const 0x10000
+    i32.const 2
+    i32.mul
+    local.get $size
+
+    i32.add 
+    i32.lt_u
+    if
+      local.get $i 
+      i32.const 0
+      i32.store8 
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop_vis
+    end
+  end
+)
+
+(func $set_vis (param $v i32)
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.get $v
+  i32.add
+
+  i32.const 1
+  i32.store8
+)
+
+(func $get_vis (param $v i32) (result i32)
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.get $v
+  i32.add
+
+  i32.load8_u
+)
+
+(func $init_queue
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; end
+)
+
+(func $enqueue (param $x i32) (param $y i32) (param $dist i32)
+  (local $end i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.load
+  local.set $end
+
+  ;; enqueue
+  local.get $end
+  local.get $x
+  i32.store
+
+  local.get $end
+  i32.const 4
+  i32.add
+  local.get $y
+  i32.store
+
+  local.get $end
+  i32.const 8
+  i32.add
+  local.get $dist
+  i32.store
+
+  ;; end + 12
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  local.get $end
+  i32.const 12
+  i32.add
+
+  i32.store
+)
+
+(func $dequeue (result i32 i32 i32)
+  (local $start i32)
+  (local $end i32)
+  (local $x i32)
+  (local $y i32)
+  (local $dist i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.load
+  local.set $start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.load
+  local.set $end
+
+  local.get $start
+  local.get $end
+  i32.lt_u ;; start < end
+  if
+    ;; dequeue
+    local.get $start
+    i32.load
+    local.set $x
+
+    local.get $start
+    i32.const 4
+    i32.add
+    i32.load
+    local.set $y
+
+    local.get $start
+    i32.const 8
+    i32.add
+    i32.load
+    local.set $dist
+
+    ;; start + 12
+    i32.const 0x10000
+    i32.const 4
+    i32.mul
+
+    i32.const 8
+    i32.sub
+
+    local.get $start
+    i32.const 12
+    i32.add
+
+    i32.store
+
+  else
+    i32.const 0xffffffff
+    local.set $x
+
+    i32.const 0xffffffff
+    local.set $y
+
+    i32.const 0xffffffff
+    local.set $dist
+  end
+
+  local.get $x
+  local.get $y
+  local.get $dist
+)
+
+(func $init_start_list
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  i32.const 4
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+  i32.store
+)
+
+(func $get_start_end (result i32)
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  i32.const 4
+  i32.sub
+  i32.load
+)
+
+(func $add_start (param $x i32) (param $y i32)
+  (local $end i32)
+
+  call $get_start_end
+  local.set $end
+
+  local.get $end
+  local.get $x
+  i32.store
+
+  local.get $end
+  i32.const 4
+  i32.add
+  local.get $y
+  i32.store
+
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  i32.const 4
+  i32.sub
+
+  local.get $end
+  i32.const 8
+  i32.add
+  i32.store
+)
+
+(func $solve_grid (param $size_x i32) (param $size_y i32) (result i32)
+  (local $start_ptr i32)
+  (local $end_ptr i32)
+  (local $res i32)
+
+  (local $start_x i32)
+  (local $start_y i32)
+
+  (local $cur_x i32)
+  (local $cur_y i32)
+  (local $cur_dist i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+  local.set $start_ptr 
+
+  call $get_start_end
+  local.set $end_ptr 
+
+  loop $all_start
+    local.get $start_ptr 
+    local.get $end_ptr 
+    i32.lt_u 
+    if 
+      local.get $start_ptr 
+      i32.load
+      local.set $start_x 
+
+      local.get $start_ptr
+      i32.const 4
+      i32.add 
+      i32.load 
+      local.set $start_y
+
+      ;; queue <- x, y, 0
+      call $init_queue
+
+      local.get $start_x 
+      local.get $start_y 
+      i32.const 0
+      call $enqueue
+
+      ;; vis[x][y] = 1
+      local.get $size_x 
+      local.get $size_y
+      i32.mul 
+      call $init_vis
+
+      local.get $start_x
+      local.get $size_y 
+      i32.mul 
+      local.get $start_y 
+      i32.add
+      call $set_vis
+
+      block $done_bfs
+        loop $loop_bfs 
+          call $dequeue
+          local.set $cur_dist
+          local.set $cur_y
+          local.set $cur_x
+
+          local.get $cur_dist
+          i32.const 0xffffffff
+          i32.ne 
+          if
+            ;; if (x, y) = S
+            local.get $cur_x 
+            local.get $cur_y
+            local.get $size_x 
+            local.get $size_y 
+            call $get 
+
+            i32.const 83 ;; S
+            i32.eq
+            if 
+              local.get $res 
+              local.get $cur_dist
+              i32.add 
+              local.set $res
+
+              br $done_bfs
+            end
+            
+            ;; (x - 1, y) != #
+            local.get $cur_x 
+            i32.const 1
+            i32.sub
+            local.get $cur_y
+            local.get $size_x 
+            local.get $size_y 
+            call $get
+
+            i32.const 35
+            i32.ne 
+            if 
+              ;; vis = 0
+              local.get $cur_x
+              i32.const 1
+              i32.sub
+              local.get $size_y 
+              i32.mul 
+              local.get $cur_y 
+              i32.add
+              call $get_vis
+
+              i32.const 0
+              i32.eq
+              if 
+                local.get $cur_x
+                i32.const 1
+                i32.sub
+                local.get $size_y 
+                i32.mul 
+                local.get $cur_y 
+                i32.add
+                call $set_vis
+
+                local.get $cur_x 
+                i32.const 1
+                i32.sub
+                local.get $cur_y 
+                local.get $cur_dist 
+                i32.const 1 
+                i32.add
+                call $enqueue
+              end
+            end
+
+            ;; (x, y - 1) != #
+            local.get $cur_x 
+            local.get $cur_y
+            i32.const 1
+            i32.sub
+            local.get $size_x 
+            local.get $size_y 
+            call $get
+
+            i32.const 35
+            i32.ne 
+            if 
+              ;; vis = 0
+              local.get $cur_x
+              local.get $size_y 
+              i32.mul 
+              local.get $cur_y
+              i32.const 1
+              i32.sub 
+              i32.add
+              call $get_vis
+
+              i32.const 0
+              i32.eq
+              if 
+                local.get $cur_x
+                local.get $size_y 
+                i32.mul 
+                local.get $cur_y 
+                i32.const 1
+                i32.sub
+                i32.add
+                call $set_vis
+
+                local.get $cur_x
+                local.get $cur_y
+                i32.const 1
+                i32.sub 
+                local.get $cur_dist 
+                i32.const 1 
+                i32.add
+                call $enqueue
+              end
+            end
+
+            ;; (x + 1, y) != #
+            local.get $cur_x 
+            i32.const 1
+            i32.add
+            local.get $cur_y
+            local.get $size_x 
+            local.get $size_y 
+            call $get
+
+            i32.const 35
+            i32.ne 
+            if 
+              ;; vis = 0
+              local.get $cur_x
+              i32.const 1
+              i32.add
+              local.get $size_y 
+              i32.mul 
+              local.get $cur_y 
+              i32.add
+              call $get_vis
+
+              i32.const 0
+              i32.eq
+              if 
+                local.get $cur_x
+                i32.const 1
+                i32.add
+                local.get $size_y 
+                i32.mul 
+                local.get $cur_y 
+                i32.add
+                call $set_vis
+
+                local.get $cur_x 
+                i32.const 1
+                i32.add
+                local.get $cur_y 
+                local.get $cur_dist 
+                i32.const 1 
+                i32.add
+                call $enqueue
+              end
+            end
+
+            ;; (x, y + 1) != #
+            local.get $cur_x 
+            local.get $cur_y
+            i32.const 1
+            i32.add
+            local.get $size_x 
+            local.get $size_y 
+            call $get
+
+            i32.const 35
+            i32.ne 
+            if 
+              ;; vis = 0
+              local.get $cur_x
+              local.get $size_y 
+              i32.mul 
+              local.get $cur_y
+              i32.const 1
+              i32.add 
+              i32.add
+              call $get_vis
+
+              i32.const 0
+              i32.eq
+              if 
+                local.get $cur_x
+                local.get $size_y 
+                i32.mul 
+                local.get $cur_y 
+                i32.const 1
+                i32.add
+                i32.add
+                call $set_vis
+
+                local.get $cur_x
+                local.get $cur_y
+                i32.const 1
+                i32.add 
+                local.get $cur_dist 
+                i32.const 1 
+                i32.add
+                call $enqueue
+              end
+            end
+
+            br $loop_bfs
+          end
+        end
+      end
+
+      local.get $start_ptr
+      i32.const 8
+      i32.add 
+      local.set $start_ptr 
+      br $all_start
+    end
+  end
+
+  local.get $res
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i64)
+  (local $i i32)
+  (local $pos i32)
+  (local $chr i32)
+  
+  (local $row_len i32)
+  (local $size_x i32)
+  (local $size_y i32)
+  (local $res i64)
+
+  i64.const 1
+  local.set $res
+
+  loop $loop_grid
+    local.get $i
+    local.get $len
+    i32.lt_u
+    if
+      i32.const 0
+      local.set $pos
+
+      i32.const 0
+      local.set $row_len
+
+      i32.const 0
+      local.set $size_x
+      
+      i32.const 0
+      local.set $size_y
+
+      call $init_start_list
+
+      loop $loop1
+        local.get $i
+        local.get $len
+        i32.lt_u
+        if
+          local.get $ptr
+          local.get $i
+          i32.add
+          i32.load8_u
+          local.set $chr
+
+          local.get $i
+          i32.const 1
+          i32.add
+          local.set $i
+
+          local.get $chr
+          i32.const 10
+          i32.eq
+          if
+            local.get $row_len
+            i32.const 0
+            i32.ne
+            if
+              local.get $size_x
+              i32.const 1
+              i32.add
+              local.set $size_x
+
+              i32.const 0
+              local.set $row_len
+              br $loop1
+            end
+          else
+            local.get $chr
+            local.get $pos
+            call $set
+
+            local.get $chr
+            i32.const 64 ;; @
+            i32.eq
+            if
+              local.get $size_x
+              local.get $row_len
+              call $add_start
+            end
+
+            local.get $pos
+            i32.const 1
+            i32.add
+            local.set $pos
+
+            local.get $row_len
+            i32.const 1
+            i32.add
+            local.set $row_len
+
+            local.get $size_x
+            i32.const 0
+            i32.eq
+            if
+              local.get $row_len
+              local.set $size_y
+            end
+            br $loop1
+          end
+        end
+      end
+
+      local.get $row_len
+      i32.const 0
+      i32.ne
+      if
+        local.get $size_x
+        i32.const 1
+        i32.add
+        local.set $size_x
+      end
+
+      local.get $pos
+      i32.const 0
+      i32.ne
+      if
+        local.get $size_x
+        local.get $size_y
+        call $solve_grid
+        
+        i64.extend_i32_u
+        local.get $res
+        i64.mul
+        local.set $res
+      end
+      br $loop_grid
+    end
+  end
+
+  local.get $res
+)
+```
+
+The result for the first part of the challenge is `40356020224`.
+
+### Part 2
+
+```text
+Unfortunately, transmitting the instruction sequences you've proposed would generate too much interference and risk destabilizing the time crystals.
+
+There is an alternative that could reduce the amount of transmitted data, but it's experimental and harder to use: broadcast mode.
+
+In broadcast mode, you can no longer send instructions to a single robot. Instead, you can only send an instruction to all robots in a group. So, if you send a group an instruction to move right, every robot in the group will move right if it is able to do so (and will otherwise do nothing).
+
+For each group, you need to find the minimum number of instructions required so that every robot is in a shelter at the same time. Robots don't all need to enter the shelter at the same time; robots can wait in shelters while other robots in the group finish their journey. However, robots still follow instructions while in a shelter; if a robot is in a shelter but receives an instruction it can follow, it will leave the shelter, and will need to be instructed to return to it.
+
+Using broadcast mode, the group of robots in the first region of the above example can be moved into shelters after only 21 instructions. One way to achieve this is via RRRRDLLLLDDDDRRUURRDD:
+
+Initial state:
+###################
+#@#...#@....#@....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 1 (right):
+###################
+#@#...#.@...#.@...#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 2 (right):
+###################
+#@#...#..@..#..@..#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 3 (right):
+###################
+#@#...#...@.#...@.#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 4 (right):
+###################
+#@#...#....@#....@#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 5 (down):
+###################
+#.#...#.....#....@#
+#@#.#.#.###@#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 6 (left):
+###################
+#.#...#.....#...@.#
+#@#.#.#.###@#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 7 (left):
+###################
+#.#...#.....#..@..#
+#@#.#.#.###@#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 8 (left):
+###################
+#.#...#.....#.@...#
+#@#.#.#.###@#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 9 (left):
+###################
+#.#...#.....#@....#
+#@#.#.#.###@#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 10 (down):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#@#####
+#@..#.#.#.#@#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 11 (down):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#@#...#
+#@#####.#.#@#.#.#.#
+#....S#...#S#...#S#
+###################
+
+After instruction 12 (down):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#@#.#.#
+#@...S#...#@#...#S#
+###################
+
+After instruction 13 (down):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#@...S#...#@#@..#S#
+###################
+
+After instruction 14 (right):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#.@..S#...#@#.@.#S#
+###################
+
+After instruction 15 (right):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#..@.S#...#@#..@#S#
+###################
+
+After instruction 16 (up):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#@#.#@#.#
+#..@.S#...#S#...#S#
+###################
+
+After instruction 17 (up):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#.#####
+#...#.#.#.#@#.#@..#
+#.#####.#.#.#.#.#.#
+#..@.S#...#S#...#S#
+###################
+
+After instruction 18 (right):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#.#####
+#...#.#.#.#@#.#.@.#
+#.#####.#.#.#.#.#.#
+#...@S#...#S#...#S#
+###################
+
+After instruction 19 (right):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#.#####
+#...#.#.#.#@#.#..@#
+#.#####.#.#.#.#.#.#
+#....@#...#S#...#S#
+###################
+
+After instruction 20 (down):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#@#.#.#@#
+#....@#...#S#...#S#
+###################
+
+After instruction 21 (down):
+###################
+#.#...#.....#.....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....@#...#@#...#@#
+###################
+
+In the second region of the example, the fewest instructions required to place all four robots in shelters is 16; one way to do this is by broadcasting the instruction sequence DDRRRRDDLLDRDRRR.
+
+In the third region of the example, the fewest instructions required to place all three robots in shelters is 34; one way to do this is by broadcasting the instruction sequence RRRLDLLDDDDRRDDRRRRUULLLUURRRRDDDD.
+
+Using broadcast mode, for each region, determine the minimum number of instructions required to move every robot in that region into its own shelter. What do you get if you multiply these values together?
+```
+
+For the second part, I thought of quite a few way of solving this. I chose to expand our part 1 method to save some coding time.
+
+Now that the robots move together, we can "pack" the positions of them into a `state`. Each BFS state will have to record **all robot positions at once**.
+
+To do so, we encode them into an `i64` using bitwise masks. Suppose $m$ is the largest number of walkable tiles in any robot's connected component, each robot's position will need a field of $b = \lceil \mathrm{log}_2m \rceil$ bits to store the grid positions. We store a position by its ID, derived when we do a flood fill from each `@` and start to label from ID `0`. Thus, robot $i$'s position goes at bit offset $ib$. We determine a different field size for each grid.
+
+```wasm showLineNumbers{1}
+(func $pack_pos (param $pos i32) (param $idx i32) (param $bits i32) (result i64)
+  local.get $pos
+  i64.extend_i32_u
+  local.get $idx
+  local.get $bits
+  i32.mul
+  i64.extend_i32_u
+  i64.shl
+)
+```
+
+We have to use a larger space for storing the queue because the BFS will clearly exhaust the memory space with too many possible configurations, and switch the implementation to a [ring queue](https://artemis.apache.org/components/artemis/documentation/latest/ring-queues.html) instead. Here, `$enqueue` and `$dequeue` both compute the slot as `counter & 0x01ffffff`.
+
+Thus, we need roughly $\frac{2^{25} \cdot 8}{65536} = 4096$ memory pages.
+
+```wasm showLineNumbers{1}
+(memory (export "memory") 20509)
+;; 0 input
+;; 1 grid
+;; 2 robot list (move table ptr + shelter)
+;; 3 queue counters
+;; 4 start list (x + y) + end ptr
+;; 5-4100 queue (i64)
+
+(func $init_queue
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.const 0
+  i32.store ;; start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.const 0
+  i32.store ;; end
+)
+
+(func $enqueue (param $state i64)
+  (local $end i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.load
+  local.set $end
+
+  ;; enqueue
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+
+  local.get $end
+  i32.const 0x01ffffff
+  i32.and
+  i32.const 8
+  i32.mul
+  
+  i32.add
+
+  local.get $state
+  i64.store
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  local.get $end
+  i32.const 1
+  i32.add
+
+  i32.store
+)
+
+(func $dequeue (result i64)
+  (local $start i32)
+  (local $end i32)
+  (local $res i64)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.load
+  local.set $start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.load
+  local.set $end
+
+  local.get $start
+  local.get $end
+  i32.lt_u ;; start < end
+  if
+    ;; dequeue
+    i32.const 0x10000
+    i32.const 5
+    i32.mul
+
+    local.get $start
+    i32.const 0x01ffffff
+    i32.and
+    i32.const 8
+    i32.mul
+
+    i32.add
+
+    i64.load
+    local.set $res
+
+    i32.const 0x10000
+    i32.const 4
+    i32.mul
+
+    i32.const 8
+    i32.sub
+    local.get $start
+    i32.const 1
+    i32.add
+    i32.store
+
+  else
+    i64.const 0xffffffffffffffff
+    local.set $res
+  end
+
+  local.get $res
+)
+```
+
+For the `vis` table, we use a [hash table](https://www.geeksforgeeks.org/dsa/hash-table-data-structure/) design instead of the plain implementation because of the very same reason. The hash table uses [SplitMix64](https://rosettacode.org/wiki/Pseudo-random_numbers/Splitmix64) for deriving the slots, calculated in `$hash`.
+
+We need $\frac{2^{27} \cdot 8}{65536} = 16384$ memory pages for the `vis` hash table.
+
+```wasm showLineNumbers{1}
+(memory (export "memory") 20509)
+;; 0 input
+;; 1 grid
+;; 2 robot list (move table ptr + shelter)
+;; 3 queue counters
+;; 4 start list (x + y) + end ptr
+;; 5-4100 queue (i64)
+;; 4101-20484 vis hash table (i64)
+
+(func $init_vis
+  (local $i i32)
+
+  i32.const 0x10000
+  i32.const 4101
+  i32.mul
+  local.set $i
+
+  loop $loop_vis 
+    local.get $i 
+    i32.const 0x10000
+    i32.const 20485
+    i32.mul 
+
+    i32.lt_u
+    if
+      local.get $i 
+      i64.const 0
+      i64.store
+
+      local.get $i
+      i32.const 8
+      i32.add
+      local.set $i
+      br $loop_vis
+    end
+  end
+)
+
+(func $hash (param $key i64) (result i32)
+  (local $mix i64)
+
+  local.get $key
+  local.get $key
+  i64.const 30
+  i64.shr_u
+  i64.xor
+  i64.const 0xbf58476d1ce4e5b9
+  i64.mul
+  local.set $mix
+
+  local.get $mix
+  local.get $mix
+  i64.const 27
+  i64.shr_u
+  i64.xor
+  i64.const 0x94d049bb133111eb
+  i64.mul
+  local.set $mix
+
+  local.get $mix
+  local.get $mix
+  i64.const 31
+  i64.shr_u
+  i64.xor
+  i32.wrap_i64
+  i32.const 0x07ffffff
+  i32.and
+)
+
+(func $visit (param $state i64) (result i32)
+  (local $key i64)
+  (local $entry i64)
+  (local $first_slot i32)
+  (local $slot i32)
+  (local $addr i32)
+  (local $res i32)
+
+  local.get $state
+  i64.const 1
+  i64.add
+  local.set $key
+
+  local.get $key
+  call $hash
+  local.set $first_slot
+  local.get $first_slot
+  local.set $slot
+
+  block $done
+    loop $probe
+      local.get $slot
+      i32.const 8
+      i32.mul
+      i32.const 0x10000
+      i32.const 4101
+      i32.mul
+      i32.add
+      local.set $addr
+
+      local.get $addr
+      i64.load
+      local.set $entry
+
+      local.get $entry
+      local.get $key
+      i64.eq
+      if
+        br $done
+      end
+
+      local.get $entry
+      i64.const 0
+      i64.eq
+      if
+        local.get $addr
+        local.get $key
+        i64.store
+
+        i32.const 1
+        local.set $res
+        br $done
+      end
+
+      local.get $slot
+      i32.const 1
+      i32.add
+      i32.const 0x07ffffff
+      i32.and
+      local.set $slot
+
+      local.get $slot
+      local.get $first_slot
+      i32.eq
+      if
+        i32.const 0xffffffff
+        local.set $res
+        br $done
+      end
+
+      br $probe
+    end
+  end
+
+  local.get $res
+)
+```
+
+Now, as mentioned earlier, we do a flood fill on each grid to derive the tile IDs and determine the size of bit fields. The fill starts from a robot's start tile, then it assigns tile IDs and finds the shelter's ID.
+
+```wasm showLineNumbers{1}
+(func $build (param $start i32) (param $size_x i32) (param $size_y i32) (param $mov_ptr i32) (result i32 i32)
+  (local $head i32)
+  (local $end i32)
+
+  (local $target i32)
+  (local $cur i32)
+
+  (local $x i32)
+  (local $y i32)
+  (local $dir i32)
+  (local $nx i32)
+  (local $ny i32)
+
+  (local $next i32)
+  (local $next_id i32)
+  (local $addr i32)
+
+  i32.const 0xffffffff
+  local.set $target
+
+  i32.const 0x10000
+  i32.const 20489
+  i32.mul
+  local.get $start
+  i32.store
+
+  i32.const 0x10000
+  i32.const 20485
+  i32.mul
+  local.get $start
+  i32.const 4
+  i32.mul
+  i32.add
+
+  i32.const 0
+  i32.store
+
+  i32.const 1
+  local.set $end
+
+  loop $loop_tile
+    local.get $head
+    local.get $end
+    i32.lt_u
+    if
+      i32.const 0x10000
+      i32.const 20489
+      i32.mul
+      local.get $head
+      i32.const 4
+      i32.mul
+      i32.add
+
+      i32.load
+      local.set $cur
+
+      i32.const 0x10000
+      local.get $cur
+      i32.add
+
+      i32.load8_u
+      i32.const 83 ;; S
+      i32.eq
+      if
+        local.get $target
+        i32.const 0xffffffff
+        i32.eq
+        if
+          local.get $head
+          local.set $target
+        else
+          i32.const 0xfffffffe
+          local.set $target
+        end
+      end
+
+      local.get $cur
+      local.get $size_y
+      i32.div_u
+      local.set $x
+
+      local.get $cur
+      local.get $size_y
+      i32.rem_u
+      local.set $y
+
+      i32.const 0
+      local.set $dir
+
+      loop $loop_dir
+        local.get $x
+        local.get $dir
+        i32.const 0
+        i32.eq
+        i32.sub
+        local.get $dir
+        i32.const 1
+        i32.eq
+        i32.add
+        local.set $nx
+
+        local.get $y
+        local.get $dir
+        i32.const 2
+        i32.eq
+        i32.sub
+        local.get $dir
+        i32.const 3
+        i32.eq
+        i32.add
+        local.set $ny
+
+        local.get $head
+        local.set $next_id
+
+        local.get $nx
+        local.get $ny
+        local.get $size_x
+        local.get $size_y
+        call $get
+        i32.const 35 ;; #
+        i32.ne
+        if
+          local.get $nx
+          local.get $size_y
+          i32.mul
+          local.get $ny
+          i32.add
+          local.set $next
+
+          local.get $next
+          i32.const 4
+          i32.mul
+          i32.const 0x10000
+          i32.const 20485
+          i32.mul
+          i32.add
+          local.set $addr
+
+          local.get $addr
+          i32.load
+          local.set $next_id
+
+          local.get $next_id
+          i32.const 0xffffffff
+          i32.eq
+          if
+            local.get $end
+            local.set $next_id
+
+            local.get $addr
+            local.get $next_id
+            i32.store
+
+            i32.const 0x10000
+            i32.const 20489
+            i32.mul
+            local.get $end
+            i32.const 4
+            i32.mul
+            i32.add
+
+            local.get $next
+            i32.store
+
+            local.get $end
+            i32.const 1
+            i32.add
+            local.set $end
+          end
+        end
+
+        local.get $mov_ptr
+        local.get $head
+        i32.const 16
+        i32.mul
+        i32.add
+        local.get $dir
+        i32.const 4
+        i32.mul
+        i32.add
+        local.get $next_id
+        i32.store
+
+        local.get $dir
+        i32.const 1
+        i32.add
+        local.set $dir
+
+        local.get $dir
+        i32.const 4
+        i32.lt_u
+        if
+          br $loop_dir
+        end
+      end
+
+      local.get $head
+      i32.const 1
+      i32.add
+      local.set $head
+      br $loop_tile
+    end
+  end
+
+  local.get $end
+  local.get $target
+)
+```
+
+Finally, we apply BFS on each grid with the updated helpers.
+
+```wasm showLineNumbers{1}
+(func $bfs (param $target i64) (param $bits i32) (param $robot_cnt i32) (result i32)
+  (local $res i32)
+
+  (local $dist i32)
+  (local $remain i32)
+  (local $flag i32)
+
+  (local $u i64)
+  (local $d i64)
+  (local $l i64)
+  (local $r i64)
+
+  i32.const 0xffffffff
+  local.set $res
+
+  block $done_bfs
+    loop $loop_outer
+      i32.const 0x10000
+      i32.const 4
+      i32.mul
+
+      i32.const 4
+      i32.sub
+      i32.load
+      i32.const 0x10000
+      i32.const 4
+      i32.mul
+
+      i32.const 8
+      i32.sub
+
+      i32.load
+      i32.sub
+      local.set $remain
+
+      local.get $remain
+      i32.const 0
+      i32.eq
+      if
+        br $done_bfs
+      end
+
+      local.get $dist
+      i32.const 1
+      i32.add
+      local.set $dist
+
+      loop $loop_bfs
+        call $dequeue
+        local.get $bits
+        local.get $robot_cnt
+        call $get_next
+
+        local.set $r
+        local.set $l
+        local.set $d
+        local.set $u
+
+        block $done_moves
+          local.get $u
+          local.get $target
+          call $push_next
+          local.set $flag
+
+          local.get $flag
+          i32.const 0
+          i32.ne
+          if
+            br $done_moves
+          end
+
+          local.get $d
+          local.get $target
+          call $push_next
+          local.set $flag
+
+          local.get $flag
+          i32.const 0
+          i32.ne
+          if
+            br $done_moves
+          end
+
+          local.get $l
+          local.get $target
+          call $push_next
+          local.set $flag
+
+          local.get $flag
+          i32.const 0
+          i32.ne
+          if
+            br $done_moves
+          end
+
+          local.get $r
+          local.get $target
+          call $push_next
+          local.set $flag
+        end
+
+        local.get $flag
+        i32.const 0xffffffff
+        i32.eq
+        if
+          br $done_bfs
+        end
+
+        local.get $flag
+        i32.const 1
+        i32.eq
+        if
+          local.get $dist
+          local.set $res
+          br $done_bfs
+        end
+
+        local.get $remain
+        i32.const 1
+        i32.sub
+        local.set $remain
+
+        local.get $remain
+        i32.const 0
+        i32.ne
+        if
+          br $loop_bfs
+        end
+      end
+
+      br $loop_outer
+    end
+  end
+
+  local.get $res
+)
+```
+
+Together, we have the final solution for the challenge.
+
+```wasm title="10/solution/solve2.wat" showLineNumbers{1}
+(memory (export "memory") 20509)
+;; 0 input
+;; 1 grid
+;; 2 robot list (move table ptr + shelter)
+;; 3 queue counters
+;; 4 start list (x + y) + end ptr
+;; 5-4100 queue (i64)
+;; 4101-20484 vis hash table (i64)
+;; 20485-20488 comp local tile ID (i32)
+;; 20489-20492 comp BFS queue
+;; 20493-20508 move tables
+
+(func $set (param $tile i32) (param $pos i32)
+  i32.const 0x10000
+  local.get $pos
+  i32.add
+
+  local.get $tile
+  i32.store8
+)
+
+(func $get (param $x i32) (param $y i32) (param $size_x i32) (param $size_y i32) (result i32)
+  (local $tile i32)
+
+  ;; bound check
+  i32.const 0
+  local.get $x
+  i32.le_s
+  i32.const 0
+  local.get $y
+  i32.le_s
+  i32.and
+
+  local.get $x
+  local.get $size_x
+  i32.lt_s
+  local.get $y
+  local.get $size_y
+  i32.lt_s
+  i32.and
+
+  i32.and
+  i32.const 1
+  i32.eq
+  if
+    i32.const 0x10000
+    local.get $x
+    local.get $size_y
+    i32.mul
+    local.get $y
+    i32.add
+    i32.add
+    i32.load8_u
+    local.set $tile
+
+  else
+    i32.const 35 ;; #
+    local.set $tile
+  end
+
+  local.get $tile
+)
+
+(func $init_start_list
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  i32.const 4
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+  i32.store
+)
+
+(func $get_start_end (result i32)
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  i32.const 4
+  i32.sub
+  i32.load
+)
+
+(func $add_start (param $x i32) (param $y i32)
+  (local $end i32)
+
+  call $get_start_end
+  local.set $end
+
+  local.get $end
+  local.get $x
+  i32.store
+
+  local.get $end
+  i32.const 4
+  i32.add
+  local.get $y
+  i32.store
+
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  i32.const 4
+  i32.sub
+
+  local.get $end
+  i32.const 8
+  i32.add
+  i32.store
+)
+
+(func $pack_pos (param $pos i32) (param $idx i32) (param $bits i32) (result i64)
+  local.get $pos
+  i64.extend_i32_u
+  local.get $idx
+  local.get $bits
+  i32.mul
+  i64.extend_i32_u
+  i64.shl
+)
+
+(func $init_queue
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.const 0
+  i32.store ;; start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.const 0
+  i32.store ;; end
+)
+
+(func $enqueue (param $state i64)
+  (local $end i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.load
+  local.set $end
+
+  ;; enqueue
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+
+  local.get $end
+  i32.const 0x01ffffff
+  i32.and
+  i32.const 8
+  i32.mul
+  
+  i32.add
+
+  local.get $state
+  i64.store
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  local.get $end
+  i32.const 1
+  i32.add
+
+  i32.store
+)
+
+(func $dequeue (result i64)
+  (local $start i32)
+  (local $end i32)
+  (local $res i64)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.load
+  local.set $start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.load
+  local.set $end
+
+  local.get $start
+  local.get $end
+  i32.lt_u ;; start < end
+  if
+    ;; dequeue
+    i32.const 0x10000
+    i32.const 5
+    i32.mul
+
+    local.get $start
+    i32.const 0x01ffffff
+    i32.and
+    i32.const 8
+    i32.mul
+
+    i32.add
+
+    i64.load
+    local.set $res
+
+    i32.const 0x10000
+    i32.const 4
+    i32.mul
+
+    i32.const 8
+    i32.sub
+    local.get $start
+    i32.const 1
+    i32.add
+    i32.store
+
+  else
+    i64.const 0xffffffffffffffff
+    local.set $res
+  end
+
+  local.get $res
+)
+
+(func $init_vis
+  (local $i i32)
+
+  i32.const 0x10000
+  i32.const 4101
+  i32.mul
+  local.set $i
+
+  loop $loop_vis 
+    local.get $i 
+    i32.const 0x10000
+    i32.const 20485
+    i32.mul 
+
+    i32.lt_u
+    if
+      local.get $i 
+      i64.const 0
+      i64.store
+
+      local.get $i
+      i32.const 8
+      i32.add
+      local.set $i
+      br $loop_vis
+    end
+  end
+)
+
+(func $hash (param $key i64) (result i32)
+  (local $mix i64)
+
+  local.get $key
+  local.get $key
+  i64.const 30
+  i64.shr_u
+  i64.xor
+  i64.const 0xbf58476d1ce4e5b9
+  i64.mul
+  local.set $mix
+
+  local.get $mix
+  local.get $mix
+  i64.const 27
+  i64.shr_u
+  i64.xor
+  i64.const 0x94d049bb133111eb
+  i64.mul
+  local.set $mix
+
+  local.get $mix
+  local.get $mix
+  i64.const 31
+  i64.shr_u
+  i64.xor
+  i32.wrap_i64
+  i32.const 0x07ffffff
+  i32.and
+)
+
+(func $visit (param $state i64) (result i32)
+  (local $key i64)
+  (local $entry i64)
+  (local $first_slot i32)
+  (local $slot i32)
+  (local $addr i32)
+  (local $res i32)
+
+  local.get $state
+  i64.const 1
+  i64.add
+  local.set $key
+
+  local.get $key
+  call $hash
+  local.set $first_slot
+  local.get $first_slot
+  local.set $slot
+
+  block $done
+    loop $probe
+      local.get $slot
+      i32.const 8
+      i32.mul
+      i32.const 0x10000
+      i32.const 4101
+      i32.mul
+      i32.add
+      local.set $addr
+
+      local.get $addr
+      i64.load
+      local.set $entry
+
+      local.get $entry
+      local.get $key
+      i64.eq
+      if
+        br $done
+      end
+
+      local.get $entry
+      i64.const 0
+      i64.eq
+      if
+        local.get $addr
+        local.get $key
+        i64.store
+
+        i32.const 1
+        local.set $res
+        br $done
+      end
+
+      local.get $slot
+      i32.const 1
+      i32.add
+      i32.const 0x07ffffff
+      i32.and
+      local.set $slot
+
+      local.get $slot
+      local.get $first_slot
+      i32.eq
+      if
+        i32.const 0xffffffff
+        local.set $res
+        br $done
+      end
+
+      br $probe
+    end
+  end
+
+  local.get $res
+)
+
+(func $build (param $start i32) (param $size_x i32) (param $size_y i32) (param $mov_ptr i32) (result i32 i32)
+  (local $head i32)
+  (local $end i32)
+
+  (local $target i32)
+  (local $cur i32)
+
+  (local $x i32)
+  (local $y i32)
+  (local $dir i32)
+  (local $nx i32)
+  (local $ny i32)
+
+  (local $next i32)
+  (local $next_id i32)
+  (local $addr i32)
+
+  i32.const 0xffffffff
+  local.set $target
+
+  i32.const 0x10000
+  i32.const 20489
+  i32.mul
+  local.get $start
+  i32.store
+
+  i32.const 0x10000
+  i32.const 20485
+  i32.mul
+  local.get $start
+  i32.const 4
+  i32.mul
+  i32.add
+
+  i32.const 0
+  i32.store
+
+  i32.const 1
+  local.set $end
+
+  loop $loop_tile
+    local.get $head
+    local.get $end
+    i32.lt_u
+    if
+      i32.const 0x10000
+      i32.const 20489
+      i32.mul
+      local.get $head
+      i32.const 4
+      i32.mul
+      i32.add
+
+      i32.load
+      local.set $cur
+
+      i32.const 0x10000
+      local.get $cur
+      i32.add
+
+      i32.load8_u
+      i32.const 83 ;; S
+      i32.eq
+      if
+        local.get $target
+        i32.const 0xffffffff
+        i32.eq
+        if
+          local.get $head
+          local.set $target
+        else
+          i32.const 0xfffffffe
+          local.set $target
+        end
+      end
+
+      local.get $cur
+      local.get $size_y
+      i32.div_u
+      local.set $x
+
+      local.get $cur
+      local.get $size_y
+      i32.rem_u
+      local.set $y
+
+      i32.const 0
+      local.set $dir
+
+      loop $loop_dir
+        local.get $x
+        local.get $dir
+        i32.const 0
+        i32.eq
+        i32.sub
+        local.get $dir
+        i32.const 1
+        i32.eq
+        i32.add
+        local.set $nx
+
+        local.get $y
+        local.get $dir
+        i32.const 2
+        i32.eq
+        i32.sub
+        local.get $dir
+        i32.const 3
+        i32.eq
+        i32.add
+        local.set $ny
+
+        local.get $head
+        local.set $next_id
+
+        local.get $nx
+        local.get $ny
+        local.get $size_x
+        local.get $size_y
+        call $get
+        i32.const 35 ;; #
+        i32.ne
+        if
+          local.get $nx
+          local.get $size_y
+          i32.mul
+          local.get $ny
+          i32.add
+          local.set $next
+
+          local.get $next
+          i32.const 4
+          i32.mul
+          i32.const 0x10000
+          i32.const 20485
+          i32.mul
+          i32.add
+          local.set $addr
+
+          local.get $addr
+          i32.load
+          local.set $next_id
+
+          local.get $next_id
+          i32.const 0xffffffff
+          i32.eq
+          if
+            local.get $end
+            local.set $next_id
+
+            local.get $addr
+            local.get $next_id
+            i32.store
+
+            i32.const 0x10000
+            i32.const 20489
+            i32.mul
+            local.get $end
+            i32.const 4
+            i32.mul
+            i32.add
+
+            local.get $next
+            i32.store
+
+            local.get $end
+            i32.const 1
+            i32.add
+            local.set $end
+          end
+        end
+
+        local.get $mov_ptr
+        local.get $head
+        i32.const 16
+        i32.mul
+        i32.add
+        local.get $dir
+        i32.const 4
+        i32.mul
+        i32.add
+        local.get $next_id
+        i32.store
+
+        local.get $dir
+        i32.const 1
+        i32.add
+        local.set $dir
+
+        local.get $dir
+        i32.const 4
+        i32.lt_u
+        if
+          br $loop_dir
+        end
+      end
+
+      local.get $head
+      i32.const 1
+      i32.add
+      local.set $head
+      br $loop_tile
+    end
+  end
+
+  local.get $end
+  local.get $target
+)
+
+(func $get_next (param $state i64) (param $bits i32) (param $robot_cnt i32) (result i64 i64 i64 i64)
+  (local $i i32)
+  (local $move i32)
+  (local $shift i64)
+  (local $bits_64 i64)
+  (local $mask i64)
+  (local $u i64)
+  (local $d i64)
+  (local $l i64)
+  (local $r i64)
+
+  local.get $bits
+  i64.extend_i32_u
+  local.set $bits_64
+
+  i64.const 1
+  local.get $bits_64
+  i64.shl
+  i64.const 1
+  i64.sub
+  local.set $mask
+
+  loop $loop_robot
+    local.get $i
+    local.get $robot_cnt
+    i32.lt_u
+    if
+      i32.const 0x10000
+      i32.const 2
+      i32.mul
+      local.get $i
+      i32.const 8
+      i32.mul
+      i32.add
+
+      i32.load
+
+      local.get $state
+      local.get $mask
+      i64.and
+      i32.wrap_i64
+      i32.const 16
+      i32.mul
+      i32.add
+      local.set $move
+
+      local.get $u
+      local.get $move
+      i32.load
+      i64.extend_i32_u
+      local.get $shift
+      i64.shl
+      i64.or
+      local.set $u
+
+      local.get $d
+      local.get $move
+      i32.const 4
+      i32.add
+      i32.load
+      i64.extend_i32_u
+      local.get $shift
+      i64.shl
+      i64.or
+      local.set $d
+
+      local.get $l
+      local.get $move
+      i32.const 8
+      i32.add
+      i32.load
+      i64.extend_i32_u
+      local.get $shift
+      i64.shl
+      i64.or
+      local.set $l
+
+      local.get $r
+      local.get $move
+      i32.const 12
+      i32.add
+      i32.load
+      i64.extend_i32_u
+      local.get $shift
+      i64.shl
+      i64.or
+      local.set $r
+
+      local.get $state
+      local.get $bits_64
+      i64.shr_u
+      local.set $state
+
+      local.get $shift
+      local.get $bits_64
+      i64.add
+      local.set $shift
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop_robot
+    end
+  end
+
+  local.get $u
+  local.get $d
+  local.get $l
+  local.get $r
+)
+
+(func $push_next (param $state i64) (param $target i64) (result i32)
+  (local $res i32)
+  (local $new i32)
+
+  local.get $state
+  local.get $target
+  i64.eq
+  if
+    i32.const 1
+    local.set $res
+  else
+    local.get $state
+    call $visit
+    local.set $new
+
+    local.get $new
+    i32.const 0xffffffff
+    i32.eq
+    if
+      i32.const 0xffffffff
+      local.set $res
+    end
+
+    local.get $new
+    i32.const 1
+    i32.eq
+    if
+      local.get $state
+      call $enqueue
+    end
+  end
+
+  local.get $res
+)
+
+(func $bfs (param $target i64) (param $bits i32) (param $robot_cnt i32) (result i32)
+  (local $res i32)
+
+  (local $dist i32)
+  (local $remain i32)
+  (local $flag i32)
+
+  (local $u i64)
+  (local $d i64)
+  (local $l i64)
+  (local $r i64)
+
+  i32.const 0xffffffff
+  local.set $res
+
+  block $done_bfs
+    loop $loop_outer
+      i32.const 0x10000
+      i32.const 4
+      i32.mul
+
+      i32.const 4
+      i32.sub
+      i32.load
+      i32.const 0x10000
+      i32.const 4
+      i32.mul
+
+      i32.const 8
+      i32.sub
+
+      i32.load
+      i32.sub
+      local.set $remain
+
+      local.get $remain
+      i32.const 0
+      i32.eq
+      if
+        br $done_bfs
+      end
+
+      local.get $dist
+      i32.const 1
+      i32.add
+      local.set $dist
+
+      loop $loop_bfs
+        call $dequeue
+        local.get $bits
+        local.get $robot_cnt
+        call $get_next
+
+        local.set $r
+        local.set $l
+        local.set $d
+        local.set $u
+
+        block $done_moves
+          local.get $u
+          local.get $target
+          call $push_next
+          local.set $flag
+
+          local.get $flag
+          i32.const 0
+          i32.ne
+          if
+            br $done_moves
+          end
+
+          local.get $d
+          local.get $target
+          call $push_next
+          local.set $flag
+
+          local.get $flag
+          i32.const 0
+          i32.ne
+          if
+            br $done_moves
+          end
+
+          local.get $l
+          local.get $target
+          call $push_next
+          local.set $flag
+
+          local.get $flag
+          i32.const 0
+          i32.ne
+          if
+            br $done_moves
+          end
+
+          local.get $r
+          local.get $target
+          call $push_next
+          local.set $flag
+        end
+
+        local.get $flag
+        i32.const 0xffffffff
+        i32.eq
+        if
+          br $done_bfs
+        end
+
+        local.get $flag
+        i32.const 1
+        i32.eq
+        if
+          local.get $dist
+          local.set $res
+          br $done_bfs
+        end
+
+        local.get $remain
+        i32.const 1
+        i32.sub
+        local.set $remain
+
+        local.get $remain
+        i32.const 0
+        i32.ne
+        if
+          br $loop_bfs
+        end
+      end
+
+      br $loop_outer
+    end
+  end
+
+  local.get $res
+)
+
+(func $solve_grid (param $size_x i32) (param $size_y i32) (result i32)
+  (local $tile_cnt i32)
+  (local $start_ptr i32)
+  (local $end_ptr i32)
+
+  (local $robot_cnt i32)
+  (local $robot_ptr i32)
+
+  (local $start_tile i32)
+  (local $move_ptr i32)
+  (local $comp_size i32)
+  (local $max_size i32)
+  (local $target_pos i32)
+  (local $bits i32)
+  (local $i i32)
+  (local $target i64)
+  (local $res i32)
+
+  i32.const 0xffffffff
+  local.set $res
+
+  block $done_grid
+    local.get $size_x
+    local.get $size_y
+    i32.mul
+    local.set $tile_cnt
+
+    local.get $tile_cnt
+    i32.const 0x10000
+    i32.gt_u
+    if
+      br $done_grid
+    end
+
+    i32.const 0x10000
+    i32.const 20485
+    i32.mul
+    i32.const 255
+    local.get $tile_cnt
+    i32.const 4
+    i32.mul
+    memory.fill
+
+    i32.const 0x10000
+    i32.const 4
+    i32.mul
+
+    local.set $start_ptr
+    i32.const 0x10000
+    i32.const 2
+    i32.mul
+
+    local.set $robot_ptr
+    i32.const 0x10000
+    i32.const 20493
+    i32.mul
+
+    local.set $move_ptr
+    call $get_start_end
+    local.set $end_ptr
+
+    loop $all_start
+      local.get $start_ptr
+      local.get $end_ptr
+      i32.lt_u
+      if
+        local.get $robot_cnt
+        i32.const 63
+        i32.eq
+        if
+          br $done_grid
+        end
+
+        local.get $start_ptr
+        i32.load
+        local.get $size_y
+        i32.mul
+
+        local.get $start_ptr
+        i32.const 4
+        i32.add
+        i32.load
+        i32.add
+        local.set $start_tile
+
+        i32.const 0x10000
+        i32.const 20485
+        i32.mul
+
+        local.get $start_tile
+        i32.const 4
+        i32.mul
+
+        i32.add
+
+        i32.load
+        i32.const 0xffffffff
+        i32.ne
+        if
+          br $done_grid
+        end
+
+        local.get $start_tile
+        local.get $size_x
+        local.get $size_y
+        local.get $move_ptr
+        call $build
+
+        local.set $target_pos
+        local.set $comp_size
+
+        local.get $target_pos
+        i32.const 0
+        i32.lt_s
+        if
+          br $done_grid
+        end
+
+        local.get $robot_ptr
+        local.get $move_ptr
+        i32.store
+
+        local.get $robot_ptr
+        i32.const 4
+        i32.add
+
+        local.get $target_pos
+        i32.store
+
+        local.get $max_size
+        local.get $comp_size
+        i32.lt_u
+        if
+          local.get $comp_size
+          local.set $max_size
+        end
+
+        local.get $comp_size
+        i32.const 16
+        i32.mul
+        local.get $move_ptr
+        i32.add
+        local.set $move_ptr
+
+        local.get $robot_ptr
+        i32.const 8
+        i32.add
+        local.set $robot_ptr
+
+        local.get $robot_cnt
+        i32.const 1
+        i32.add
+        local.set $robot_cnt
+
+        local.get $start_ptr
+        i32.const 8
+        i32.add
+        local.set $start_ptr
+        br $all_start
+      end
+    end
+
+    local.get $robot_cnt
+    i32.const 0
+    i32.eq
+    if
+      i32.const 0
+      local.set $res
+      br $done_grid
+    end
+
+    i32.const 32
+    local.get $max_size
+    i32.const 1
+    i32.sub
+    
+    i32.clz
+    i32.sub
+    local.set $bits
+
+    local.get $robot_cnt
+    local.get $bits
+    i32.mul
+    i32.const 63
+    i32.gt_u
+    if
+      br $done_grid
+    end
+
+    loop $pack_target
+      local.get $i
+      local.get $robot_cnt
+      i32.lt_u
+      if
+        local.get $target
+
+        i32.const 0x10000
+        i32.const 2
+        i32.mul
+        local.get $i
+        i32.const 8
+        i32.mul
+        i32.add
+        i32.const 4
+        i32.add
+
+        i32.load
+
+        local.get $i
+        local.get $bits
+        call $pack_pos
+        i64.or
+        local.set $target
+
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $i
+        br $pack_target
+      end
+    end
+
+    call $init_queue
+    call $init_vis
+
+    i64.const 0
+    call $visit
+    drop
+
+    i64.const 0
+    call $enqueue
+
+    local.get $target
+    local.get $bits
+    local.get $robot_cnt
+    call $bfs
+    local.set $res
+  end
+
+  local.get $res
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i64)
+  (local $i i32)
+  (local $pos i32)
+  (local $chr i32)
+
+  (local $row_len i32)
+  (local $size_x i32)
+  (local $size_y i32)
+  (local $res i64)
+  (local $grid_res i32)
+
+  i64.const 1
+  local.set $res
+
+  block $done_grid
+    loop $loop_grid
+      local.get $i
+      local.get $len
+      i32.lt_u
+      if
+        i32.const 0
+        local.set $pos
+
+        i32.const 0
+        local.set $row_len
+
+        i32.const 0
+        local.set $size_x
+
+        i32.const 0
+        local.set $size_y
+
+        call $init_start_list
+
+        loop $loop1
+          local.get $i
+          local.get $len
+          i32.lt_u
+          if
+            local.get $ptr
+            local.get $i
+            i32.add
+            i32.load8_u
+            local.set $chr
+
+            local.get $i
+            i32.const 1
+            i32.add
+            local.set $i
+
+            local.get $chr
+            i32.const 10
+            i32.eq
+            if
+              local.get $row_len
+              i32.const 0
+              i32.ne
+              if
+                local.get $size_x
+                i32.const 1
+                i32.add
+                local.set $size_x
+
+                i32.const 0
+                local.set $row_len
+                br $loop1
+              end
+            else
+              local.get $chr
+              local.get $pos
+              call $set
+
+              local.get $chr
+              i32.const 64 ;; @
+              i32.eq
+              if
+                local.get $size_x
+                local.get $row_len
+                call $add_start
+              end
+
+              local.get $pos
+              i32.const 1
+              i32.add
+              local.set $pos
+
+              local.get $row_len
+              i32.const 1
+              i32.add
+              local.set $row_len
+
+              local.get $size_x
+              i32.const 0
+              i32.eq
+              if
+                local.get $row_len
+                local.set $size_y
+              end
+              br $loop1
+            end
+          end
+        end
+
+        local.get $row_len
+        i32.const 0
+        i32.ne
+        if
+          local.get $size_x
+          i32.const 1
+          i32.add
+          local.set $size_x
+        end
+
+        local.get $pos
+        i32.const 0
+        i32.ne
+        if
+          local.get $size_x
+          local.get $size_y
+          call $solve_grid
+          local.set $grid_res
+
+          local.get $grid_res
+          i32.const 0xffffffff
+          i32.eq
+          if
+            i64.const 0xffffffffffffffff
+            local.set $res
+            br $done_grid
+          end
+
+          local.get $grid_res
+          i64.extend_i32_u
+          local.get $res
+          i64.mul
+          local.set $res
+        end
+        br $loop_grid
+      end
+    end
+  end
+
+  local.get $res
+)
+```
+
+`775617024` is the output of the second part of the challenge.

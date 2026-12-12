@@ -1,0 +1,3058 @@
+---
+title: 'Advent of Code 2026 using WebAssembly? Day 9: Peaceful Parlor'
+description: 'A collection of writeups on ALL Advent of Code 2026 challenges using WebAssembly.'
+date: 2026/12/12
+tags: ['writeup', 'programming']
+image: '../images/day9.png'
+authors: ['fazect']
+hidden: true
+tableOfContentsTitle: "Advent of Code 2026"
+tableOfContents:
+  - { depth: 3, slug: '/blog/adventofcode-2026#overview', text: 'Overview', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#preparation', text: 'Preparation', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#challenges', text: 'Challenges', subheadings: [
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-1', text: 'Day 1: Dusty Shed', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-2', text: 'Day 2: Fulminating Farmland', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-3', text: 'Day 3: Foggy Forest', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-4', text: 'Day 4: Perilous Pier', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-5', text: 'Day 5: Rhythmic Factory', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-6', text: 'Day 6: Obscured Airfield', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-7', text: 'Day 7: Lava Flows', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-8', text: 'Day 8: Word Pass', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-9', text: 'Day 9: Peaceful Parlor', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-10', text: 'Day 10: Icy Expanse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-11', text: 'Day 11: Sprawling Warehouse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-12', text: 'Day 12: Unfathomable Workshop', subheadings: [] }
+    ] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#in-a-nutshell', text: 'In a nutshell', subheadings: [] }
+activeSlug: '/blog/adventofcode-2026/challenge-9'
+parentTitle: 'Advent of Code 2026 using WebAssembly?'
+parentSlug: '/blog/adventofcode-2026'
+order: 9
+---
+
+## Day 9: Peaceful Parlor
+
+### Part 1
+
+```text
+The Elves don't actually need a shipment of anything from this ice cream parlor. They just wanted to stop for ice cream.
+
+You all head inside and start to order when the staff there politely inform you that their soft serve machine is currently broken. Seeing the look of dismay on the Elves' faces, you sigh and ask for a screwdriver.
+
+The inside of the machine is a tangled mess of wires. You locate the mainboard and discover that something has damaged most of the traces! The side with all the components seems fine, so you make a quick sketch of the damaged side (your puzzle input).
+
+The mainboard uses an unusual design; everything is aligned to a grid. Each position on the grid contains one of the following tiles:
+# is an obstruction; no traces can pass through this tile.
+. is a damaged trace. A trace clearly was supposed to be here, but you can't tell what shape it needs to be.
+| is a vertical trace. It connects to the tiles above and below it.
+- is a horizontal trace. It connects to its left and right.
+The last four types of tiles are all corner-shaped traces:
+F connects to the tile below it and the tile to the right.
+7 connects to the tile below it and the tile to the left.
+L connects to the tile above it and the tile to the right.
+J connects to the tile above it and the tile to the left.
+
+Every tile on this side of the mainboard is supposed to be either an obstruction or a trace; you just need to figure out what the damaged traces are supposed to be. Fortunately, if you can figure out the traces, the ice cream parlor has a PCB printer you can use to make a replacement mainboard.
+
+You aren't sure why, but on this side of the mainboard, traces always seem to connect in exactly two directions. (There are no T-shaped junctions, for example.) With that knowledge, you should be able to work out what some of the damaged traces must be!
+
+For example:
+...#..
+......
+F...F.
+L..7..
+......
+...#..
+
+This mainboard has many damaged traces, but there are a few damaged traces that could only possibly be a single shape. For instance, the top left corner must be an F shape, since there is no trace above it or to its left:
+F..#..
+......
+F...F.
+L..7..
+......
+...#..
+
+Similarly, the damaged trace just left of the topmost obstruction must be a 7 shape, since it can't connect to anything above it, nor can it connect to an obstruction:
+F.7#..
+......
+F...F.
+L..7..
+......
+...#..
+
+Now, there is enough information to deduce the shape of the trace between those two: it must be a - shape, since there are already two adjacent traces connecting to it:
+F-7#..
+......
+F...F.
+L..7..
+......
+...#..
+
+Continuing in this way, deduce the shape of as many of the damaged traces as you can. In this example, you would end up with this:
+F-7#F7
+L.....
+F..JF.
+L..7..
+F.....
+L-J#LJ
+
+The Elves are worried about how long the new mainboard will take to print. Each trace requires a different number of microseconds to print:
+| takes 2 microseconds to print.
+- takes 3 microseconds to print.
+F takes 5 microseconds to print.
+7 takes 7 microseconds to print.
+L takes 11 microseconds to print.
+J takes 13 microseconds to print.
+
+However, these are only the base print times; to find the actual print time of a tile, you need to multiply the base print time by the tile's position factor. The position factor starts at 1; it goes up by 1 for each tile between this tile and the top edge of the board, and it goes up by 1000 for each tile between this tile and the left edge of the board.
+
+So, the print time of a tile in the top-left corner would be multiplied by a position factor of 1 (1 + 0 + 0), whereas the print time of a tile in the bottom-right corner of a board which is 26 tiles tall and 3 tiles wide would be multiplied by a position factor of 2026 (1 + 25 + 2000). (If that bottom-right tile were a J shape, it would take a total of 26338 microseconds (13 * 2026) to print that one trace.)
+
+You can estimate how long the new mainboard will take to print by adding up the print time of all of the traces you know about so far. (Don't add any time for obstructions or for damaged traces that you can't deduce the shape of.) In the above example, counting the undamaged traces and the traces that you can deduce must be a specific shape, the total print time would be 290521 microseconds.
+
+This tiny mainboard would take 50104 microseconds to print:
+F-7
+|#|
+L-J
+
+This larger mainboard has a lot of damaged traces:
+..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........
+
+After deducing the shapes of as many traces as possible, this resulting mainboard would take 1853455 microseconds to print:
+F7F-.....7
+|||F..|L..
+..||FJL-..
+...LJF-..J
+L..7#L..-7
+F..JF-.F7|
+|F7#L..|||
+|||F...JLJ
+||||..---7
+LJLJL----J
+
+Deduce the shapes of as many damaged traces as you can on the soft serve machine's mainboard. How many microseconds would it take to print a partially-repaired mainboard with as many traces as you can deduce?
+```
+
+```text title="9/problem/input.txt" 
+........#..-......-...............7..-.....#..#......#.7..#..#..#..#...7..7..............7.7...7.....-.......7..F..............#..#..#..##..
+L...7.7.....|..7.-.L.|..|.F.--..L7..-.-.7....L..|..-..................F.|...7.J.F.J.7LJ|....|.|..|..|.J...7.-..L.F.J.7L.F-J.LJ..............
+.--....7..7...7.....-.FJ.......7...#..7....|...|....FJ.J...|.J.|....#..#..F....J.7..|...L..J....|......F-....#|.-...#.........7.|.|.JL.7.J..
+L-...-.L....|..F...L.7..|.F.|LJ..7.....L....|#...--.....7.....J..|.7.....L.|..F.F......7.J..|.|..|....|..-.7...|..|.F.L.F.L.L7............|#
+....-.|...-...LJ.-....#|.|..L...#.7|..L.-.L.L......#.JL....||..7..7...JL....#L....L-..F......L.L..#.-..#..-JF.|......F-.......#...|.--......
+.-........-..-...........|....|#..J....--.......L.L.L......|.#...F.|.L.FJL..#..L..#..|.-.L..J..F.L.L.7.......#..|......7.L..........-.#..F.|
+F..7.7.F7#.7..F7L..F.L....L..7.....J.7....F.L7..F....#F7..|.........|......J....|...|.7.7....J.|.-J...7.F.F.L..L..J.J.7.J..F.J.7L.JF...-....
+.....J...........#....#.-...#...|..FJ..|.|.7...J.7............F.|F...|..|#..L..L...-.#....L.....#..|.#.....F.J..7....J....L...........|.7|.7
+F.|.L--..L....J...J.......L7.JL.J.....J...#...J....F..F.||...|....7.....J.J.....-J....J.7.....-7F...L.J..LJ.#.J...F...#..#.7.|...L...#....J.
+...L...J.--....L.J.-.J...|..L.....F....|.L.|......J.L..#...|..-J.-.|.||L.J.J.-.|.....|.-..|......F.-.7..F..|....#F.L...#.......J...||.......
+L...JL....7..7.-..|...|..J...FJL7..|F...J.JL-.|#.-..............F....|..F...7...JL7..|..#|L.|L-......J...F..|..#....-..F.L.|.....||.||LJF...
+.7....F..-....#..J..7|.|...|...7..F...L..L.......7..|.7...7.F.7L.FJ.|.#.......F--.......F........-.|....J.7.....|..#..7.F...F7F....|...7...7
+|..L.L.|...-..........J...#..F-.|...J...|.-.|F-.F..J.|.-.....7..#....L..7|........F..-J#.7...|.7..7..--..#...-.J..-....|...#.......||...F..J
+L.....F.F...L--.J..-...LJ.F..L...|.........F...#..-...F.J|..#.....|||..F..7..L7L........7.F.|....7.|.-..|...|......|.L..LJ|..L-..7....LJ....
+..-..J.F...L..#..#F.F....|..|...|..-..|F.F..7....L.#...#......J.JL....#....|...FJ.|.-.||...-..|.......#....7...J.......---................|.
+L-..L.|..-..7..J.-.L...-..7.|..|....J.....F....|...7.......JL......L.|.-..-.L...7...........-....LJ||..J.7#|.......FJ........-.....-J.#F.#..
+.......#F.7...-.7...-...-..|....7.....|F.|..J....|..#..|..L.....F7....L....-.-.#.7.J#.J#.L...F.|......|.-.F.|.L-.J.|..-.|.J|L.7.-....L.....|
+.-..-7L7......F7L.L...F-.J|.......7|F...7.......-.L......F-.|..#..J.F..7|.-.-...#....7..|.....F.L..||..L.#...J....J.|..-.....7.7.JF-..J...|.
+...|....#....J...-.........||.|..7...|.#.LJ..7L-....|L.L...#............|..-.|.....J|..|...J.|.....|......7|..JF.F..L...FJ#...7..7..7...JL..
+..-..7.-.|.....|...L..F...|..|.-.J|.|.J....-.JF.7|.7........7..JF..F.F-..|.7...|......||.7F...7|....7FJ|.J.........|......7......L....|..-..
+#F.F.......-.LJ.-J..J.J|.7..|.........FJ.JF....7....F....J.|L..F.LJ|....|.J..F...L.LJ...#|.F.#...|.F.|.....7.-.-.7....-7.J.#|L...FJ........7
+....-7..--..-..-..-.....#....-.F.J|..J..L7.7FJ..F..#L...L....7..-.7.F7...F.-J...L.|...JL..|...J.....F..7F......-7LJ..|.J..J...7|.|.-.L..--..
+L.|F..JF......7....-7..L.L-.-7......|..L.L....|F.F.#.7.|.J|.|....#.|...|..#..|...J......L..|.L.-.F.J..F..L..-.-.J...L.L.|.........L........7
+.J.||..J...7L..JL....JF.......|F..|.|.L.....-J..#..7....L..|...J..|L.||..|..|...-.#...J.....L...|..F.|L.|..L.....|.|.-...7.J.....|#.L...F.-.
+......-..-J...--..JL...L-.L.L...L..J....#F.L.F.|..F.L....J|...J........L..|......J......|.7..J...F........|..||.............-.-..........-.#
+#L7.JF..|..F.....-...|#....F.7F........#..F.J...|F.#....7F.#L-...-.#..-........|F.|..|.-.#..F7.|..F.F....-..7....|.|....|.L..#...F-..#.F....
+.......L..L..L-....7..FJ..L.#.....J..#.......||.J..7...|..F.....-.J.7..#.F.J.||....||...7F.|.....|.F..J.-..7..F-......||..F..FJL....-...#...
+.7...7..#..7....7...|#........--.J....|.|......L..|.F...-..|L......|.J.....7.....|....L.....JL.F-...#.7..#..L...7.||...|L..-......-.-J|.....
+....JL.......7F....L...#L-..-..-..J..L...F.L..J..|....|.--.J..|..-J...|L.F-...JL...L.F.||#.-7.....JL......J..7...|L.L.L.....7..|.-......F.|.
+|.J..#L.7.L7|...L.F..J.-..-...F.F-.#L...|....L.JF.|.JL....#..|..F...7||......-..F.-.......#...-.....F..J.|.J#.J.J....F...-....#....--J#..#..
+..#..-....#..F.....|.-..--...L.......7||.|..-....#....-J..7..||....|...J..-...F..#..FJ||F.........7..|....|....#.7|.......7.-..7|....F.-..L.
+|.7...--.|..#.-...J.-..#..F...7||.FJF.|...F...|L7....L.7.7.7...-..#.-....F..||.F.........#..L.L-.|..F..F...J.J.......7.7.7..7.-..-....F..J..
+.-.F.#...||.....-..-.....L..--.|....|#.||......F.||...F.#.7.J|...L7...|.7.....|.#|..#.||L.#|....#....7.........7..F...#...||....-...7..7....
+..#...L.....7..#..#..|FJL.....7...-...J.|F.J|.|.F..-.|.....F..|.|F..-..|.7.|.|....|..|..F...|..|.-.....--7.---..|...L..|.#L..F--.--....J|.|.
+.L7..L.-.L7#..#.....L.....L..J.-....|..|.....|..L.....|..L7.L..|..#...|.F........||....7.#......L.7.J|...........F.L...L......#....-........
+...#L.-..7.-J.....F7...J.J..#..7|.....J..|.||.||.J.7F......|..J..|.J...|..|....|...|..F.|.J.F.|.7..L..||..7.J.......#.7.7...F..|....||.J..-J
+#.L....-..F..F7FJ....L-.....F.F..J..|L.F....JL........J|..|..-....|..|..7........||..J...|#|...#.|...J..#..#..#|.-...J.||#....J..|.L.....L..
+...-.-..|LJ#......-.-...|.7..7....7......J...-7.7.|..|..|...7.J.F7..F....|.-...|.....F-.L....7..J......-..........J.--...7...J.J.JL.....|...
+.........7.-.#F7.-....-....L-.L.|..J..FJF7.7...#....#.....F.......|..7|.F.F...J..J|....-.7L.-..-....-.L.-..L..J.7|.J...JF.|..7......|..F...7
+#F..7F.-....L...#...J...-.7..F-......7..|.....L....-.JF.|..L.-...L..F......#.J......L-.......-..J|.J..-...-.7L....L...-..#..J.-.L7#F....F...
+......F.J....|..7....JL.F....J.J..7...7.....F...L.L.7..F.|..-.7L..F..#F...L.|....F.L-..|L..-...F.L...-.-.-.....F...L...-..J.........F.F..-.#
+|...7..7.7.....7.L..J...........-..-.-...|.J.-.#.7.......|#F...F7.......-..J|...7.L..........-..|........F7|..L.L.|..F-......7#.J.7..||.....
+..L...#..L.F.L..L7.F..L-..7F7F....F...#.......7.....-7................|...|#.-J....JL..|.7|F.........|..|...#.7..#.J.......F.L...|L.#..LJ|FJ
+F...-.F7......7.....#.-..-.....|....J...FJ.....L7.7...7||.JF7.L-.7.F.F.|...7..-.F.|..7..FJ..F.|.-7.-..L....7.....--7.F-.|.|...L.............
+.....L.......J...|L.F.....-.F.J.......7...||..-....-.#................7..L.....7.F.........7.-..7.L..L.7|...L7F........7...L..F.F...J.-..L-.
+.J....F-.|F...-....#.-..7....-.-.F-..J.J.J..F7.J.J.--.JL7F.F.7||.#L-.#|....|.-.J|.-7|.....-.#..#.L...-.....7...-.-.7..F.L.L.J..-.F......-...
+..#...J#....F.F.........LJ..#...7.....7....L.L.......F....7.#....-..F..|..F...F..#...F...|F-..L.......LJL..J......F......#....-.F.|L.-....|.
+................JL.-----..L..JL.|F.-......-.#..L...7..#||..L.|.|..F..-...7......-.L...7.7..F-..|#F.|||..--..J.-....#...-.....F...#....7.F..|
+..-....7L..#F......F..F.#..|...7....L.....-J...F.L..#.......|......#..J.7.|..JF..L.|.F..|.|...........J....-.-..J.-...L.-..J#L.......7.J....
+F7..#.....L..|.-.7..7|......#F-.F..L.7...7..L...F.7L.L...#F...7F..L....-.......7.7..|..|...JL.7.-.|.7#.J.--.-.7..|..L--7.-.......7|.7.#.J.7.
+|..|....7..||....J|.....J.J..J..|.-.......|...F..#..|.JL..JF-.|....L--...J|..J..#..|..L..-.......J.........-....|..-...L....7|L.J..#..-J...|
+.|..||.7.#...|.|L....J......F.J..L...F..--.|....7...J..7|...F..#.|L7...J...L..JF....FJ....-.7.-.L-.F.L-.-.#.7F.......J.F-.L7.L....F.|..F.#L.
+|..........L.......7|...7.JL.#..#...L.|..F..#..-.|...|.....7...FJ....-..7L..7F-.F..|.#.......|F............JL.F....|........J.-.-.......-...
+...LJ.....-..7.....J...|....-....L...#.......JL.-.....JF..-.#.|..FJ........J......|.|.-.J|.-....7F..#F..7.-......-7..F..L........7.-.....--.
+F..F..7..J.-.....-7F.7..L..-.-..J.7...J..-..-..7..L.7F..|..F...#...J..|..J..F.J.J..L.L.-..#..|.J...JF.LJ......7.....-.........F7..#..-.--...
+.F...J..F.....JL.#..#.F..-....J.-..J#...7........|..L....|L.|.-.-..7...||...JF-7..-...-.F....J#..F...7..F.J|.-..J.-..F-.L...#....#....7..-..
+|..-.F.#..-..|.....--J..-..L.--..7..##L...|..L7F..|L.7.JL....J.--.F.....||.-........L-.|..JF......7|#.....7L..--...#......#..#..#....#..#.-.
+.|.7....--.-J..-.-....|.F7......|...7...|..L....#...#.F..7..F.L...L..7.|..F..7|.-..|....JL.L.7F7L.....JF7...F.-.-7...7...7.......J..#..L.|..
+|...F.LJ........#..L.L....7..F.-.F..J|FJ..|....7.....J.L.|.......L7......L.F...L7....7....J.......-.|....L.L...-...7..#...L..-..7.JF.......#
+LJ.....F......JL.......F.#.J.JF.F..-.J...#.......FJ.J...7...JF.F.....|.F--.JLJ....|.7..||#...-.-..7|..-...J......L.......-..|..#..#.|F.#..L.
+.7.7F.J...|F.|...-.7F...|.-......F....LJ..F..-.FJ..L..-.......7.L.............|.7..7.....7....-..7.|.#..F..J..|...#..-.J..L............7....
+..J...7|.-.|..J#..#..L7..L-..-.F.J#.7...-..L........J...F..-.#|.....JF.F7...-..#..-.F..J..#L...L..L....-.......L.L.#..#......F.-.-.L..7...F7
+...L.-..F..........-....F..7....F......L..J.......#.F.F...L.....JL7.......F........7....L...#...7.......#F.J.-..-.....-.L.L...F...#.7......|
+LJ..-.F...-..-.LJ.L.|L...|..|.....-.7|..7F......F-...#..||..||......--.7F7.||L7F.|F.||.L..J.-.L.|#F7..F...#...-....F.F7.7.7.-......J..7L-..|
+.......#F.........-.L...J.....J..-....J#..|L.L....J....L..J..L..J..F...............7..|....-.-...F.L...7L-.J...-JF..L......F...JF.|..#......
+..-..F7.....L..J...F-......7F...---.-...7#L...-..J.7#...#F..J.7..F..7.7F.#..|...|.#|.L.L..#.-..J..F.........JF....7..#.7.........L....J...J.
+F...F..JF.7...........|.J....|.........|.......-..J.7.7...L....#..##......L.|#|..|....-.-..........#L..7F..7..........J.-..JLJ..7.----.--...
+......F..#.F7L.LJ.7|......L.|..|L...-.-.L...F...7....#...7..-....F..7...J.....J.L.L..L.-.-7F..|.F....##..LJ.......L.#L.F......#..|........7#
+#.J..J..-.L......|....F......#...--..........F.F..-.-.FJ|.........|..L.7.7.7.L..F-.#.7#.-.J..J.|..||....-..--.L..7.-.-...7..|.....|FJ..-.7L.
+.J..7..L.L..F..|.|F.--..JL....-.....---..J..F.#.....7.J...-.-.J..-.|....|..................|..J.J...7.J...-.....J...-..--..|.....L...J...|F.
+...#..F7..FJ.7.....7...J..LJ#......--........F.LJ.J#...L-....#..L.#.7....L.|F.F.7..7.7F..#..#F.-.-.7...J#F.-...|..-J.-7.....J.....F....7...#
+|...-...-J...L...-..JF.-.....---.|.7..--.FJ.J.L7..-..|.-.7L.|......#.JF.|....#L..L.....#.-.-..F.-.7.F.....#...L....-.....J.F7...J..|.-...7F.
+L.L..--....7|......#....7F.7F.-...#|.....L...L..|..JL...#..7L..J....7....L..|..J....-.-......F..........L.......FJ..F.#|..J...-..-....|....|
+...--.-.-.-..JL...L.......F..F.-.-..||F7..-....L...#....-.7......F.||...#..J....-......7..F...#.-.7L.LJ...-.7..L.....7...-.JLJ.-...LJ..#...J
+L-.....7...-...F.-.F............-.-.J....-.-..F..-J...-....#.L........--.L...F-..J|..||..#..-J..........--...J..-J.|F.....7.....7.....F...L.
+...--.-J|.-.J.L...J.|..#..#.--J..-.-.-..-...--.#..#.7...F.-....F.L..|..7|..--...F......L.......L..#.J#.7....#........#FJ....|.F.....|..|.-..
+.........L.-.|....-J.....F..7..|......7...-7....|..#..J..F..|..........L.........|.L.F......F.-..L..-.J|....7...F...L..F7F.7L...-.F7..-.#.J.
+F..7..#.7.....|.7....#.7||.#.J..#L.F-...F.-..||.....JF..-.F..J.J..|F.|L.##..#.|.-.L.#..|L..-.F....7..F.L.-.-.|.#.|...7.......F7..|.....-....
+.|...F.||.|..J.7...J........7..F.........-......-.F.7..#..........J....L..7..|....FJ.....-..#..--.....L...#..J..J.-J.......#L...L.L....-J.7#
+|.....L..|.F....|.-.||.JLJ.||.....F....|F.F..-7....#..L.|.--J|.L7.-7L...||....J..L.#L...--7..--....-.-...J..F.F..F......|.#....#..-..7F..|..
+|L...--......||..F.|..7.......-..-..-.7..|.#....#.7F...J.|..........F.F....J.#..F..#..F....7F..-.-....-7..J...|..|..F.-..L..L..-.F..........
+..|....JF..J........L..J#L.F...F...-......L....#.J...-.......F.J...7.#..7.7.J.....J...|L..#L.F..7..L.F...F...|..........L.-.....7.L.|.7.7#.|
+F..-........L.LJF.||F.#........J.J..-.7.J|.-7.....-...J|.J.L..F7|...L.J......J..|.7.........#.....L..J..-.L.....J|..7L-..-..--.7...7........
+..F.L-..|.|..7.......-...-...L-.F...7F.F....|L.......7.......J....L7.-7.F.#F...#...F...7|....F..-..-..F.....-.7.F.|.|......-.....F..|.#.F7..
+F.|...F-....J.|F.JL.F..7|.-J.....F-J..#..L....F..#.LJ.L..-..F.|..L7.J........J.7.|#L.....-.7...-.---.....F.F.7...#.||.-..|L..L.#L..-........
+...F-...7F-..L.....7.L.L.....7.F7....-..L.-..|.......J..L..#.|.|.FJ#.JF.|.L..7.....7L.7|#....L..-....-.F-.L.#.J.-.L....F.........#.....|.L..
+.|....F7....L....J..|..-----....|F..L..|.-..J...7.|L..L.............J.........J|.|........L.L..F.#L.F.#...--.-..7..#....#.J..-.-..7#.JF...J.
+L..7|.....7....-...||....-.-...J..-..J..L.-..#L..|..F..JL..L...7F-.|.J#..7L..F.J..J|L..-.-...7.....#...--.-.-..#....--.F.#..F.............FJ
+..-...J.-..--J|..J....-.F.F.....L..F.7F......-.#..#|..J..F..-..J..F...7......|#.JF........J...F..J....7.-..F..-...|..........F.L...--.F.7...
+....J...--.F........7....|..-.|.F7..#..L..J.....#....|.J..#L.-.......|..F.|.......#..F7....|.7.....F.JL...J.F....7.J.7FJL.F.F.#..L7..#..J...
+L....J.#..L.#L..-..|.FJ.J..........-.-.F.-...............-....-7..-.#.........-..F.L...7F..J#....-....F7...J....7...7..............J.7...-.7
+...7.7.-.L....#...J|...-7|F..FJ.J...-.....J....F.||..F7.-.-J.....L.-.|...|.F-J..F.L.#........F..-.-J.L..--..-..J.J.7.L.J.-.7..||..7F...F....
+....#.7.....J..F.#....-............-.-..L..L-.L.#..............L.....L.|..|..#...F.....-...JL..F.......F.7.L..F7....L.......|.......L..J...J
+|F.......7...7.......-.-7F..LJ|.JF7F....--...#....||FJ..L.-7.L..7.F7.......F...|..-...7..L........7F....#..FJ.....7F.J.L.|L-...J..#..#..F...
+...7..--.....JF7.L..#..-..F..........J.7..FJ....J.L...#..#..|...JL..L...|.J.#.7.........F..-..|#....F.L...L.#.|.............F-..JF.|L..|....
+.LJ.|F-..-.7F.....J........-.7..|..7.7..|...7L...J.......7..|..-..7L...L...J...|.J..F.#F.|...7..-.-..|.........#.L7.JL.F.L.|......L...7...-.
+..7....-..7...J.7F.7|F.--.7...|.....|..L.F.|...|.7.-.#|...#||.J..#...L7..JF.|.....F.....7..L..||....7.J.--.7.-.....#....-...J...7F...#...-.|
+F-.L-....7..#..#..#.J............-.-J.7.-...L.L.#........J.....J..J.F7..7....-...J...F...F...J...F..J..-....--.J|....F7F...-......7|....L...
+L-...L7...FJ..|..-.-....FJ.--.-.#......L-......F.||..L7|...F.L...-....|...FJ.-J.J..F7.7.....-...7....|#.-.J...F....JL...#L-.-J..|....F....L.
+.......JF7..L..L..-....7..-....L.|.7..L...J|.|..L...L..|.....7.-7....J..7......F......J....#FJ||.....L.....JF..L..J....F-.....-..L..|..|...7
+..J|#.-........F.L.F..J..#..F...|...7F...#....--..J..J|.|..|.....L....J......-..#.7.7..L7..F.....JF.|FJ.-.-..#.......J....|F7...|.........-J
+|...7..#.7L7.7..F.|..L.........J.-....L7.7..|...J...|....-..J.F....F...L..L7L..|.J..|.L..7|..L.....|..#L.7.7F.|.#.F.-..-.#|..J.7...-...|.7..
+.J.7..|.J...J.F..|..L..L-J.....--..-....|.7||.-...J||.FJ........-.|..7...-......|.-....|#..#|.J|..|.7........L..-..#........-...L...JF..-..|
+F...-..L.....LJL......7.......J.....--.#L....F.FJ....|...L.|L....F.|..FJ..-..-.....F.....J.FJ.........|.L.|.|..-........-.7..F7L..-...L..#.|
+L7.#FJ..-.LJ....7F.|.|...-.-...JL.-...#..|.-....7.J|..-7F.J...|...7.|....|......7.....|.L....-J....|#|...-...L..-.-.F7.....|L...7F...-.7....
+.......F......-.......#..F...7.........J..|.7|.7.....F.|.7.JL......L..7.|...|.7..L.J|...F.|.L.F7F..|......-...--..........|..-.7..#.L...7.J.
+L.....|.F.-J..-JL..L.F.L.......|..F.|.|..|....#|.|.#L...7......|..L.F-....FJ....-.F.......L.....||..|F.J....L...7#.L..7F...-7....-.....#....
+..F7...J.7..-....-.-.....F..-.|.-..F......#..L.L.......F..FJ....|.FJ..F.|...|......F...L7L.....|.|.||....FJ.-.F......#L........F..|.|.7..F7#
+L..L....#..F..|.....7L.F7.#L.7|..FJ.7.|..L..F.L....|.7..#.....J|||.....#..FJ|#L...|||..F....L.#||...|#.J...-.|.|..L.#.....7.L..J#L......|...
+.-..-.J..-..F..#F....-...|..-....L......7.J....FJ...J|.F..-.|.......L7...#.....-.#..L..|..|..F...|.|.....7F.J...J...7.F.F..JF.F...F.#..-.|..
+..---...-.--..J....L7...||L...-.|.J.F.7.....J....|.#.....7.....F...|.J.|...JF.7.J.J...|.......L.#..|.7F.F.....J..|L.|.L....7....-..|..L....7
+.......J.-..#F7L....|L.....FJ..|...J.........|....J...7.....-.L...F......F.F.#..#L7F.|....7..F.|..|....#...7....L.F.....-......J....J..F.F..
+F.................J....L-.|..7..L.-.#|L.J.-J|.....-.F.|L.L7F.....F.#.JF.L...-.|L....#..7.F....L.....F.L.7L...7F....F..|......L--..........|.
+..--..L....--7||....#F.....|..|..F.J.........F..|..7.#.FJ...-7.-..-.-7.L..J.....-J.|......#.....-J.......---....L-..|..J..L.....--.J.-.#.7..
+F...-...JF.-......||..L...-.|||.J.F.J...L-7.|.-...-.L...#.7...#....F..L-.....J.L..|.....L..-.|....L...J|....L-.....7.....7....-...-........#
+..L--.J.....-.F...J.JF.F-..7.......-..#|.....#..|....L...#.......J..#....|....|..|.|#.7L..L.F.F..J........F...|.|||..F..J..L..F.F..L.|.J....
+.L-...-..7...JL7...7....7.|..|...L.......-..F..7....J..-..JF7.J|..-.....-.|..|....|..#|..J...7L...|.|..7.J..|.J|..|F...7..-....L.#|.........
+|..-....J...F.....|.J#|....#..|.F..L..7...7..L7.|..-.L..#|...|..F...J.J#.-..7||L.....F....|........L..|.L.......|...7.J....7..-.....#|L....7
+|.F..-.L...J.||....F....#L...F...F.-.-.|...7......F...7...L..||F.|.7...F..7......J#||...7..J.JL.J|L...||..|F.F.|.....F..7.#....J..#F.|......
+.J.....7|L..|.....#..7........F.|....F7..L..L..L....7.|.J|.....J#L....L.....|.#|L....#L...F..........|........#.|LJ.7.|..L.|L.7..L..L....|..
+...-..|......#F..J.J.|..L.F7...7..|#...|...|..J..||..|.L..J.J.#....L7...JF.|.|......#...J....L7.-..F...L.|.L.-.|...#.|....JL...J..7F......-.
+L.F....||...J.....J...7.7.....#.|.|...J.#.J|....F....J|.J.....-.FJ|.JL.F-....|.7|......7..F.#...7.L...F...|.--..J...J...|.....7..#|.|..-....
+.J|..7|..#...J.-.F...7.7..-.J......|.-...#..F.|..#|....L-J...7.7|#.|F.#.......#..#..|L.L...#...7.........|....-..|L.......F7.#.J......#...7#
+....|..-7.-.J......F.J#..|....L.|.J...L7.....#.|.-..J|......#.........7.-J.|....L.....#...L......7..L.||............|..-7.|.L.-..L-..-.|....
+......7....-..#|....#..-..L....J...L....FJ|.7...|.....#..#....L.#|..F7...7||......L.7L.......7F.F..J.....F..|.-...#|.........-.F....-.J..|F.
+#....#.J....J.7....L..7..F..#F.F.7.7...7.#........L..L....#....L.|.....F-....J..L-.#..|.|F.F...7.F..J.7.J.7....L.....-.|.|.|..|..L...-.....7
+........J.--.F..J...L.....F-..F.....#.......L.-.7.-...7.J.......J...||.....-..........|..L....#...7F........|.....|F..JL.......J......J..L..
+.....-......|.#..J....|..J..7..#.-JF...-.L7..F.7....F....-J..|.L.7......#L....7..L..F..F..J.7L.7.7.|F...J......|..|.|.-..|.7.7#...|..-..-7.|
+F...F.-.-....L.....LJF..7..-.|......-7...-J...#LJL...#|....L....-....|.....|L7.....|..#..-....-...|..F...L.F....FJ...F....7...7....F..F...|.
+..J#.7.-....7..F-J.-7.....-...L..J......|.7.|..-.7..|...-...-..L.7.|F..7.-....|#|.#..J...-.||....|.|......-....J..#.J....7.J.F..7#..#L...#.J
+F.....|..-J.....-.7..F-..F-.J......F.F.F...|..7.-.........F-..L7F.|..-..-....L...L..L.L.F.7..F..7.....-.|....#..F..J..F-..#........-...-..F.
+..L-.-.....JL7...#............L..7....#..|...-.L....|..|.7L...........L-.|.L..#L..J......#.|..|..|.FJ....||..F-..7......#..J..J..-..-....J.|
+.L-.-...J.#..|F.L...JL..|#.|.L..FJ..J.-.|..|L.F.F.J.....#...L.J|..|.JL..L.|..L...|...J....J|F..|L....L.LJ.........#.|.7...F.L.-.L.-....7..J.
+.....F...L7.L....J.L7.....|...|....-.....J.L.|..L-.-..J.-J.......#..F.7|......J.7.....7.......7..7..J....J|..F-.L..J...F7..|......-..|.J.F.J
+F-.-..F-.....F....|....7...|.J.|.J.-.||.F.....|...F........-...L..-..#......|.F....F.-.#.-J.|...F..L7L.F-...J.7...L.|.....7|.....L..7|L.J...
+.-7..|....7F..#L.|..#|...7|.|.......7|....F........#F....J....7..|F...-.7..F...7FJ|.-...|.....#..#L......J.#.-..|L...FJ......J.|...7.....-..
+......||.F..7...J.-....L.|.J......#F..|.#..#...J.F-...7.7.-.F...|....7F.L.7...F......J...|.||L..----.L..........|..LJ....L..J.....#.F7.-..7#
+.....J....##..|.....L...L.F.-.........|...L...F........|..7..#...-.....L...#.......7....7.....L....F..J|.....-J..JF..#L......L7.-.....F.L...
+.J..7..L.-..-.L7.|.|.........F..7.F.....J..|...|.|.|.......--.J.....F.L..7.--.-.L.J.......|.F..7L7...........F.......-.J.7.7.....7.||..|....
+..........J............#...........L..-.##..#...J...J...#....-..#..J................#..#.....-.......#..#...L.....#...........#............#
+```
+
+First, we parse the grid using the codes borrowed from [Day 3: Foggy Forest](/blog/adventofcode-2026/challenge-3).
+
+```wasm showLineNumbers{1}
+(memory (export "memory") 2)
+
+(func $set (param $tile i32) (param $pos i32)
+  i32.const 0x10000
+  local.get $pos
+  i32.add
+
+  local.get $tile
+  i32.store8
+)
+
+(func $get (param $x i32) (param $y i32) (param $size i32) (result i32)
+  (local $tile i32)
+
+  ;; bound check 
+  i32.const 0
+  local.get $x
+  i32.le_s
+  i32.const 0
+  local.get $y
+  i32.le_s
+  i32.and 
+
+  local.get $x
+  local.get $size
+  i32.lt_s
+  local.get $y
+  local.get $size
+  i32.lt_s
+  i32.and 
+
+  i32.and
+  i32.const 1 
+  i32.eq
+  if 
+    i32.const 0x10000
+    local.get $x
+    local.get $size 
+    i32.mul 
+    local.get $y
+    i32.add
+    i32.add
+    i32.load8_u
+    local.set $tile
+
+  else 
+    i32.const 0xffffffff
+    local.set $tile
+  end
+
+  local.get $tile 
+)
+```
+
+Now, we are required to fill in the `.` tiles wherever possible. Consider an approach that keeps on filling the board until no tile can be changed.
+
+For each full-board scanning step, we stop on a `.` tile and check if there exist **at most 2** definite traces in all 4 of the neighbor tiles that point to the current tile. For each damaged trace `.` at $(x, y)$, connection is open from:
+
+- Top side if $(x - 1, y)$ contains a `|`, a `F` or a `7`,
+- Left side if $(x, y - 1)$ contains a `-`, a `L` or a `F`,
+- Bottom side if $(x + 1, y)$ contains a `|`, a `L` or a `J`,
+- Right side if $(x, y + 1)$ contains a `-`, a `7` or a `J`.
+
+Why **at most 2**? Consider the case where connection from 2 out of 4 neighbors are blocked (either by out of bounds, a `#` or a definite trace that points elsewhere). No matter how the other 2 look like, those must be connected together using the trace in the current tile.
+
+Thus, we have this solution for each $(x, y)$ with `.`:
+
+```wasm showLineNumbers{1}
+;; (x, y): .
+local.get $x
+local.get $y
+local.get $size 
+call $get 
+
+i32.const 46 ;; .
+i32.eq 
+if 
+    i32.const 0 
+    local.set $conn
+
+    i32.const 0
+    local.set $possible
+
+    ;; (x - 1, y): |, F, 7
+    i32.const 0 
+    local.set $open
+
+    local.get $x 
+    i32.const 1
+    i32.sub 
+
+    local.get $y 
+
+    local.get $size
+    call $get
+    local.set $tmp
+
+    local.get $tmp
+    i32.const 124 ;; |
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $tmp
+    i32.const 70 ;; F
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $tmp
+    i32.const 55 ;; 7
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $conn
+    i32.const 1
+    i32.shl
+    local.get $open
+    i32.or
+    local.set $conn
+    
+    local.get $possible
+    i32.const 1
+    i32.shl
+
+    local.get $open
+    local.get $tmp
+    i32.const 46 ;; .
+    i32.eq
+    i32.or
+
+    i32.or
+    local.set $possible
+
+    ;; (x, y - 1): -, L, F
+    i32.const 0 
+    local.set $open
+
+    local.get $x 
+
+    local.get $y 
+    i32.const 1
+    i32.sub 
+
+    local.get $size
+    call $get
+    local.set $tmp
+
+    local.get $tmp
+    i32.const 45 ;; -
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $tmp
+    i32.const 76 ;; L
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $tmp
+    i32.const 70 ;; F
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $conn
+    i32.const 1
+    i32.shl
+    local.get $open
+    i32.or
+    local.set $conn
+    
+    local.get $possible
+    i32.const 1
+    i32.shl
+
+    local.get $open
+    local.get $tmp
+    i32.const 46 ;; .
+    i32.eq
+    i32.or
+
+    i32.or
+    local.set $possible
+
+    ;; (x + 1, y): |, L, J
+    i32.const 0 
+    local.set $open
+
+    local.get $x 
+    i32.const 1
+    i32.add
+
+    local.get $y 
+
+    local.get $size
+    call $get
+    local.set $tmp
+
+    local.get $tmp
+    i32.const 124 ;; |
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $tmp
+    i32.const 76 ;; L
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $tmp
+    i32.const 74 ;; J
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $conn
+    i32.const 1
+    i32.shl
+    local.get $open
+    i32.or
+    local.set $conn
+    
+    local.get $possible
+    i32.const 1
+    i32.shl
+
+    local.get $open
+    local.get $tmp
+    i32.const 46 ;; .
+    i32.eq
+    i32.or
+
+    i32.or
+    local.set $possible
+
+    ;; (x, y + 1): -, 7, J
+    i32.const 0 
+    local.set $open
+
+    local.get $x 
+
+    local.get $y
+    i32.const 1
+    i32.add 
+
+    local.get $size
+    call $get
+    local.set $tmp
+
+    local.get $tmp
+    i32.const 45 ;; -
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $tmp
+    i32.const 55 ;; 7
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $tmp
+    i32.const 74 ;; J
+    i32.eq
+    if 
+        i32.const 1
+        local.set $open
+    end
+
+    local.get $conn
+    i32.const 1
+    i32.shl
+    local.get $open
+    i32.or
+    local.set $conn
+    
+    local.get $possible
+    i32.const 1
+    i32.shl
+
+    local.get $open
+    local.get $tmp
+    i32.const 46 ;; .
+    i32.eq
+    i32.or
+
+    i32.or
+    local.set $possible
+
+    ;; uldr
+    ;; 0011 = 3 = F
+    ;; 0101 = 5 = -
+    ;; 1001 = 9 = L
+    ;; 1100 = 12 = J
+    ;; 1010 = 10 = |
+    ;; 0110 = 6 = 7
+
+    local.get $possible
+    i32.popcnt
+    i32.const 2
+    i32.eq
+    if ;; solve edge cases
+        local.get $possible
+        local.set $conn
+    end
+
+    local.get $conn
+    i32.const 3 
+    i32.eq
+    if 
+        i32.const 70 ;; F
+        local.get $x
+        local.get $size
+        i32.mul
+        local.get $y
+        i32.add
+        call $set
+
+        i32.const 1
+        local.set $flag
+    end
+
+    local.get $conn
+    i32.const 5 
+    i32.eq
+    if 
+        i32.const 45 ;; -
+        local.get $x
+        local.get $size
+        i32.mul
+        local.get $y
+        i32.add
+        call $set
+
+        i32.const 1
+        local.set $flag
+    end
+
+    local.get $conn
+    i32.const 9
+    i32.eq
+    if 
+        i32.const 76 ;; L
+        local.get $x
+        local.get $size
+        i32.mul
+        local.get $y
+        i32.add
+        call $set
+
+        i32.const 1
+        local.set $flag
+    end
+
+    local.get $conn
+    i32.const 12
+    i32.eq
+    if 
+        i32.const 74 ;; J
+        local.get $x
+        local.get $size
+        i32.mul
+        local.get $y
+        i32.add
+        call $set
+
+        i32.const 1
+        local.set $flag
+    end
+
+    local.get $conn
+    i32.const 10
+    i32.eq
+    if 
+        i32.const 124 ;; |
+        local.get $x
+        local.get $size
+        i32.mul
+        local.get $y
+        i32.add
+        call $set
+
+        i32.const 1
+        local.set $flag
+    end
+
+    local.get $conn
+    i32.const 6
+    i32.eq
+    if 
+        i32.const 55 ;; 7
+        local.get $x
+        local.get $size
+        i32.mul
+        local.get $y
+        i32.add
+        call $set
+
+        i32.const 1
+        local.set $flag
+    end
+end        
+```
+
+Now, we can apply the fix for damaged traces until no tile can be replaced, then the printing time for each tile is trivial to calculate with:
+
+$$
+\mathrm{cost}(x, y) = base \cdot (1 + x + 1000 \cdot y)
+$$
+
+We have the following solver for the first part of the challenge.
+
+```wasm title="9/solution/solve1.wat" showLineNumbers{1} 
+(memory (export "memory") 2)
+
+(func $set (param $tile i32) (param $pos i32)
+  i32.const 0x10000
+  local.get $pos
+  i32.add
+
+  local.get $tile
+  i32.store8
+)
+
+(func $get (param $x i32) (param $y i32) (param $size i32) (result i32)
+  (local $tile i32)
+
+  ;; bound check 
+  i32.const 0
+  local.get $x
+  i32.le_s
+  i32.const 0
+  local.get $y
+  i32.le_s
+  i32.and 
+
+  local.get $x
+  local.get $size
+  i32.lt_s
+  local.get $y
+  local.get $size
+  i32.lt_s
+  i32.and 
+
+  i32.and
+  i32.const 1 
+  i32.eq
+  if 
+    i32.const 0x10000
+    local.get $x
+    local.get $size 
+    i32.mul 
+    local.get $y
+    i32.add
+    i32.add
+    i32.load8_u
+    local.set $tile
+
+  else 
+    i32.const 0xffffffff
+    local.set $tile
+  end
+
+  local.get $tile 
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i64)
+  (local $i i32)
+  (local $pos i32)
+  (local $chr i32)
+
+  (local $size i32)
+
+  (local $x i32)
+  (local $y i32)
+
+  (local $tmp i32)
+  (local $flag i32)
+  (local $possible i32)
+  (local $conn i32)
+  (local $open i32)
+
+  (local $base i64)
+  (local $res i64)
+
+  loop $loop1
+    local.get $i
+    local.get $len
+    i32.lt_u
+    if
+      local.get $ptr
+      local.get $i
+      i32.add
+      i32.load8_u
+      local.set $chr 
+
+      local.get $chr 
+      i32.const 10
+      i32.ne
+      if
+        local.get $chr
+        local.get $pos
+        call $set 
+
+        local.get $pos 
+        i32.const 1
+        i32.add
+        local.set $pos
+      end
+    
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop1
+    end
+  end
+
+  local.get $pos
+  f64.convert_i32_s
+  f64.sqrt
+  i32.trunc_f64_s
+  local.set $size
+
+  loop $fill_board
+    i32.const 0
+    local.set $flag 
+
+    i32.const 0 
+    local.set $x 
+
+    loop $loopx
+      local.get $x
+      local.get $size
+      i32.lt_u
+      if
+        i32.const 0 
+        local.set $y 
+
+        loop $loopy
+          local.get $y
+          local.get $size 
+          i32.lt_u
+          if 
+            ;; (x, y): .
+            local.get $x
+            local.get $y
+            local.get $size 
+            call $get 
+
+            i32.const 46 ;; .
+            i32.eq 
+            if 
+              i32.const 0 
+              local.set $conn
+
+              i32.const 0
+              local.set $possible
+
+              ;; (x - 1, y): |, F, 7
+              i32.const 0 
+              local.set $open
+
+              local.get $x 
+              i32.const 1
+              i32.sub 
+
+              local.get $y 
+
+              local.get $size
+              call $get
+              local.set $tmp
+
+              local.get $tmp
+              i32.const 124 ;; |
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $tmp
+              i32.const 70 ;; F
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $tmp
+              i32.const 55 ;; 7
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $conn
+              i32.const 1
+              i32.shl
+              local.get $open
+              i32.or
+              local.set $conn
+              
+              local.get $possible
+              i32.const 1
+              i32.shl
+
+              local.get $open
+              local.get $tmp
+              i32.const 46 ;; .
+              i32.eq
+              i32.or
+
+              i32.or
+              local.set $possible
+
+              ;; (x, y - 1): -, L, F
+              i32.const 0 
+              local.set $open
+
+              local.get $x 
+
+              local.get $y 
+              i32.const 1
+              i32.sub 
+
+              local.get $size
+              call $get
+              local.set $tmp
+
+              local.get $tmp
+              i32.const 45 ;; -
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $tmp
+              i32.const 76 ;; L
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $tmp
+              i32.const 70 ;; F
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $conn
+              i32.const 1
+              i32.shl
+              local.get $open
+              i32.or
+              local.set $conn
+              
+              local.get $possible
+              i32.const 1
+              i32.shl
+
+              local.get $open
+              local.get $tmp
+              i32.const 46 ;; .
+              i32.eq
+              i32.or
+
+              i32.or
+              local.set $possible
+
+              ;; (x + 1, y): |, L, J
+              i32.const 0 
+              local.set $open
+
+              local.get $x 
+              i32.const 1
+              i32.add
+
+              local.get $y 
+
+              local.get $size
+              call $get
+              local.set $tmp
+
+              local.get $tmp
+              i32.const 124 ;; |
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $tmp
+              i32.const 76 ;; L
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $tmp
+              i32.const 74 ;; J
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $conn
+              i32.const 1
+              i32.shl
+              local.get $open
+              i32.or
+              local.set $conn
+              
+              local.get $possible
+              i32.const 1
+              i32.shl
+
+              local.get $open
+              local.get $tmp
+              i32.const 46 ;; .
+              i32.eq
+              i32.or
+
+              i32.or
+              local.set $possible
+
+              ;; (x, y + 1): -, 7, J
+              i32.const 0 
+              local.set $open
+
+              local.get $x 
+
+              local.get $y
+              i32.const 1
+              i32.add 
+
+              local.get $size
+              call $get
+              local.set $tmp
+
+              local.get $tmp
+              i32.const 45 ;; -
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $tmp
+              i32.const 55 ;; 7
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $tmp
+              i32.const 74 ;; J
+              i32.eq
+              if 
+                i32.const 1
+                local.set $open
+              end
+
+              local.get $conn
+              i32.const 1
+              i32.shl
+              local.get $open
+              i32.or
+              local.set $conn
+              
+              local.get $possible
+              i32.const 1
+              i32.shl
+
+              local.get $open
+              local.get $tmp
+              i32.const 46 ;; .
+              i32.eq
+              i32.or
+
+              i32.or
+              local.set $possible
+
+              ;; uldr
+              ;; 0011 = 3 = F
+              ;; 0101 = 5 = -
+              ;; 1001 = 9 = L
+              ;; 1100 = 12 = J
+              ;; 1010 = 10 = |
+              ;; 0110 = 6 = 7
+
+              local.get $possible
+              i32.popcnt
+              i32.const 2
+              i32.eq
+              if ;; solve corner and edge cases
+                local.get $possible
+                local.set $conn
+              end
+
+              local.get $conn
+              i32.const 3 
+              i32.eq
+              if 
+                i32.const 70 ;; F
+                local.get $x
+                local.get $size
+                i32.mul
+                local.get $y
+                i32.add
+                call $set
+
+                i32.const 1
+                local.set $flag
+              end
+
+              local.get $conn
+              i32.const 5 
+              i32.eq
+              if 
+                i32.const 45 ;; -
+                local.get $x
+                local.get $size
+                i32.mul
+                local.get $y
+                i32.add
+                call $set
+
+                i32.const 1
+                local.set $flag
+              end
+
+              local.get $conn
+              i32.const 9
+              i32.eq
+              if 
+                i32.const 76 ;; L
+                local.get $x
+                local.get $size
+                i32.mul
+                local.get $y
+                i32.add
+                call $set
+
+                i32.const 1
+                local.set $flag
+              end
+
+              local.get $conn
+              i32.const 12
+              i32.eq
+              if 
+                i32.const 74 ;; J
+                local.get $x
+                local.get $size
+                i32.mul
+                local.get $y
+                i32.add
+                call $set
+
+                i32.const 1
+                local.set $flag
+              end
+
+              local.get $conn
+              i32.const 10
+              i32.eq
+              if 
+                i32.const 124 ;; |
+                local.get $x
+                local.get $size
+                i32.mul
+                local.get $y
+                i32.add
+                call $set
+
+                i32.const 1
+                local.set $flag
+              end
+
+              local.get $conn
+              i32.const 6
+              i32.eq
+              if 
+                i32.const 55 ;; 7
+                local.get $x
+                local.get $size
+                i32.mul
+                local.get $y
+                i32.add
+                call $set
+
+                i32.const 1
+                local.set $flag
+              end
+            end        
+          
+            local.get $y
+            i32.const 1
+            i32.add
+            local.set $y
+            br $loopy
+          end
+        end
+
+        local.get $x
+        i32.const 1
+        i32.add
+        local.set $x
+        br $loopx
+      end
+    end
+
+    local.get $flag 
+    i32.const 1
+    i32.eq
+    if 
+      br $fill_board
+    end
+  end
+
+  i32.const 0 
+  local.set $x 
+
+  loop $loopx
+    local.get $x
+    local.get $size
+    i32.lt_u
+    if
+      i32.const 0 
+      local.set $y 
+
+      loop $loopy
+        local.get $y
+        local.get $size 
+        i32.lt_u
+        if 
+          local.get $x
+          local.get $y
+          local.get $size 
+          call $get
+          local.set $tmp
+
+          i64.const 0
+          local.set $base  
+
+          local.get $tmp
+          i32.const 124 ;; |
+          i32.eq
+          if 
+            i64.const 2 
+            local.set $base
+          end
+
+          local.get $tmp
+          i32.const 45 ;; -
+          i32.eq
+          if 
+            i64.const 3
+            local.set $base
+          end   
+
+          local.get $tmp
+          i32.const 70 ;; F
+          i32.eq
+          if 
+            i64.const 5
+            local.set $base
+          end   
+
+          local.get $tmp
+          i32.const 55 ;; 7
+          i32.eq
+          if 
+            i64.const 7
+            local.set $base
+          end   
+
+          local.get $tmp
+          i32.const 76 ;; L
+          i32.eq
+          if 
+            i64.const 11
+            local.set $base
+          end 
+
+          local.get $tmp
+          i32.const 74 ;; J
+          i32.eq
+          if 
+            i64.const 13
+            local.set $base
+          end 
+
+          ;; res += base * (1 + x + 1000 * y)
+          i64.const 1000
+          local.get $y
+          i64.extend_i32_u
+          i64.mul 
+
+          local.get $x
+          i64.extend_i32_u
+          i64.add 
+
+          i64.const 1 
+          i64.add
+
+          local.get $base
+          i64.mul
+
+          local.get $res 
+          i64.add
+          local.set $res
+        
+          local.get $y
+          i32.const 1
+          i32.add
+          local.set $y
+          br $loopy
+        end
+      end
+
+      local.get $x
+      i32.const 1
+      i32.add
+      local.set $x
+      br $loopx
+    end
+  end
+
+  local.get $res
+)
+```
+
+The printing time for the final mainboard is `7954081123`.
+
+### Part 2
+
+```text
+It still isn't clear where the remaining damaged traces need to go, so you analyze the components on the other side of the mainboard. After some careful scrutiny (and accidentally poking yourself at least once with a particularly sharp bit of wire), you determine that the machine will only function if every trace on the board forms a single connected circuit.
+
+You'll need to deduce the shape of every damaged trace on the board so that all of the traces form a single giant closed loop. Consider again where the first example from above left off:
+F-7#F7
+L.....
+F..JF.
+L..7..
+F.....
+L-J#LJ
+
+You can repair the rest of the damaged traces to make a single closed loop like this:
+F-7#F7
+L7|FJ|
+FJLJFJ
+L7F7L7
+FJ|L7|
+L-J#LJ
+
+Printing the above mainboard would take 662985 microseconds.
+
+The larger example mainboard from above can be repaired like this:
+F7F-7F7F-7
+|||FJ||L7|
+||||FJL-J|
+|LJLJF---J
+L--7#L---7
+F--JF-7F7|
+|F7#L7||||
+|||F7|LJLJ
+|||||L---7
+LJLJL----J
+
+This larger mainboard would take 2663193 microseconds to print.
+
+Figure out how to fully repair every damaged trace in the soft serve machine's mainboard. How many microseconds would it take to print?
+```
+
+tl;dr this part keeps the rule that **every trace has exactly 2 connections**, but adds a new constraint that those connections must form **a loop through all trace tiles**.
+
+We will design a solution based on [Disjoint Set Union (DSU)](https://cp-algorithms.com/data_structures/disjoint_set_union.html) to solve this part of the challenge. The key idea of using DSU is that, for example, if `A -> B -> C -> D` is connected, then DSU helps finding out that `D -> A` forms the loop without traversing the whole path.
+
+We start with initializing the DSU during the tile parsing. For a tile at flat index `pos`, `parent[pos] = pos` and `size[pos] = 1`.
+
+Parent list is stored in page 2 and 3, while the size list is stored in page 4 and 5 of the WebAssembly memory.
+
+```wasm showLineNumbers{1}
+(memory (export "memory") 7)
+;; 0 input 
+;; 1 grid
+;; 2-3 parent list (i32)
+;; 4-5 size list (i32)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i64)
+  ;; [...]
+
+  loop $loop1
+    local.get $i
+    local.get $len
+    i32.lt_u
+    if
+      local.get $ptr
+      local.get $i
+      i32.add
+      i32.load8_u
+      local.set $chr 
+
+      local.get $chr 
+      i32.const 10
+      i32.ne
+      if
+        local.get $chr
+        local.get $pos
+        call $set
+
+        local.get $chr
+        i32.const 35 ;; #
+        i32.ne
+        if
+          ;; parent[pos] = pos
+          local.get $pos
+          i32.const 2
+          call $get_dsu_ptr
+          local.get $pos
+          i32.store
+
+          ;; size[pos] = 1
+          local.get $pos
+          i32.const 4
+          call $get_dsu_ptr
+          i32.const 1
+          i32.store
+
+          local.get $trace_cnt
+          i32.const 1
+          i32.add
+          local.set $trace_cnt
+        end
+
+        local.get $pos 
+        i32.const 1
+        i32.add
+        local.set $pos
+      end
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop1
+    end
+  end
+
+  ;; [...]
+)
+```
+
+We also initialize the edge states. Each edge is `0` (unknown), `1` (on) or `2` (off). We only need to store the **right** and **down** edges of each tile, because for **up** and **left** we can use the neighbors' config. Edges out of bounds or connecting with `#` are *off* by default.
+
+```wasm showLineNumbers{1}
+(memory (export "memory") 7)
+;; 0 input 
+;; 1 grid
+;; 2-3 parent list (i32)
+;; 4-5 size list (i32)
+;; 6 edge list (i8 + i8)
+
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i64)
+  ;; [...]
+
+  ;; init to unk
+  i32.const 0x10000
+  i32.const 6
+  i32.mul
+
+  i32.const 0
+
+  local.get $pos
+  i32.const 1
+  i32.shl
+  memory.fill
+
+  i32.const 0
+  local.set $i
+
+  loop $init_edges
+    local.get $i
+    local.get $pos
+    i32.lt_u
+    if
+      local.get $i
+      local.get $size
+      i32.div_u
+
+      local.get $i
+      local.get $size
+      i32.rem_u
+
+      local.get $size
+      call $get
+      call $get_mask
+
+      local.set $conn
+
+      local.get $conn
+      if
+        local.get $i
+        local.get $size
+        local.get $conn
+        i32.const 1
+        local.get $trace_cnt
+        call $apply_edges
+        drop
+
+        local.get $i
+        local.get $size
+        local.get $conn
+        i32.const 15
+        i32.xor
+        i32.const 2
+        local.get $trace_cnt
+        call $apply_edges
+        drop
+      end
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $init_edges
+    end
+  end
+
+  ;; [...]
+)
+```
+
+We define `$get_mask` that converts a tile to the `ULDR` masking that was demonstrated in part 1 (for example, `F` gives `0011` - means that the trace connects `D` and `R`). When `$init_edges` receives that `0011` mask, it will turn *on* the edges that connects down and right. The complementary mask `1100` turns *off* up and left if they exist.
+
+```wasm showLineNumbers{1}
+(func $get_mask (param $tile i32) (result i32)
+  (local $res i32)
+
+  local.get $tile
+  i32.const 70 ;; F
+  i32.eq
+  if
+    i32.const 3
+    local.set $res
+  end
+
+  local.get $tile
+  i32.const 45 ;; -
+  i32.eq
+  if
+    i32.const 5
+    local.set $res
+  end
+
+  local.get $tile
+  i32.const 55 ;; 7
+  i32.eq
+  if
+    i32.const 6
+    local.set $res
+  end
+
+  local.get $tile
+  i32.const 76 ;; L
+  i32.eq
+  if
+    i32.const 9
+    local.set $res
+  end
+
+  local.get $tile
+  i32.const 124 ;; |
+  i32.eq
+  if
+    i32.const 10
+    local.set $res
+  end
+
+  local.get $tile
+  i32.const 74 ;; J
+  i32.eq
+  if
+    i32.const 12
+    local.set $res
+  end
+
+  local.get $res
+)
+```
+
+We start to write some helpers for DSU. For the below helpers, when `$set_edge` changes an edge from *unknown* to *on*, it finds both roots of the endpoints with `$dsu_find`. `$dsu_join_roots` joins the 2 roots and adds the sizes if they are not the same. An edge that was already decided is skipped over, hence a shared edge updates the DSU only once.
+
+```wasm showLineNumbers{1}
+(func $dsu_find (param $pos i32) (result i32)
+  (local $parent i32)
+
+  loop $find
+    local.get $pos
+    i32.const 2
+    call $get_dsu_ptr
+    i32.load
+    local.set $parent
+
+    local.get $pos
+    local.get $parent
+    i32.ne
+    if
+      local.get $parent
+      local.set $pos
+      br $find
+    end
+  end
+
+  local.get $pos
+)
+
+(func $dsu_size (param $root i32) (result i32)
+  local.get $root
+  i32.const 4
+  call $get_dsu_ptr
+  i32.load
+)
+
+(func $dsu_join_roots (param $a i32) (param $b i32)
+  (local $a_size i32)
+  (local $b_size i32)
+  (local $tmp i32)
+
+  local.get $a
+  call $dsu_size
+  local.set $a_size
+
+  local.get $b
+  call $dsu_size
+  local.set $b_size
+
+  local.get $a_size
+  local.get $b_size
+  i32.lt_u
+  if
+    local.get $a
+    local.set $tmp
+    local.get $b
+    local.set $a
+    local.get $tmp
+    local.set $b
+  end
+
+  local.get $b
+  i32.const 2
+  call $get_dsu_ptr
+  local.get $a
+  i32.store
+
+  local.get $a
+  i32.const 4
+  call $get_dsu_ptr
+  local.get $a_size
+  local.get $b_size
+  i32.add
+  i32.store
+)
+
+(func $set_edge (param $edge_ptr i32) (param $pos i32) (param $next i32) (param $state i32) (param $trace_cnt i32) (result i32)
+  (local $old i32)
+  (local $a i32)
+  (local $b i32)
+  (local $res i32)
+
+  local.get $edge_ptr
+  i32.load8_u
+  local.set $old
+
+  local.get $old
+  local.get $state
+  i32.ne
+  if
+    block $done
+      local.get $old
+
+      i32.const 0
+      i32.ne
+      br_if $done
+
+      local.get $state
+      i32.const 1
+      i32.eq
+      if
+        local.get $pos
+        call $dsu_find
+        local.set $a
+
+        local.get $next
+        call $dsu_find
+        local.set $b
+
+        local.get $a
+        local.get $b
+        i32.eq
+        if
+          local.get $a
+          call $dsu_size
+          local.get $trace_cnt
+          i32.lt_u
+          br_if $done
+        else
+          local.get $a
+          local.get $b
+          call $dsu_join_roots
+        end
+      end
+
+      local.get $edge_ptr
+      local.get $state
+      i32.store8
+
+      i32.const 1
+      local.set $res
+    end 
+  end
+
+  local.get $res
+)
+```
+
+Next, we have `$drop_small`. It checks *unknown* edges and sees if the endpoints for each edge share a root, and `$dsu_size(root)` is smaller than the trace total (trivial by counting all non `#` tiles), then such edges are *off*. The loop can only be closed on a component having exactly `$trace_cnt` tiles.
+
+```wasm showLineNumbers{1}
+(func $drop_small (param $edge_ptr i32) (param $pos i32) (param $next i32) (param $trace_cnt i32) (result i32)
+  (local $root i32)
+  (local $res i32)
+
+  local.get $edge_ptr
+  i32.load8_u
+  i32.const 0
+  i32.eq
+  if
+    local.get $pos
+    call $dsu_find
+    local.set $root
+
+    local.get $root
+    local.get $next
+    call $dsu_find
+    i32.eq
+    if
+      local.get $root
+      call $dsu_size
+      local.get $trace_cnt
+      i32.lt_u
+      if
+        local.get $edge_ptr
+        i32.const 2
+        i32.store8
+        i32.const 1
+        local.set $res
+      end
+    end
+  end
+
+  local.get $res
+)
+```
+
+Then we introduce `$change_tile` which counts each tile's *on* and *unknown* edges to see if:
+
+- There exist 2 edges with *on* status. Then the *unknown* edges all need to be turned *off*.
+- *on* + *unknown* is 2. Then the *unknown* edge(s) all need to be turned *on*.
+
+We also define `$apply_edges` and `$get_edges` to help with the modification.
+
+```wasm showLineNumbers{1}
+(func $apply_edges (param $pos i32) (param $size i32) (param $mask i32) (param $state i32) (param $trace_cnt i32) (result i32)
+  (local $dir i32)
+  (local $next i32)
+  (local $flag i32)
+
+  loop $loop_dir
+    local.get $dir
+    i32.const 4
+    i32.lt_u
+    if
+      local.get $mask
+      i32.const 8
+      local.get $dir
+      i32.shr_u
+      i32.and
+      if
+        local.get $pos
+        local.get $dir
+        local.get $size
+        call $get_neighbor
+        local.set $next
+
+        local.get $next
+        i32.const 0xffffffff
+        i32.ne
+        if
+          local.get $pos
+          local.get $next
+          local.get $dir
+          call $get_edge_ptr
+
+          local.get $pos
+          local.get $next
+          local.get $state
+          local.get $trace_cnt
+          call $set_edge
+
+          local.get $flag
+          i32.or
+          local.set $flag
+        end
+      end
+
+      local.get $dir
+      i32.const 1
+      i32.add
+      local.set $dir
+      br $loop_dir
+    end
+  end
+
+  local.get $flag
+)
+
+(func $get_edges (param $pos i32) (param $size i32) (result i32 i32)
+  (local $dir i32)
+  (local $next i32)
+  (local $state i32)
+  (local $conn i32)
+  (local $open i32)
+
+  loop $loop_dir
+    local.get $dir
+    i32.const 4
+    i32.lt_u
+    if
+      local.get $conn
+      i32.const 1
+      i32.shl
+      local.set $conn
+
+      local.get $open
+      i32.const 1
+      i32.shl
+      local.set $open
+
+      local.get $pos
+      local.get $dir
+      local.get $size
+      call $get_neighbor
+      local.set $next
+
+      local.get $next
+      i32.const 0xffffffff
+      i32.ne
+      if
+        local.get $pos
+        local.get $next
+        local.get $dir
+        call $get_edge_ptr
+        i32.load8_u
+        local.set $state
+
+        local.get $state
+        i32.const 1
+        i32.eq
+        local.get $conn
+        i32.or
+        local.set $conn
+
+        local.get $state
+        i32.const 0
+        i32.eq
+        local.get $open
+        i32.or
+        local.set $open
+      end
+
+      local.get $dir
+      i32.const 1
+      i32.add
+      local.set $dir
+      br $loop_dir
+    end
+  end
+
+  local.get $conn
+  local.get $open
+)
+
+(func $change_tile (param $pos i32) (param $size i32) (param $trace_cnt i32) (result i32)
+  (local $conn i32)
+  (local $open i32)
+  (local $possible i32)
+  (local $res i32)
+
+  local.get $pos
+  local.get $size
+  call $get_edges
+
+  local.set $open
+  i32.popcnt
+  local.set $conn
+
+  local.get $conn
+  local.get $open
+  i32.popcnt
+  i32.add
+  local.set $possible
+
+  block $done
+    local.get $conn
+    i32.const 2
+    i32.gt_u
+    local.get $possible
+    i32.const 2
+    i32.lt_u
+    i32.or
+    br_if $done
+
+    local.get $conn
+    i32.const 2
+    i32.eq
+    if
+      local.get $pos
+      local.get $size
+      local.get $open
+      i32.const 2
+      local.get $trace_cnt
+      call $apply_edges
+
+      local.set $res
+
+    else
+      local.get $possible
+      i32.const 2
+      i32.eq
+      if
+        local.get $pos
+        local.get $size
+        local.get $open
+        i32.const 1
+        local.get $trace_cnt
+        call $apply_edges
+
+        local.set $res
+      end
+    end
+  end
+
+  local.get $res
+)
+```
+
+Again, we keep on applying this until no edge can be changed. After having the edges' states, we use such information to write the final board and calculate the final printing time.
+
+```wasm title="9/solution/solve2.wat" showLineNumbers{1}
+(memory (export "memory") 7)
+;; 0 input 
+;; 1 grid
+;; 2-3 parent list (i32)
+;; 4-5 size list (i32) 
+;; 6 edge list (i8 + i8)
+
+(func $set (param $tile i32) (param $pos i32)
+  i32.const 0x10000
+  local.get $pos
+  i32.add
+
+  local.get $tile
+  i32.store8
+)
+
+(func $get (param $x i32) (param $y i32) (param $size i32) (result i32)
+  (local $tile i32)
+
+  ;; bound check 
+  i32.const 0
+  local.get $x
+  i32.le_s
+  i32.const 0
+  local.get $y
+  i32.le_s
+  i32.and 
+
+  local.get $x
+  local.get $size
+  i32.lt_s
+  local.get $y
+  local.get $size
+  i32.lt_s
+  i32.and 
+
+  i32.and
+  i32.const 1 
+  i32.eq
+  if 
+    i32.const 0x10000
+    local.get $x
+    local.get $size 
+    i32.mul 
+    local.get $y
+    i32.add
+    i32.add
+    i32.load8_u
+    local.set $tile
+
+  else 
+    i32.const 0xffffffff
+    local.set $tile
+  end
+
+  local.get $tile 
+)
+
+(func $get_neighbor (param $pos i32) (param $dir i32) (param $size i32) (result i32)
+  (local $x i32)
+  (local $y i32)
+  (local $tile i32)
+  (local $res i32)
+
+  local.get $pos
+  local.get $size
+  i32.div_u
+  local.set $x
+
+  local.get $pos
+  local.get $size
+  i32.rem_u
+  local.set $y
+
+  ;; U, L, D, R = 0, 1, 2, 3
+
+  local.get $dir
+  i32.const 0
+  i32.eq
+  if
+    local.get $x
+    i32.const 1
+    i32.sub
+    local.set $x
+  end
+
+  local.get $dir
+  i32.const 1
+  i32.eq
+  if
+    local.get $y
+    i32.const 1
+    i32.sub
+    local.set $y
+  end
+
+  local.get $dir
+  i32.const 2
+  i32.eq
+  if
+    local.get $x
+    i32.const 1
+    i32.add
+    local.set $x
+  end
+
+  local.get $dir
+  i32.const 3
+  i32.eq
+  if
+    local.get $y
+    i32.const 1
+    i32.add
+    local.set $y
+  end
+
+  local.get $x
+  local.get $y
+  local.get $size
+  call $get
+  local.set $tile
+
+  local.get $tile
+  i32.const 0xffffffff
+  i32.eq
+
+  local.get $tile
+  i32.const 35 ;; #
+  i32.eq
+
+  i32.or
+
+  if
+    i32.const 0xffffffff
+    local.set $res
+
+  else
+    local.get $x
+    local.get $size
+    i32.mul
+    local.get $y
+    i32.add
+    local.set $res
+  end
+
+  local.get $res
+)
+
+(func $get_mask (param $tile i32) (result i32)
+  (local $res i32)
+
+  local.get $tile
+  i32.const 70 ;; F
+  i32.eq
+  if
+    i32.const 3
+    local.set $res
+  end
+
+  local.get $tile
+  i32.const 45 ;; -
+  i32.eq
+  if
+    i32.const 5
+    local.set $res
+  end
+
+  local.get $tile
+  i32.const 55 ;; 7
+  i32.eq
+  if
+    i32.const 6
+    local.set $res
+  end
+
+  local.get $tile
+  i32.const 76 ;; L
+  i32.eq
+  if
+    i32.const 9
+    local.set $res
+  end
+
+  local.get $tile
+  i32.const 124 ;; |
+  i32.eq
+  if
+    i32.const 10
+    local.set $res
+  end
+
+  local.get $tile
+  i32.const 74 ;; J
+  i32.eq
+  if
+    i32.const 12
+    local.set $res
+  end
+
+  local.get $res
+)
+
+(func $get_shape (param $conn i32) (result i32)
+  (local $res i32)
+
+  local.get $conn
+  i32.const 3
+  i32.eq
+  if
+    i32.const 70 ;; F
+    local.set $res
+  end
+
+  local.get $conn
+  i32.const 5
+  i32.eq
+  if
+    i32.const 45 ;; -
+    local.set $res
+  end
+
+  local.get $conn
+  i32.const 6
+  i32.eq
+  if
+    i32.const 55 ;; 7
+    local.set $res
+  end
+
+  local.get $conn
+  i32.const 9
+  i32.eq
+  if
+    i32.const 76 ;; L
+    local.set $res
+  end
+
+  local.get $conn
+  i32.const 10
+  i32.eq
+  if
+    i32.const 124 ;; |
+    local.set $res
+  end
+
+  local.get $conn
+  i32.const 12
+  i32.eq
+  if
+    i32.const 74 ;; J
+    local.set $res
+  end
+
+  local.get $res
+)
+
+(func $get_edge_ptr (param $pos i32) (param $next i32) (param $dir i32) (result i32)
+  local.get $dir
+  i32.const 2
+  i32.lt_u
+  if
+    local.get $next
+    local.set $pos
+  end
+
+  i32.const 0x10000
+  i32.const 6
+  i32.mul
+
+  local.get $pos
+  i32.const 1
+  i32.shl
+
+  local.get $dir
+  i32.const 1
+  i32.and
+  i32.const 0
+  i32.eq
+  i32.add
+
+  i32.add
+)
+
+(func $get_dsu_ptr (param $pos i32) (param $page i32) (result i32)
+  i32.const 0x10000
+  local.get $page
+  i32.mul
+
+  local.get $pos
+  i32.const 2
+  i32.shl
+  i32.add
+)
+
+(func $dsu_find (param $pos i32) (result i32)
+  (local $parent i32)
+
+  loop $find
+    local.get $pos
+    i32.const 2
+    call $get_dsu_ptr
+    i32.load
+    local.set $parent
+
+    local.get $pos
+    local.get $parent
+    i32.ne
+    if
+      local.get $parent
+      local.set $pos
+      br $find
+    end
+  end
+
+  local.get $pos
+)
+
+(func $dsu_size (param $root i32) (result i32)
+  local.get $root
+  i32.const 4
+  call $get_dsu_ptr
+  i32.load
+)
+
+(func $dsu_join_roots (param $a i32) (param $b i32)
+  (local $a_size i32)
+  (local $b_size i32)
+  (local $tmp i32)
+
+  local.get $a
+  call $dsu_size
+  local.set $a_size
+
+  local.get $b
+  call $dsu_size
+  local.set $b_size
+
+  local.get $a_size
+  local.get $b_size
+  i32.lt_u
+  if
+    local.get $a
+    local.set $tmp
+    local.get $b
+    local.set $a
+    local.get $tmp
+    local.set $b
+  end
+
+  local.get $b
+  i32.const 2
+  call $get_dsu_ptr
+  local.get $a
+  i32.store
+
+  local.get $a
+  i32.const 4
+  call $get_dsu_ptr
+  local.get $a_size
+  local.get $b_size
+  i32.add
+  i32.store
+)
+
+(func $set_edge (param $edge_ptr i32) (param $pos i32) (param $next i32) (param $state i32) (param $trace_cnt i32) (result i32)
+  (local $old i32)
+  (local $a i32)
+  (local $b i32)
+  (local $res i32)
+
+  local.get $edge_ptr
+  i32.load8_u
+  local.set $old
+
+  local.get $old
+  local.get $state
+  i32.ne
+  if
+    block $done
+      local.get $old
+
+      i32.const 0
+      i32.ne
+      br_if $done
+
+      local.get $state
+      i32.const 1
+      i32.eq
+      if
+        local.get $pos
+        call $dsu_find
+        local.set $a
+
+        local.get $next
+        call $dsu_find
+        local.set $b
+
+        local.get $a
+        local.get $b
+        i32.eq
+        if
+          local.get $a
+          call $dsu_size
+          local.get $trace_cnt
+          i32.lt_u
+          br_if $done
+        else
+          local.get $a
+          local.get $b
+          call $dsu_join_roots
+        end
+      end
+
+      local.get $edge_ptr
+      local.get $state
+      i32.store8
+
+      i32.const 1
+      local.set $res
+    end 
+  end
+
+  local.get $res
+)
+
+(func $drop_small (param $edge_ptr i32) (param $pos i32) (param $next i32) (param $trace_cnt i32) (result i32)
+  (local $root i32)
+  (local $res i32)
+
+  local.get $edge_ptr
+  i32.load8_u
+  i32.const 0
+  i32.eq
+  if
+    local.get $pos
+    call $dsu_find
+    local.set $root
+
+    local.get $root
+    local.get $next
+    call $dsu_find
+    i32.eq
+    if
+      local.get $root
+      call $dsu_size
+      local.get $trace_cnt
+      i32.lt_u
+      if
+        local.get $edge_ptr
+        i32.const 2
+        i32.store8
+        i32.const 1
+        local.set $res
+      end
+    end
+  end
+
+  local.get $res
+)
+
+(func $apply_edges (param $pos i32) (param $size i32) (param $mask i32) (param $state i32) (param $trace_cnt i32) (result i32)
+  (local $dir i32)
+  (local $next i32)
+  (local $flag i32)
+
+  loop $loop_dir
+    local.get $dir
+    i32.const 4
+    i32.lt_u
+    if
+      local.get $mask
+      i32.const 8
+      local.get $dir
+      i32.shr_u
+      i32.and
+      if
+        local.get $pos
+        local.get $dir
+        local.get $size
+        call $get_neighbor
+        local.set $next
+
+        local.get $next
+        i32.const 0xffffffff
+        i32.ne
+        if
+          local.get $pos
+          local.get $next
+          local.get $dir
+          call $get_edge_ptr
+
+          local.get $pos
+          local.get $next
+          local.get $state
+          local.get $trace_cnt
+          call $set_edge
+
+          local.get $flag
+          i32.or
+          local.set $flag
+        end
+      end
+
+      local.get $dir
+      i32.const 1
+      i32.add
+      local.set $dir
+      br $loop_dir
+    end
+  end
+
+  local.get $flag
+)
+
+(func $get_edges (param $pos i32) (param $size i32) (result i32 i32)
+  (local $dir i32)
+  (local $next i32)
+  (local $state i32)
+  (local $conn i32)
+  (local $open i32)
+
+  loop $loop_dir
+    local.get $dir
+    i32.const 4
+    i32.lt_u
+    if
+      local.get $conn
+      i32.const 1
+      i32.shl
+      local.set $conn
+
+      local.get $open
+      i32.const 1
+      i32.shl
+      local.set $open
+
+      local.get $pos
+      local.get $dir
+      local.get $size
+      call $get_neighbor
+      local.set $next
+
+      local.get $next
+      i32.const 0xffffffff
+      i32.ne
+      if
+        local.get $pos
+        local.get $next
+        local.get $dir
+        call $get_edge_ptr
+        i32.load8_u
+        local.set $state
+
+        local.get $state
+        i32.const 1
+        i32.eq
+        local.get $conn
+        i32.or
+        local.set $conn
+
+        local.get $state
+        i32.const 0
+        i32.eq
+        local.get $open
+        i32.or
+        local.set $open
+      end
+
+      local.get $dir
+      i32.const 1
+      i32.add
+      local.set $dir
+      br $loop_dir
+    end
+  end
+
+  local.get $conn
+  local.get $open
+)
+
+(func $change_tile (param $pos i32) (param $size i32) (param $trace_cnt i32) (result i32)
+  (local $conn i32)
+  (local $open i32)
+  (local $possible i32)
+  (local $res i32)
+
+  local.get $pos
+  local.get $size
+  call $get_edges
+
+  local.set $open
+  i32.popcnt
+  local.set $conn
+
+  local.get $conn
+  local.get $open
+  i32.popcnt
+  i32.add
+  local.set $possible
+
+  block $done
+    local.get $conn
+    i32.const 2
+    i32.gt_u
+    local.get $possible
+    i32.const 2
+    i32.lt_u
+    i32.or
+    br_if $done
+
+    local.get $conn
+    i32.const 2
+    i32.eq
+    if
+      local.get $pos
+      local.get $size
+      local.get $open
+      i32.const 2
+      local.get $trace_cnt
+      call $apply_edges
+
+      local.set $res
+
+    else
+      local.get $possible
+      i32.const 2
+      i32.eq
+      if
+        local.get $pos
+        local.get $size
+        local.get $open
+        i32.const 1
+        local.get $trace_cnt
+        call $apply_edges
+
+        local.set $res
+      end
+    end
+  end
+
+  local.get $res
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i64)
+  (local $i i32)
+  (local $pos i32)
+  (local $chr i32)
+
+  (local $size i32)
+
+  (local $x i32)
+  (local $y i32)
+
+  (local $tmp i32)
+  (local $flag i32)
+  (local $conn i32)
+  (local $dir i32)
+  (local $next i32)
+  (local $trace_cnt i32)
+
+  (local $base i64)
+  (local $res i64)
+
+  loop $loop1
+    local.get $i
+    local.get $len
+    i32.lt_u
+    if
+      local.get $ptr
+      local.get $i
+      i32.add
+      i32.load8_u
+      local.set $chr 
+
+      local.get $chr 
+      i32.const 10
+      i32.ne
+      if
+        local.get $chr
+        local.get $pos
+        call $set
+
+        local.get $chr
+        i32.const 35 ;; #
+        i32.ne
+        if
+          ;; parent[pos] = pos
+          local.get $pos
+          i32.const 2
+          call $get_dsu_ptr
+          local.get $pos
+          i32.store
+
+          ;; size[pos] = 1
+          local.get $pos
+          i32.const 4
+          call $get_dsu_ptr
+          i32.const 1
+          i32.store
+
+          local.get $trace_cnt
+          i32.const 1
+          i32.add
+          local.set $trace_cnt
+        end
+
+        local.get $pos 
+        i32.const 1
+        i32.add
+        local.set $pos
+      end
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop1
+    end
+  end
+
+  local.get $pos
+  f64.convert_i32_s
+  f64.sqrt
+  i32.trunc_f64_s
+  local.set $size
+
+  ;; init to unk
+  i32.const 0x10000
+  i32.const 6
+  i32.mul
+
+  i32.const 0
+
+  local.get $pos
+  i32.const 1
+  i32.shl
+  memory.fill
+
+  i32.const 0
+  local.set $i
+
+  loop $init_edges
+    local.get $i
+    local.get $pos
+    i32.lt_u
+    if
+      local.get $i
+      local.get $size
+      i32.div_u
+
+      local.get $i
+      local.get $size
+      i32.rem_u
+
+      local.get $size
+      call $get
+      call $get_mask
+
+      local.set $conn
+
+      local.get $conn
+      if
+        local.get $i
+        local.get $size
+        local.get $conn
+        i32.const 1
+        local.get $trace_cnt
+        call $apply_edges
+        drop
+
+        local.get $i
+        local.get $size
+        local.get $conn
+        i32.const 15
+        i32.xor
+        i32.const 2
+        local.get $trace_cnt
+        call $apply_edges
+        drop
+      end
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $init_edges
+    end
+  end
+
+  loop $fill_board
+    i32.const 0
+    local.set $flag 
+
+    i32.const 0
+    local.set $i
+
+    loop $drop_edges
+      local.get $i
+      local.get $pos
+      i32.lt_u
+      if
+        local.get $i
+        local.get $size
+        i32.div_u
+
+        local.get $i
+        local.get $size
+        i32.rem_u
+
+        local.get $size
+        call $get
+
+        i32.const 35 ;; #
+        i32.ne
+        if
+          i32.const 2 ;; down
+          local.set $dir
+
+          loop $loop_dir
+            local.get $dir
+            i32.const 4
+            i32.lt_u
+            if
+              local.get $i
+              local.get $dir
+              local.get $size
+              call $get_neighbor
+              local.set $next
+
+              local.get $next
+              i32.const 0xffffffff
+              i32.ne
+              if
+                local.get $i
+                local.get $next
+                local.get $dir
+                call $get_edge_ptr
+
+                local.get $i
+                local.get $next
+                local.get $trace_cnt
+                call $drop_small
+
+                local.get $flag
+                i32.or
+                local.set $flag
+              end
+
+              local.get $dir
+              i32.const 1
+              i32.add
+              local.set $dir
+              br $loop_dir
+            end
+          end
+        end
+
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $i
+        br $drop_edges
+      end
+    end
+
+    i32.const 0
+    local.set $i
+
+    loop $change_tiles
+      local.get $i
+      local.get $pos
+      i32.lt_u
+      if
+        local.get $i
+        local.get $size
+        i32.div_u
+
+        local.get $i
+        local.get $size
+        i32.rem_u
+
+        local.get $size
+        call $get
+
+        i32.const 35 ;; #
+        i32.ne
+        if
+          local.get $i
+          local.get $size
+          local.get $trace_cnt
+          call $change_tile
+
+          local.get $flag
+          i32.or
+          local.set $flag
+        end
+
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $i
+        br $change_tiles
+      end
+    end
+
+    local.get $flag
+    if
+      br $fill_board
+    end
+  end
+
+  i32.const 0
+  local.set $i
+
+  loop $convert
+    local.get $i
+    local.get $pos
+    i32.lt_u
+    if
+      local.get $i
+      local.get $size
+      i32.div_u
+
+      local.get $i
+      local.get $size
+      i32.rem_u
+
+      local.get $size
+      call $get
+
+      i32.const 35 ;; #
+      i32.ne
+      if
+        local.get $i
+        local.get $size
+        call $get_edges
+        drop
+
+        call $get_shape
+        local.set $tmp
+
+        local.get $tmp
+        i32.const 0
+        i32.ne
+        if
+          local.get $tmp
+          local.get $i
+          call $set
+        end
+      end
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $convert
+    end
+  end
+
+  loop $loopx
+    local.get $x
+    local.get $size
+    i32.lt_u
+    if
+      i32.const 0 
+      local.set $y 
+
+      loop $loopy
+        local.get $y
+        local.get $size 
+        i32.lt_u
+        if 
+          local.get $x
+          local.get $y
+          local.get $size 
+          call $get
+          local.set $tmp
+
+          i64.const 0
+          local.set $base  
+
+          local.get $tmp
+          i32.const 124 ;; |
+          i32.eq
+          if 
+            i64.const 2 
+            local.set $base
+          end
+
+          local.get $tmp
+          i32.const 45 ;; -
+          i32.eq
+          if 
+            i64.const 3
+            local.set $base
+          end   
+
+          local.get $tmp
+          i32.const 70 ;; F
+          i32.eq
+          if 
+            i64.const 5
+            local.set $base
+          end   
+
+          local.get $tmp
+          i32.const 55 ;; 7
+          i32.eq
+          if 
+            i64.const 7
+            local.set $base
+          end   
+
+          local.get $tmp
+          i32.const 76 ;; L
+          i32.eq
+          if 
+            i64.const 11
+            local.set $base
+          end 
+
+          local.get $tmp
+          i32.const 74 ;; J
+          i32.eq
+          if 
+            i64.const 13
+            local.set $base
+          end 
+
+          ;; res += base * (1 + x + 1000 * y)
+          i64.const 1000
+          local.get $y
+          i64.extend_i32_u
+          i64.mul 
+
+          local.get $x
+          i64.extend_i32_u
+          i64.add 
+
+          i64.const 1 
+          i64.add
+
+          local.get $base
+          i64.mul
+
+          local.get $res 
+          i64.add
+          local.set $res
+
+          local.get $y
+          i32.const 1
+          i32.add
+          local.set $y
+          br $loopy
+        end
+      end
+
+      local.get $x
+      i32.const 1
+      i32.add
+      local.set $x
+      br $loopx
+    end
+  end
+
+  local.get $res
+)
+```
+
+The result for this part is `8755180881`.

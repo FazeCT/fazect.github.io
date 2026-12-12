@@ -1,0 +1,3797 @@
+---
+title: 'Advent of Code 2026 using WebAssembly? Day 12: Unfathomable Workshop'
+description: 'A collection of writeups on ALL Advent of Code 2026 challenges using WebAssembly.'
+date: 2026/12/12
+tags: ['writeup', 'programming']
+image: '../images/day12.png'
+authors: ['fazect']
+hidden: true
+tableOfContentsTitle: "Advent of Code 2026"
+tableOfContents:
+  - { depth: 3, slug: '/blog/adventofcode-2026#overview', text: 'Overview', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#preparation', text: 'Preparation', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#challenges', text: 'Challenges', subheadings: [
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-1', text: 'Day 1: Dusty Shed', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-2', text: 'Day 2: Fulminating Farmland', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-3', text: 'Day 3: Foggy Forest', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-4', text: 'Day 4: Perilous Pier', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-5', text: 'Day 5: Rhythmic Factory', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-6', text: 'Day 6: Obscured Airfield', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-7', text: 'Day 7: Lava Flows', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-8', text: 'Day 8: Word Pass', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-9', text: 'Day 9: Peaceful Parlor', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-10', text: 'Day 10: Icy Expanse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-11', text: 'Day 11: Sprawling Warehouse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-12', text: 'Day 12: Unfathomable Workshop', subheadings: [] }
+    ] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#in-a-nutshell', text: 'In a nutshell', subheadings: [] }
+activeSlug: '/blog/adventofcode-2026/challenge-12'
+parentTitle: 'Advent of Code 2026 using WebAssembly?'
+parentSlug: '/blog/adventofcode-2026'
+order: 12
+---
+
+## Day 12: Unfathomable Workshop
+
+### The challenge 
+
+```text 
+At long last, the very long train rolls into the station outside Santa's workshop. The only thing left to do is to bring all the supplies you've collected inside. One of the workshop Elves asks if you could please just bring everything to the receiving department in the back of the workshop so that it can be sorted.
+
+Before you can grab anything from the train, another Elf hands you a schematic of the workshop (your puzzle input). The fact that it's a schematic and not a map is already cause for concern; apparently, you can't actually run an operation of this scale in a normal workshop, and so some recent discoveries in space-warping technology have been implemented.
+
+The schematic describes different types of rooms; each room type has a single-character name and can be deployed any number of times in either recursive mode (shown first after each room name) or mundane mode (shown second after each room name).
+
+A room deployed in recursive mode acts like a template which is automatically filled with other rooms. The diagram consists of a square grid of characters; each character corresponds to the name of a type of room to deploy in that position.
+
+A room deployed in mundane mode takes on the shape shown in the second diagram below the room's name. The diagram consists of a square grid of either walls (#) or empty space (.). Every room deployed in mundane mode has a single opening along each of its four outer walls; these act as doorways through which adjacent rooms can be accessed.
+
+For example:
+Room "T":
+
+92tt9
+2929t
+TTt2T
+ttt29
+99t9t
+
+##.##
+##..#
+..#..
+#...#
+##.##
+
+
+Room "t":
+
+t9tt9
+9t2tt
+t9t9t
+tt22t
+9tt29
+
+##.##
+##..#
+..#..
+#..##
+##.##
+
+
+Room "9":
+
+92229
+ttt9t
+t2ttt
+t9t29
+9tt9t
+
+##.##
+###.#
+..#..
+#.###
+##.##
+
+
+Room "2":
+
+92299
+222t2
+222t2
+9t222
+29229
+
+##.##
+#..##
+..#..
+##..#
+##.##
+
+In both this example and your actual input, the entire workshop consists of a single instance of room T (room names are case-sensitive) deployed in recursive mode.
+
+If you were to immediately deploy (in mundane mode) each room requested by room T, room T's 5x5 map of room names would expand into a 25x25 map of walls and floors:
+##.####.####.####.####.##
+###.##..####..###..####.#
+..#....#....#....#....#..
+#.#####..##..###..###.###
+##.####.####.####.####.##
+##.####.####.####.####.##
+#..#####.##..#####.###..#
+..#....#....#....#....#..
+##..##.#####..##.####..##
+##.####.####.####.####.##
+##.####.####.####.####.##
+##..###..###..##..####..#
+..#....#....#....#....#..
+#...##...##..####..##...#
+##.####.####.####.####.##
+##.####.####.####.####.##
+##..###..###..##..#####.#
+..#....#....#....#....#..
+#..###..###..####..##.###
+##.####.####.####.####.##
+##.####.####.####.####.##
+###.####.###..####.###..#
+..#....#....#....#....#..
+#.####.####..###.####..##
+##.####.####.####.####.##
+
+You can enter the workshop by starting on any empty space in the leftmost column. The receiving department in the back of the workshop can be reached by ending on any empty space in the rightmost column. Because many items from the train are quite heavy, you'll need to find the path that takes the fewest steps; because many items from the train are quite bulky, you can only step up, down, left, or right.
+
+In the above map, the fewest steps to start on the leftmost column and reach the rightmost column is 40. One way to do that is marked here with the starting position as S and each step taken as O:
+##.####.####.####.####.##
+###.##..####..###..####.#
+..#....#....#....#....#..
+#.#####..##..###..###.###
+##.####.####.####.####.##
+##.####.####.####.####.##
+#..#####.##..#####.###..#
+..#....#....#....#....#..
+##..##.#####..##.####..##
+##.####.####.####.####.##
+##.####.####.####.####.##
+##..###..###..##..####..#
+SO#OOOO#OOOO#....#OOOO#OO
+#OOO##OOO##OO####OO##OOO#
+##.####.####O####O####.##
+##.####.####O####O####.##
+##..###..###OO##OO#####.#
+..#....#....#OOOO#....#..
+#..###..###..####..##.###
+##.####.####.####.####.##
+##.####.####.####.####.##
+###.####.###..####.###..#
+..#....#....#....#....#..
+#.####.####..###.####..##
+##.####.####.####.####.##
+
+However, this alone wouldn't give the workshop enough space. Instead, you'll need to first perform recursive expansion.
+
+To perform recursive expansion, replace each room name in your current map with an entire copy of that room deployed in recursive mode. Because you start with a recursive deployment of room T, your initial map (before any recursive expansions have been performed) consists of the first diagram immediately below Room "T": in your schematic.
+
+So, in this example, you would start with this map:
+92tt9
+2929t
+TTt2T
+ttt29
+99t9t
+
+After a single recursive expansion, you would have this much larger map:
+9222992299t9tt9t9tt992229
+ttt9t222t29t2tt9t2ttttt9t
+t2ttt222t2t9t9tt9t9tt2ttt
+t9t299t222tt22ttt22tt9t29
+9tt9t292299tt299tt299tt9t
+92299922299229992229t9tt9
+222t2ttt9t222t2ttt9t9t2tt
+222t2t2ttt222t2t2tttt9t9t
+9t222t9t299t222t9t29tt22t
+292299tt9t292299tt9t9tt29
+92tt992tt9t9tt99229992tt9
+2929t2929t9t2tt222t22929t
+TTt2TTTt2Tt9t9t222t2TTt2T
+ttt29ttt29tt22t9t222ttt29
+99t9t99t9t9tt292922999t9t
+t9tt9t9tt9t9tt99229992229
+9t2tt9t2tt9t2tt222t2ttt9t
+t9t9tt9t9tt9t9t222t2t2ttt
+tt22ttt22ttt22t9t222t9t29
+9tt299tt299tt29292299tt9t
+9222992229t9tt992229t9tt9
+ttt9tttt9t9t2ttttt9t9t2tt
+t2tttt2tttt9t9tt2tttt9t9t
+t9t29t9t29tt22tt9t29tt22t
+9tt9t9tt9t9tt299tt9t9tt29
+
+To get the final map, after all recursive expansions have been performed, you will still need to perform the final step of deploying all rooms shown in your map in mundane mode. In the above example, performing a single recursive expansion leaves you with a 25x25 map; deploying all of those rooms in mundane mode would then leave you with a 125x125 map! Merely the top-left corner of that map is shown here:
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.## -->
+###.##..###..###..#####.####.##..###..#####.####.###..####.###..###..#
+..#....#....#....#....#....#....#....#....#....#....#....#....#....#..
+#.#####..###..###..##.####.#####..###..##.####.####..###.####..###..##
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   M
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   o
+##..###..###..####.###..##..###..###..####..##..#####.###..##..####..#   r
+..#....#....#....#....#....#....#....#....#....#....#....#....#....#..   e
+#..###..###..###.####..####..###..###..##..####..##.####..####..##..##
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   m
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   a
+##..##..####..###..###..##..###..###..####..##..####..####.###..####.#   p
+..#....#....#....#....#....#....#....#....#....#....#....#....#....#..
+#..####..##..###..###..####..###..###..##..####..##..###.####..###.###   t
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   h
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   i
+##..####.###..##..#####.####.###..##..###..###..####..###..##..###..##   s
+..#....#....#....#....#....#....#....#....#....#....#....#....#....#..
+#..###.####..####..##.####.####..####..###..###..##..###..####..###..#   w
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   a
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   y
+###.###..###..####.###..##..#####.##..###..#####.####.###..###..##..##   !
+..#....#....#....#....#....#....#....#....#....#....#....#....#....#..
+#.####..###..###.####..####..##.#####..###..##.####.####..###..####..#
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.## -->
+                                                                      
+|                                                                    |
+V                         More map this way!                         V
+
+Of course, this is still not enough space. Instead, you will need to start with a recursive deployment of room T, perform a total of eight recursive expansions, and then deploy every room in mundane mode.
+
+In this example, after no recursive expansions you would be left with a 25x25 map, after one recursive expansion you would be left with a 125x125 map, but after all eight recursive expansions you would be left with a 9765625x9765625 map!
+
+Merely the top-left corner of that massive map is shown here:
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.## -->
+###.##..###..###..#####.####.##..###..#####.####.####.##..###..#####.#
+..#....#....#....#....#....#....#....#....#....#....#....#....#....#..
+#.#####..###..###..##.####.#####..###..##.####.####.#####..###..##.###
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   M
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   o
+##..###..###..####.###..##..###..###..####..##..###..###..###..####..#   r
+..#....#....#....#....#....#....#....#....#....#....#....#....#....#..   e
+#..###..###..###.####..####..###..###..##..####..###..###..###..##..##
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   m
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   a
+##..##..####..###..###..##..###..###..####..##..###..###..###..####..#   p
+..#....#....#....#....#....#....#....#....#....#....#....#....#....#..
+#..####..##..###..###..####..###..###..##..####..###..###..###..##..##   t
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   h
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   i
+##..####.###..##..#####.####.###..##..###..###..#####.###..##..###..##   s
+..#....#....#....#....#....#....#....#....#....#....#....#....#....#..
+#..###.####..####..##.####.####..####..###..###..##.####..####..###..#   w
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   a
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##   y
+###.###..###..####.###..##..#####.##..###..#####.##..#####.##..###..##   !
+..#....#....#....#....#....#....#....#....#....#....#....#....#....#..
+#.####..###..###.####..####..##.#####..###..##.#####..##.#####..###..#
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.##
+##.####.####.####.####.####.####.####.####.####.####.####.####.####.## -->
+                                                                      
+|                                                                    |
+V                         More map this way!                         V
+
+Once you have your fully-expanded map, you need to find the fewest steps required to get from any position in the leftmost column (the front door) to any position in the rightmost column (the receiving department). In the above example, this would take 19472200 steps.
+
+Start with a recursive deployment of room T, perform a total of eight recursive expansions, and then deploy every room on your resulting map in mundane mode. Then, what is the fewest steps required to get from any empty space in the leftmost column to any empty space in the rightmost column?
+```
+
+```text title="12/problem/input.txt" 
+Room "H":
+
+bPbJDTjGb2CPTjbhMJb
+fRJCbCbRJPtRbJhsRhs
+2QJVD9WVqhfFHBPvNGv
+hVdgDmbJhJn9hNtbh2p
+bTHhbmhNmHbBrCfBfJQ
+bjDdjsJdHrqfRnHNkKR
+brTQMSKBbnKBRbrhJNs
+csMvJhVQBhBNmHchbJf
+bhbJjDTSsBRrWjqbFWt
+phpbphbhVtRwTjTHRr9
+BhVjWVkDTk9kdjdJbfR
+NDTpJDHPDsBfnhNdChJ
+JMjWTgGWbRBFDJhQnTp
+2qhbTvfPdqBcGDhwTJf
+hdkgKMsB2bBRcTpnDKR
+MQbJ2sBbJhHhwKwjCfJ
+BhJjDqbhsJrhbJFbh2b
+hrdDGTjdW9WDjKcGgDb
+JHJbvJDqh9DjJbhJ2jh
+
+#########.#########
+#.#.#.#...........#
+#.#.#.#########.###
+#.#...#.....#...#.#
+#.#.#######.###.#.#
+#...#.#.#.......#.#
+###.#.#.###.#####.#
+#.....#...#.......#
+#.###.###.#.#.#####
+..#.........#...#..
+#######.#.#####.#.#
+#.......#.....#.#.#
+###.#.#.#.#.#.###.#
+#.#.#.#.#.#.#.#...#
+#.#######.#.#####.#
+#.......#.#.....#.#
+#####.#####.#######
+#.........#.......#
+#########.#########
+
+
+Room "M":
+
+MjTjTjgdGSgbMjDjThJ
+bJbTGjqhcCFGQPhrTdq
+rHJbJbDTtJBbwkTSbJh
+fJRfJhJhqbNbJ2hPdTH
+fwvRfRBbPHrgTjDqhMb
+wtMQfnVtcTqbMbPjDWh
+fhBnSChFHMTjqMSgGgp
+wJhbjWQfbmhrhwKbJbJ
+FjJbJTsFhwD9gq2JPjp
+9TjqbK2kDkbR2TjTVJ2
+NbJCbQrmbwKFdjDbrgK
+PDdWdVQ2hRJfcDjTHfJ
+fbtMsrmdK2bfbPbPhch
+2KRJfbfJwDKFGkdShFh
+PsRPSCwphbBfJfcDKch
+RfJNKBRnjtBwbJwphJh
+BNGJhBFgJBRwhJRcGgq
+cbwGJRBhbqRnjqfhfJb
+bhqhbH2DhMSTJhWbnTH
+
+#########.#########
+#.........#.#...#.#
+#######.###.#.###.#
+#.#.#...#...#...#.#
+#.#.#####.###.###.#
+#.#...#...#.......#
+#.###.###.#.#######
+#.#...#.....#.....#
+#.#.#.###.#.#.#.#.#
+....#.#.#.#...#.#..
+###.###.#.#########
+#...#.............#
+#######.#.#.###.#.#
+#.......#.#...#.#.#
+###.#.#.#######.###
+#...#.#.......#.#.#
+#.#####.#########.#
+#.#...............#
+#########.#########
+
+
+Room "Q":
+
+bhJKhDpbhBhbPJbghbJ
+NWjtbTVWsNsBwhJfrVv
+JhpfJrbJRbfcqhfBwhb
+2pNSs2pNWsfchRfRBhR
+bNDjshRbDVQfMWmkqfB
+nTgjVsBJprmSmbJwjvB
+bjHJjVQJWvfhNJbJbJt
+bDjKhjQhbjmSJPqPqhQ
+PDKRbp2tbJwhbFjtJds
+qJRNjtJV9SmDWVb2bhF
+hQRhbWgGqr9gdGDdJbR
+hV9kTDshPsJRbRJmDvR
+MdqbJbmCfnpchFC2GKB
+BwjhwGsRcbJhMHJbBfB
+fhrDsBbfbrGgVjgQbfB
+bPsbQwKwKbfcGCRFJbB
+bHFJBfRBfPthbfRwbJh
+PGQrsBbBRbwprsBcDWb
+hbhJhJhvbPqhJbhnTDh
+
+#########.#########
+#.....#.....#.#.#.#
+###.#######.#.#.#.#
+#.......#.#.#.#...#
+#####.###.#.#.#.#.#
+#.....#.........#.#
+#.###.#######.#.###
+#.#.....#.#...#...#
+###.###.#.#.###.###
+....#.#.....#.#.#..
+#####.#.#.#.#.#.#.#
+#...#...#.#...#.#.#
+###.#.#.#.###.#.#.#
+#.....#.#...#.#.#.#
+#.#.#.#####.#####.#
+#.#.#.....#.....#.#
+#.#.###.###########
+#.#...#...........#
+#########.#########
+
+
+Room "p":
+
+hJbhDTjdgmDGTjGTDTJ
+nWshTgGvhFK2jb2bJbJ
+hCfMTtfJbhnjbPbhRFv
+JSsbJvJRBhrgDVJ2kqb
+JhWdJbhsfcqhJrbhQhQ
+ndTVDQhW9VTGqnpbtJB
+bvJDdmTDVKhbhbFdVkH
+rDjdHbJbJS9DqfJwbhJ
+wKhShbSsbCwjTHPWJhB
+thbCbJbRMkWjTjSbJBc
+hJbtNtNQbwhMhJbhfnv
+hSpFgSTmgWgVGSV9vrh
+bhSHJPGsBhsJNTKNTSb
+NjDjDtfBFJckdbcjgGC
+bJDGgsfBRhQhcJRJtbh
+cjgQfRJBfrHMmhcC2TC
+RhvBRfJQhcCJFhJcGhJ
+BhgsBRh9bhfJkGhJngC
+bhqhJnJbJdqhvNDbJqJ
+
+#########.#########
+#.#.#.....#...#.#.#
+#.#.#.###.#.###.#.#
+#.....#...#.#.#.#.#
+###########.#.#.#.#
+#.#.......#.#...#.#
+#.###.###.#.#.###.#
+#.....#.....#.#.#.#
+#.#######.###.#.#.#
+..#.............#..
+#####.###.#########
+#.....#...........#
+#.#.###.###.#####.#
+#.#.#...#.......#.#
+#.###.###.#.#.#.#.#
+#.#...#...#.#.#.#.#
+#.#.#######.#.###.#
+#.#.#.......#.#...#
+#########.#########
+
+
+Room "S":
+
+bJbjgbhGh2TCJbrjhbJ
+NSpbfrTvJjpNQBfhGHf
+JbNsRBhJhJcTQwHJfJf
+2VC2SQBRwqbhRfhkSHB
+bhsbjQBFHJhNsBbFGDq
+NDVTKNVtbmHJBcHfnhb
+MjdjVjDVpfhRfcGWbJf
+BhHbhjDKBRwHwH2TdmQ
+hJp2TjTtnmSGkdGJfhJ
+KbSpJTgVDQbhbhNhbPD
+nTjWTjvrgWVTDpPdhFC
+bTjTDTDvFGghJmHNTvB
+bTjGdgdTQJbMb2GdGCJ
+rdTqbfbhsbPWTJhbRNJ
+bhbDTmJb9VSTjgGb2KJ
+bjTjTHPDvbPJhJcgbFq
+MGdgjTqbjk9jkJRJb2C
+BJhbJjKhMsNhbhbMmpJ
+bJTDjTSWqFTDTSjvbNJ
+
+#########.#########
+#.#.#.#...........#
+#.#.#.###########.#
+#.....#.....#.#.#.#
+#####.#####.#.#.#.#
+#.#...#...#.#.#...#
+#.###.###.#.#.#.#.#
+#...#.#...#.#...#.#
+#.###.###.#.#.#####
+..#.#.#.#.#.#.#.#..
+#.#.#.#.#.#.#.#.#.#
+#.#...#...........#
+#.###.#.#.#.###.###
+#.#.....#.#...#...#
+#.#####.#.###.#.#.#
+#...#.#.#...#.#.#.#
+###.#.#.#########.#
+#.......#.......#.#
+#########.#########
+
+
+Room "F":
+
+rjhMjbhGjVTjJPhMTbh
+fPJfhbJfMhJbdvMWhJB
+FqhwHBRcVh2CRPVJMWv
+fJnthFqnphDsBRMJFjh
+fBhfRBJhBhpRBFHJFTJ
+BwHwq2QRFbntwqrVWDJ
+fRMVhJt2sJdHcbBrTbJ
+Nk9phb2pnD9hwGHFJbR
+JQbJf2pBbJ9DsJMHrWv
+T9bhVjmtcdkhNT9DVbM
+hkGhbTqFsRwGjCcGDhR
+JRBhTjTvfRBwhbB2TDt
+BRJhTDgjthB2jbwdCMs
+wkhbTg9KwhcGdpbBfJB
+RbMgdqBRBMvfRnJbJMQ
+fbtBcCRJfNhBwgDTpfh
+FJBfJbBbkTpBbwgCbNh
+RMsJrGkCbJschfBNTgb
+hbNbJhJbJdqnJhnTbnJ
+
+#########.#########
+#.....#.......#.#.#
+#####.#.#.#.#.#.#.#
+#.#.#.#.#.#.#.#...#
+#.#.#.#######.###.#
+#...#...#.....#.#.#
+###.#.#####.###.#.#
+#.#.#...#.........#
+#.#.###.#.#########
+....#..............
+#.#.#.###.#.#######
+#.#.#.#...#.......#
+#.#.#.###.###.#.#.#
+#.#.#...#...#.#.#.#
+#.#.#.#.#######.#.#
+#.#.#.#...#.....#.#
+#.#.#.#####.#.#.###
+#.#.#...#...#.#...#
+#########.#########
+
+
+Room "d":
+
+JrJhrjCPGWdjDjGjTjJ
+wSKnHJFswhnghbvJrDJ
+hJSjgkvbJhJQbGbfBPh
+hdTjQhJChmh2hfhkSHb
+hHhTqJDtJfbhMqbwChf
+hTKJpbCB2SkVvPSHNWH
+PDVTkjStJbwbhFhbrTb
+frdTqPKBRnmjqcjSWjC
+Bfhbhqn9vrVjbfrTbhq
+qhJRbJbVKwjbJRFbhbM
+JTWVSQJG9mDdSWSDWVq
+JTDCbSDtBFCcGDjTDJh
+bhDtbdgsfhbBwDjDTdq
+NDTmdvBRnjpRnJrDbcK
+JbhvfhvFJbtwGgVjpfR
+2SphcpPqPDsBhcgCRhB
+bGk9thNhcbhRbQBbNCB
+PQBbNpbgSDbcpbcjhJf
+Jh2JhqbWDpJvnhNTjJb
+
+#########.#########
+#.....#...........#
+#.#################
+#...#...#.#.#...#.#
+#.#####.#.#.#.###.#
+#.....#.#.......#.#
+#####.#.#.###.###.#
+#...........#.....#
+#######.#.#####.#.#
+..#.....#.....#.#..
+#.###.###.#.#######
+#.....#...#.......#
+###.#.###.#.#######
+#...#...#.#.......#
+#.#.#.#####.#######
+#.#.#...#.........#
+#.#.#.#.###.#.#.###
+#.#.#.#.#...#.#...#
+#########.#########
+
+
+Room "t":
+
+JrdDjDpbhNKJPbhGjbh
+nqJhbJfRfJFqwhPVDjs
+hjpBNQnVtNtbfJwTjJb
+bjVWKRbCRJkHwHcpPjb
+bpJCBRbRNDQbfbBhBJb
+hSC2VWVsbhsBcqFJcVQ
+bhtJbJbRBbtFSJwjWhb
+RJ2QRwSWVpRcJbRPDjb
+cSTVQJhTjmVWTkWsJbJ
+qbDTQrKbJwTjJNpnHNm
+PTDTmvn9mVGdTb2dKhQ
+RhjpbMgvBMtFgTpBhbh
+hbJshqBMthRJ2hRwTvJ
+JVG9gdvJcpcpMCBcGJf
+rDHJRJMjsbRcQhfRfbt
+BMjTvrSpBJQhNCBfFdQ
+fBrgjkChBM9hbqRfRfh
+BRh2CfNhbJcTDJhfbFC
+bnbJH2TDjpnTDjJbJqJ
+
+#########.#########
+#.#.#.............#
+#.#.#########.###.#
+#.#.#.#.#.......#.#
+#.#.#.#.###.#######
+#.......#.......#.#
+###.###.#.#.#####.#
+#...#.....#...#...#
+#.###.###.#######.#
+..#...#.........#..
+###.###.#.###.#.#.#
+#...#...#.#...#.#.#
+###.#####.#.###.###
+#...#.....#...#.#.#
+#.#.#.###.#.#.#.#.#
+#.#.#.#...#.#.#...#
+#.#.#.#.###.#.#####
+#.#.#.#.#...#.....#
+#########.#########
+
+
+Room "J":
+
+PgGTDGjTG9TdKhPhbPK
+JBfMDsMgtFbRcWVTWQh
+hqBRMtJfRcKhcdgGJbh
+hJbBfhrQBJFbBJbFCPq
+2SCJwhJhbPQMkdCfNvh
+bjQJmhJdGvBRfhRcGjq
+JCBhJhgqBPQfwhbJhbJ
+h2QwjbNJhbBhnhrhbcv
+BrVSCMjbrjHrbJwCwmK
+m9dbhcjJbJhRrWvbfJN
+fBcDjqJDCBcWVDhbnDJ
+RfcGThbhWSVGjbMkTdb
+fBbhbMqJpJbchMvhb2h
+RcphWtJbBf2sbwDTSjb
+JfJbMStfRfbmVvMTjJh
+JhbkvhsRBRPvMJRJPbf
+nDjqbTtNSVmj9dWVvrq
+hjpPdDWDKrWhbnTDTHh
+bjVHhbTjSmTDTjTjTjq
+
+#########.#########
+#.........#...#...#
+#.#.#.#.###.###.###
+#.#.#.#...#.#.....#
+###.###.#.#.#####.#
+#...#...#...#...#.#
+###.###########.#.#
+#.#.#.#...#...#...#
+#.###.###.###.###.#
+..#.....#.#.....#..
+#.#.#####.#####.###
+#...#...#.......#.#
+#.###.#.#####.###.#
+#.....#.#.#...#...#
+#.#######.###.#.###
+#...#.#...........#
+###.#.#####.#######
+#...#.............#
+#########.#########
+
+
+Room "B":
+
+JjDjpbdThBMDTjDjTjK
+PGKJnTVTjswjhbgjChJ
+Jh2thJMbhcSKJbcpbRJ
+hjTWsnsrWVhbBfBnhBR
+bJbJshBcTjbJBfFTjkt
+cSQhQ2kHMJbwHw9hJbh
+hMSK2KNDshfcjHfbRMb
+hvJVDSTj9WS9Ghnv2sJ
+JdGgTjdjSgKJnDbhjmq
+pBRhbD9CPvcJPhbMGmG
+RhbhTgsbwJ2gVGHJbRB
+cJbgjthrkhr9bcTCbtf
+cCrQbFhbFhfFCJMWpBR
+fBbJckJrtJQRnpRrHBf
+RBPDQnhfFCbcJhBhPtJ
+RfJPthDshwCFjp2hBFK
+fRhthbgSJhRNp2JrQBh
+hJPvrTkdGJnpRJbJhnK
+hDHJVhJb2dhbNVShbjq
+
+#########.#########
+#...#.#.#...#.#...#
+#.###.#.#.###.#.###
+#.#.#.......#.#.#.#
+#.#.###.###.#.#.#.#
+#.....#.#.#.#...#.#
+#.#.#.###.#.#.###.#
+#.#.#.#.#.#.#.#...#
+#.#.###.#.#.#.#.###
+..#...#.......#....
+#########.#.#.###.#
+#.#.#.....#.#...#.#
+#.#.###.###.#.###.#
+#.......#...#.#...#
+###.#.#.#.#####.#.#
+#...#.#.#...#.#.#.#
+#####.#######.###.#
+#.........#.......#
+#########.#########
+
+
+Room "G":
+
+JTCbCJhJb2dDjDbJhbJ
+rJ2Dt2StBJkgTGjVHwv
+npJbQhJtBhvNhNDjTmb
+JmshntJNtPDjDThbhJb
+JqfnTQNKnmbhbhP9SDH
+PJnTDthtbQbFvwHNjhb
+2jKJbWKRbwVWjVGdhPH
+MDQfbCNtfNGgDKh2jWJ
+BPV9jkK2mGvnpwgGgDC
+HhJHPtwgtFjKhbJR2J2
+bdTGsfbRfwhcDbhqMbh
+bvJsRfJqhFbwgDjDkjv
+hCbfBFjgpRMqFDdJNjJ
+MmkQBwpRhJwJFK2DTDh
+RJhRBRB2TChrs2GdjCb
+bhTshbFgKhrswKbwCFt
+MGdVKMqBJhtJRbhthbB
+RhFKJNKNbhthsPT9Dhf
+hbqnTbnTJPqJHJbWjhJ
+
+#########.#########
+#.#.......#.#...#.#
+#.#########.#.###.#
+#.#.........#.#...#
+#.#####.#####.#.###
+#.#.#...#...#.....#
+#.#.###.#.###.###.#
+#...........#...#.#
+#.#######.###.###.#
+..#.............#..
+#########.###.#####
+#...........#.....#
+#.#.#.###.#.#######
+#.#.#.#...#.....#.#
+#.#.#.#.###.###.#.#
+#.#.#.#.#...#.....#
+###.###.#.###.#.#.#
+#.....#.#.#...#.#.#
+#########.#########
+
+
+Room "N":
+
+hJhDTjGbrWTJbhJbgJb
+BnCJTKwbfhJbRBRMHbf
+RJfbhtfJRBfcHwH2gSq
+BNtRhQfRfRcHPvhKRrh
+BJQBhnVsRfBhBrjvcqb
+BJSWtrjWt2mVqwJrSTs
+FbJGSQhpFhcjJwDHMbh
+wCJvbvbtFJFTJchMkjp
+hfJDGdgmkgqhM9GH2hJ
+CFJrqbJBRwGvRJFdDhP
+FmCBbjgqJfBMVbR2jgH
+fJBJPgvbgHFVKhwgKNh
+hrQPsJhTmbcJwvRBwjb
+MQhBfMjDmpNCcpfBcgp
+BhbsJhbGqbhqhbRhfRf
+BbgvbDCbhPTbPJchJfB
+RJHPDjSKFHPDtJSgCbf
+nKhbJjKcqhwJngKhJrQ
+hq2jDTSWD9VjJbNhbqJ
+
+#########.#########
+#...#.....#.#.....#
+#.###.#####.###.###
+#.#.#.#.#.......#.#
+#.#.#.#.#######.#.#
+#.#...#.#...#.#...#
+#.###.#.###.#.#.###
+#...#.#...#.......#
+#.###.#.###.#######
+..#.#...#.#.#......
+#.#.###.#.#.#.#####
+#.#...............#
+#######.#.#####.###
+#.......#.....#...#
+#######.#.#.#######
+#.#...#.#.#.......#
+#.###.#.###########
+#.......#.........#
+#########.#########
+
+
+Room "s":
+
+JCPhPbJChWGJhJhdDhJ
+hQ2CRhbQbCfbsRhBMhR
+hsJBfBhFJN9JFH2kqbB
+hVtfRfRfbgVCBPJwbBR
+JjVQf29SJbJnWthwhFv
+Jbd9QJkJhJBhbBcShcb
+NKfbnjsJBRcHfwWTDWC
+b2HJhJfRf29TqwjJhpJ
+2jTkSkVSsbmTbFDJhch
+CJhvJHhbBJmJrSTbRnd
+wsJgCbkm9dVdmdTbNjt
+hwjQBhqfhJrsBFbJgGt
+MtPHcdgVCPHBfcDhJBJ
+fBbPqbhMtfhRbnKMGSK
+fJhmJhdsf2snDpfRNKR
+JbdvJgsJcJFghBRnKRf
+JgQMgqfM9KRcKfFpfbf
+JtRJBbshbJbfbRhJhJf
+bHhJvJqhjdTVhnjJhVv
+
+#########.#########
+#.#.#...#.........#
+#.#.###.#####.###.#
+#...#.#.#.....#.#.#
+#.###.#.###.###.###
+#.#...............#
+#.#####.#.#########
+#.......#.#...#...#
+###.#####.#.###.###
+....#.........#....
+#.#######.#########
+#.#...............#
+#######.#.#.#.#####
+#.......#.#.#.....#
+#####.#.###.###.###
+#.....#...#.#.....#
+#.#####.###.#.#.#.#
+#.#.......#.#.#.#.#
+#########.#########
+
+
+Room "v":
+
+bhJhKJbJbNGdDdThrDh
+fBNC29qfRMQbhtbMWhJ
+R2KfJfhnthJbDkSWjTv
+BJSVSkvJBhDKhtMgJhJ
+fbJpJBhfFbhshBRJhfR
+fBJNtBRfBbPvwWHhfRB
+RnVjWs2QfBRhfbhfBwv
+cjTjDVDtwtnQwVSq2SK
+bhjKrTG9sJMSVJrjbJf
+jTDQbhHJcDsMjDmhJSV
+hJhnDTgdQMkSjbFGgdJ
+2SWpbTtRBhwgDKRfRnp
+JGTSgTvhbJQwJhJbNKh
+hQJjvJhgTGsFjDbPdkh
+rsPdT9dsPvJfrjJBfNK
+hbfbJfRbJbpN9ghJ2Kf
+MhfJSsbJTDmhbhMjJhJ
+FGqJgvbjGKBMbJRrjTb
+bJhTqJDTHFVSDSWSDjh
+
+#########.#########
+#...#.#.......#...#
+###.#.#######.#.###
+#.......#...#...#.#
+###.###.###.#.###.#
+#...#.#...#.#.#...#
+#.#.#.#.#.#.#.#.###
+#.#.#...#...#.#...#
+#.#.#.#####.#.#.###
+..#.#.#.........#..
+#########.#.#####.#
+#.....#...#.#.....#
+#####.###.#.###.#.#
+#.#...#...#.#...#.#
+#.###.#.#.###.#####
+#.#...#.#.#.......#
+#.#.#.#######.###.#
+#...#.......#...#.#
+#########.#########
+
+
+Room "P":
+
+JPbJhTjdDQJbrTJbhbJ
+wvhfbhjSpNWqfJPWSWs
+RbcvnGjTVbrhfwVTDbJ
+cqwTbJbKJhWpcSDTDjJ
+BPSbhbJSsJhBcDjbrTJ
+FShJBfhgsfRBfMhMqMb
+BPKRcmJbNtfcvcjVTkp
+cHJNv2phJkqwpwTDJbf
+fJbhjTSWCwgQFmGdDCf
+Qw9phbKJmvBRhBh2bJN
+BfJnmK2TmJhJhWTDjGb
+BbJhvndgmjgdgCMDb2h
+RhNChDQfNbfhfcVGDTJ
+RNGWgdqFCJQhtcKcTjJ
+BhQrQhrsJbshvbJcGgK
+cKhJFpBcTJwDjpMsbJf
+BfJGtRfnKbWGJRhcGJB
+JwJBfJNChJgWbcJBnJh
+JqJv2TJNhMWjh2bNTDb
+
+#########.#########
+#.#.............#.#
+#.###.###.###.#.#.#
+#.......#...#.#...#
+###################
+#.#.......#.......#
+#.#####.###.###.###
+#...#...#.#.#.#...#
+#.#####.#.#.#.###.#
+..#.............#..
+###.###.#.#.#.#####
+#...#...#.#.#.....#
+#####.#.#.###.#.#.#
+#.....#.#...#.#.#.#
+#.#####.#.#.#.#####
+#.#.....#.#.#.....#
+###.#.#.###.###.###
+#...#.#...#...#...#
+#########.#########
+
+
+Room "V":
+
+MDhJhDpbPqbrpbTgbrh
+RhjtJTsFVhRhRJCFJFh
+fJTtbJQcbhRhshfRhRb
+NCbBfJsfJfwbfnkVHwH
+hVQnthStFHRh9bcDhwJ
+JDsbsJjVsJBPHbcDGkb
+bjVTSTjKfBRBbBfbBNb
+hjTjTDTtNWkWVSmtnjK
+hMjDTjCBJGWjGJfcjhb
+QhbJbTksJwjpchJNhJg
+NjsBhjvw9tJtFTDJbJR
+hDV9jdTqfcCRwGTjVSv
+hMdth9ChQfbRh2GgTgp
+nvbJhsRJq2J2JrtNCRf
+bDjDTqbhbJhrhJnCfBJ
+MjGDphpfBfFvPhJHfNp
+hbvJNdVsfFHMVTJPkKJ
+JdTWDQJmqRbcTjhbJNC
+hqhDTvhSDkVWTDTDJhv
+
+#########.#########
+#.#...#.#.......#.#
+#.###.#.#######.#.#
+#.#.#.#.#.#.#...#.#
+#.#.#.#.#.#.#.###.#
+#.........#.#.....#
+#.#.#####.#.#.###.#
+#.#.#...........#.#
+#.#.#####.#########
+..#.#.#.....#.#.#..
+#####.#.###.#.#.#.#
+#.......#.....#.#.#
+###########.#.#.#.#
+#...#.......#.....#
+#.#.#######.#.#####
+#.#.....#.#.#.....#
+#.#.###.#.###.###.#
+#.#.#.....#.....#.#
+#########.#########
+
+
+Room "k":
+
+hJKhJjKbhNChJhbdDdb
+RbRBhJRfcb2QRBhwbJh
+fRBfBfBRfJbtfRFvMgQ
+R2WVStNsfwjHfFmgHbh
+NDKJDsJQcVjdkHhnDjb
+rTkTGkJNmhbvwjgTDTh
+fhJbqNphFbMhbJkjDGb
+fNGgDGmQFT9bPhnTh2h
+cJBJPvbw9hJrVTDjTDJ
+vbqJhJDtwgGWGCbrhbM
+hTjWTdgtfBNKRNHcGSq
+JjTgGsRBfnpbcGTtNgC
+bDjsJRfBcJfbfcJFhbh
+JTCFhbRBwKJFtnKwbMh
+Jhm9JbfBhJhvwKRcGmJ
+RrqwGQfcKJjgshJbJFp
+FqrqfRbfRhDQFDjgbJh
+Jb9KBwCJcpJQcdhndGC
+hjHbJbhJvBhvhnDJhJb
+
+#########.#########
+#.....#...#.#.#.#.#
+#####.#.###.#.#.#.#
+#.#.....#.........#
+#.###.#####.#####.#
+#...#...........#.#
+###.#####.#######.#
+#...............#.#
+#.#.#.#.#.#.#####.#
+..#.#.#.#.#.....#..
+###.###.#.#########
+#...#...#.........#
+#.###.#####.#######
+#.#...#...........#
+###.#.###.#.#.###.#
+#...#...#.#.#.#...#
+#######.###.#.###.#
+#.......#...#.#...#
+#########.#########
+
+
+Room "b":
+
+JjCJpbhJCcjdGDdDTjb
+bjQMSVkdVkhbcpcDjDJ
+bhRJhGHRhFghJfBJhbh
+Bn9bJhbsnswgKBbfRBR
+BPSgkpJqrsBJfRJVsFv
+fchJbhJdqf2hJwbhBRJ
+2tbhJMCRJ2KMjqbVtRB
+hRFqwshwtJqJbjTjs2s
+cVWDqnpBwKPdgdjDkCf
+kGTjThBJhfRfhJPdq29
+RwKhPbNpJHRBhjqRhgt
+hbwm9ChnhJhbhJKbPsB
+MDtBbfBhJtbJ2TmTvBR
+RMsBMmSvhRfnDdtbgsB
+RhbhJhJhnscghBbrqRB
+NJhJbKBfhcqFCJrvbhR
+MjQnp2VsBnKh2bJbmTs
+whwDSGdS9jkThJDgQJQ
+NhbhjHNhbPVTDbhqbhv
+
+#########.#########
+#...#.........#.#.#
+###.#.#.#######.#.#
+#.#.#.#...#.#...#.#
+#.#.###.###.###.#.#
+#...#.#.#.........#
+#.###.###########.#
+#.#.#.#.......#...#
+#.#.#.#######.#.###
+..#...#............
+#.#.#####.#####.#.#
+#.......#.#.#.#.#.#
+#.#####.###.#.#####
+#.....#.#...#.#.#.#
+#.#.###.###.#.#.#.#
+#.#...#.#.........#
+#.#####.###.#######
+#.....#.#.........#
+#########.#########
+
+
+Room "D":
+
+hMTjDpJhbRMjDTjDhbh
+2vbDTtnSWVHPjTDjpfB
+bhjDTtMGhbd9Jbhb2Wq
+nCJTDVq2GpBbPHfFhrh
+PHhbCbdphRFdWTHRMqJ
+fb2p2phfhmHNTjDkmjQ
+cVj9DQJSgtMjDJhtwKB
+JbTvbQbDHBRPTDKRhbJ
+hbMDCwTpJm9mTbhNDdp
+sRbJSsPWgtfFdTjGKBF
+cSTjDshrvBfBcKJhfbR
+wCbDdsPHrvBJh2ShnCh
+BRrgQbcpJMmDhJbrbJh
+hfJBRhQbhbNJPmWVJbR
+rHhvFbfhBbKbBJbMTvR
+JbjdmKJBfJswHJRwhJf
+bKbQhbJSWDQFJRBwDqf
+MkgHhbDdTD9qMHFWgjq
+hbhbWjDHhGSTWjSb2jJ
+
+#########.#########
+#.........#.#.#.#.#
+###.#####.#.#.#.#.#
+#.#.#...#.#.#.....#
+#.#####.###.#.#####
+#...#...#.........#
+#.#.###.#.#########
+#.#.......#.#.....#
+###.#####.#.#.###.#
+....#.#...#.#.#....
+#####.###.#.#.#####
+#.............#.#.#
+###.#####.#.###.#.#
+#...#.....#...#.#.#
+###.#.#####.#.#.#.#
+#...#.#...#.#.....#
+###.#####.#.#.#.###
+#...#.....#.#.#...#
+#########.#########
+
+
+Room "h":
+
+rJbDjphJg9dgdJbJbrJ
+fJbhCwSjtbBRFDHBRFh
+wHNDVqJgsbQfnTjVvcC
+cbhTDjTHJbvcDjTjhfb
+FDhJhJgGdgG9hbGjTHb
+FhJRnpJRfBRFJhRJMJB
+chwVbFJbBbfhJfRBRJB
+cTHbJsMbJhvhVmtBR2Q
+chbcD9VbJTDpJvnQBPv
+sbcSbfPDbJjVjTDVkVT
+cSWjp2kDhbTjTdTgWGb
+wgDKbJnDhJDKhQJHJmh
+fcJwTVhJhTDtJHJGT9C
+BwpcdJhBhphQrhJQJtB
+fBRfBbVWKRbRwKh2phB
+BfhJhJKbSVtRfhcJchR
+bFbJgh2KJDQFWTSbwCh
+MkChmgTkjgSWbrDhJ2K
+bhbJvbhvJ9TDjWjTDhJ
+
+#########.#########
+#...#.............#
+#.#.###.#.#.#.#.###
+#.#.#...#.#.#.#...#
+###.###.#.#.#.#.#.#
+#...#...#.#.#.#.#.#
+###.###.#.###.###.#
+#...#...#...#...#.#
+###.#####.#.#.#####
+......#...#.#.#....
+###.#####.###.###.#
+#.....#...#...#...#
+#.#.#####.###.#.###
+#.#.#.#.#.#...#...#
+#.###.#.###.#.###.#
+#.....#...#.#.#...#
+#.#####.#####.###.#
+#.....#...#.....#.#
+#########.#########
+
+
+Room "C":
+
+hbTDjCJbj9TDjJbJbMb
+fbTjCBwbJfrTbMVvfBb
+nTCJsfnCfJfJbsbJQns
+bh2jSWpFvbfcDWSJcbB
+NVTKMDQwTWSHbhbhfMv
+bTDmqJQRbhJbNQfNQwb
+JTjqhbWV9HFqJfFbcSh
+hJgTSdKMvPqrqBFDWJb
+RMvhDQNVg9JFTmWhbhf
+shJbDqbgtcgshwjCcW9
+njVgjdGtBhBwqnKRJrs
+PgdqhJhRfhQFGKJFhfB
+bBRb9GdsJhqfB2hwJfb
+rshJHRhBhgGHFdbnCBJ
+fBJGdsJHrHhMQNDpJFq
+RBhqJFgJwKJscgCcKFp
+RchPTvcKRBJHfBRBbhB
+BRMqhdQBJhMgQBRNGKR
+hbhJjHbnbrvhbhNhJhJ
+
+#########.#########
+#.........#.#.....#
+###.#####.#.#.###.#
+#...#...#.#.....#.#
+#.###.#####.#######
+#.#...#.......#...#
+#.###.#####.#####.#
+#.#...........#.#.#
+#####.#####.###.#.#
+..#...#.........#..
+#.#####.###.###.#.#
+#...#...#...#...#.#
+#.#.#.#.#.#####.###
+#.#...#.#.....#...#
+###########.#.#.#.#
+#.#.........#.#.#.#
+#.#####.#####.#####
+#.......#.........#
+#########.#########
+
+
+Room "T":
+
+bJbhGKbJb9GgdGgjJhJ
+2WQhbnmvJvRJbfNhJQf
+bJsBbhFDhMWjh2hbDmv
+NDVtntNdbJbPDjhJDkb
+MTjWC2DmJbFWThPbhsb
+fhGTsJhfJfRbJPkjd9t
+RhsbtnSt2mvwSHNJRbB
+BbshVTDmbwhwphMJfhQ
+fhfhGDjSCwKBJFmh2CR
+HwqhbhdjkQfBMq2DJbc
+bHJkTjQbsfF9VbPDgbB
+hdjqPGmKJfRNgGVJwpB
+JqrjqhRnbB2CJNCJbhR
+JTQhdgSTp2bwCb9mgbB
+hjtMtfMgVjJRwJRJFbJ
+bgshJbJhrdJh2hnbNjJ
+bQJPTphKfbJbJPDjJrJ
+htbQhsMVkhRfwWjTbFK
+bvJvhVvJWgWSVTjDjqJ
+
+#########.#########
+#.....#.#.....#.#.#
+#.###.#.#####.#.#.#
+#.#...#.#...#.#.#.#
+#.#.#.#.#.#####.#.#
+#.#.#.#.#.#.#.#...#
+#.###.#.#.#.#.#.###
+#.#...#...........#
+#.#.#.###.#####.#.#
+..#.#.........#.#..
+#########.#.###.#.#
+#.#.......#.#...#.#
+#.#.###.###.###.###
+#.#.#...#.#...#...#
+#.#######.#####.###
+#.............#...#
+#####.###.#.#######
+#.....#...#.......#
+#########.#########
+
+
+Room "c":
+
+JbTDKhdjTvhbJPbMJhb
+NChTWCRPDTvRfRhBJQB
+JnTjDkWvhbhRBRfRhRf
+fJhbTQbPSVSHRfRFHFH
+fn9TCwvBrJhbBRBcbFp
+RJvbtBPWVJwvcVSthRb
+RJhTVSQMbhfhFGh2kQh
+fRJhJT9QbRcVvnjbBcq
+fRBRhCbRwWmTDgKJhnK
+9kHnKcGSkCnjCbNsJh2
+RfPgktbJt2dhnjKnSVJ
+fRhJhfbdmb2DTbnjgjh
+BfJTdQPQFDgjTDjb2Dh
+fBbTtfBfFhcgjGDhbMh
+fbMjQBbBNbBwKFjDVkC
+FK2hbhMmDKbBfRrTKRB
+JcdTbMHcKhPtfwWKRBh
+bhcgpBPsNCBfRJhfBwC
+2jHhJbJnhRhbNTqhbhb
+
+#########.#########
+#...#.....#.......#
+#.#####.###.#####.#
+#.........#.#...#.#
+###.#.#.###.#.#####
+#.#.#.#...#.......#
+#.#.###.###.###.#.#
+#.#.#...#.#...#.#.#
+#.#####.#.#.###.#.#
+......#.....#.#.#..
+#######.###.#.#####
+#.......#.........#
+#.#.#.#####.#.###.#
+#.#.#.#.....#...#.#
+#.#########.###.###
+#.#...........#.#.#
+#####.#.###.#.#.#.#
+#.....#.#...#.#...#
+#########.#########
+
+
+Room "2":
+
+hjTpJhPbr9DThrjJrTC
+JDTQRB2Kf2DTjWKrWhJ
+JTjSQRb9VbhMDKnSTDJ
+bhJDtnTsrbFHbhPjTph
+wkDp2TjsFDVDSTWhJhf
+b2JnDjTmVbPjhbhJfrq
+MjDphKhWdTHJbfwWSVh
+hJDtJfhJkDjWH2kDjDC
+JDCRBfRbVKMDjdSdGKb
+CJ9mksnTj9VDJNJhJbP
+cbhJB2gTdkjTCPTjbMq
+wJhJvPqbQndJNSbPGkb
+cDthG9KMqM9TdDgqf2K
+FCBbqhbwKhwbJbhbkJR
+Rh2hJTjtRMWgGWjpnhf
+cdDgbhbqJBbHFghnThR
+BNJBbmDTKNhPtwjDgJh
+wCrVhbhTkjhJfcjCFgK
+JhJhTDTjWGDJbNJhJbJ
+
+#########.#########
+#.....#.........#.#
+#####.#.#########.#
+#.#.#.#.#.#.#...#.#
+#.#.#.#.#.#.#.###.#
+#.#...#.....#.#...#
+#.#.###.#####.#.###
+#.#.#...#.#.....#.#
+#.#.###.#.#.#####.#
+..#.#.....#.....#..
+###.###.###.#####.#
+#.........#.......#
+#.#####.###.#######
+#.#...............#
+###.#####.#########
+#...#.......#.....#
+#.#.###.#####.###.#
+#.#.#...#.......#.#
+#########.#########
+
+
+Room "n":
+
+rpJCJdjTDvMhbPDJPhb
+hNCNjQbJhJNgW9TDWDH
+hjWpJsfFVvrWpJPTjJb
+hJhBJQnSGhFJcbFTJbf
+BfR2j9bJfhwbJbNgbBR
+BR2KbNKFvFShJkhRbRB
+wWjvBbRndWTDbRJFVtB
+FDJbfBfJwjhMbfcWKNH
+FJhtNsRnsrTWdvRh2Tb
+mbPVD9mTS9DhJrHfrJP
+whBrdqRbDmDJMVD9qhR
+wbJBJMthd9GT9GbJrWv
+RrdsPsRbsfFhfchMSDb
+BJbRBhfMQBFbJwjkdGb
+JMjQNhbRhfFDbNJfBNJ
+MtbkdGJbJbFbPGKJbMh
+hRhsJhJjVK2TthcgTHh
+MVKJhdTDjmDKwChFgdq
+NJhbjHJDjkJbJnbJh2h
+
+#########.#########
+#...#.....#...#...#
+#.###.###.#.#####.#
+#.#...#.#...#.#.#.#
+#.###.#.#####.#.#.#
+#.#.#.....#...#.#.#
+#.#.###.###.###.#.#
+#...#...........#.#
+#.###.#.#########.#
+..#...#...#.....#..
+#.###.#.#.#.#####.#
+#...#.#.#.......#.#
+#########.###.###.#
+#...#.......#.....#
+###.#####.#####.###
+#.#.#.......#.#...#
+#.#.#########.#####
+#.................#
+#########.#########
+
+
+Room "g":
+
+hbDjdgDKMWKMTJbMDjK
+BbJCbJbWtPmVTDWSChf
+BRbWTDgTHb2bMJrbnvJ
+NmbJhJvJKPbrqPVDhJb
+bthWVChJQcTmGWjhrVq
+MkDTKNtJRFJhNbJrkbJ
+bJrgWDtNStrbMjmHNDs
+JDshbGVGKFWjqJWTjCf
+bdvhgQrqFmTjDTjgpbR
+GqJgvhbJQwgjGjKb2hw
+BJjQJdgTtJNKnhcGjhf
+bhDkpbfb9JhwGhJnJbt
+PDdqfbQJ9dvbwgJbMbJ
+BPqPtJfJsNgJb2dSkjK
+fJbHbNQMkbwgTChb9hB
+BPjDgdtRnbBwCFgpfMq
+BfJjQBJBPbBRhRbhJNp
+RbJgqJhkHhs2JNjTDCB
+2hbSbJTWDC2DTDTDbJh
+
+#########.#########
+#.#.#...#.........#
+#.#.###.#########.#
+#.#.#...#.......#.#
+#.#.#.###.#.#######
+#.......#.#.#.....#
+###.#.###.#####.###
+#...#.......#.....#
+#######.#.#####.#.#
+........#.....#.#..
+#.#######.#####.###
+#.#...............#
+###.#####.###.###.#
+#...#.......#...#.#
+#.###.#.#.#####.#.#
+#.#...#.#.....#.#.#
+###.#.#########.#.#
+#...#.#.........#.#
+#########.#########
+
+
+Room "W":
+
+rTDjphJMJwKJhrKJGjJ
+bhChRwvcbh2twqnjqbh
+bhs2SQbnCJpBchbJhcq
+2pBJjSQbBbmWvrWHfBb
+hVsbDpRfRJ9TJnpPHRf
+bTVKhVWmHhQPhrHndVv
+MbJ9GjKBhDtBhNGdvMh
+wjTHJhVWCJFVqhbcG9K
+hMjDTprDsBfJPSdHRfh
+DvbhJsJrSk9Hfh2JhJM
+hbWQJNGHrsFDVWjTDhR
+fbK2VjvMvRwTKMDhrgv
+BJSGDTDvrqwhwWTDqhb
+fhTvbTgGtJmCFpMJhJB
+nDpJjGqfBbRbhwVjVSv
+JTWpPqhqNH2jJNGgdTK
+rTg9HbjCbMJhbJsh2hb
+JMvhbJpnscDSWJNhJhb
+hqJDSDVDWmjTjTDTSVH
+
+#########.#########
+#...#.#.....#.#...#
+#.#.#.#.#####.###.#
+#.#.......#...#...#
+#####.#######.###.#
+#.#.......#.#...#.#
+#.###.#####.###.#.#
+#...#...#.#...#...#
+###.#.###.#.###.###
+..#.....#.#.....#..
+#.#####.#.#.###.#.#
+#.............#...#
+#########.#.#.#####
+#.........#.#...#.#
+#.#####.#.###.###.#
+#.#.....#...#.....#
+#.###.###########.#
+#...#.#.........#.#
+#########.#########
+
+
+Room "R":
+
+hJhbjKhPjvJbKJbMJhb
+FHBJgvcHbJQbRBfcTSq
+cbfJRhBhwbBfRcSWThJ
+fhsR2VQRwGqBRfJbhJB
+cjHBhD9HRbhBcVQwqBf
+wDhRhpfhRhRn9bhRhRf
+fbJBhtNsBRfrHJbBFSH
+fFvBrVdWtNtwJRwSWjh
+fcDHJbqMSTswDSWbhPh
+k9DdbJChJG9tMTjhBfP
+BcK2JbmjTtJcSDGKNmt
+hfcdpbkGpwhFDKhFhJB
+rsRhBrQBRFbcK2bJhGH
+fJBPsJRBRfMsNdTDhNC
+hPQJ2pBRfbBcK2TjJPQ
+JscGpJBf2CfR2gdhbqR
+PtRfRJsNpbRJPs2CMdQ
+BJhRfJsrQMtbtcbJbJB
+bJDvhbqhJBbJHJbjTDq
+
+#########.#########
+#.#.#.......#.#...#
+#.#.###.###.#.#.###
+#...#.#.#.....#...#
+#.###.#####.###.###
+#.................#
+#.#########.#.#####
+#.#.........#...#.#
+###.#.#.#.#.#####.#
+..#.#.#.#.#.....#..
+#.###.#####.#.###.#
+#.#.....#...#...#.#
+#.#####.#.#####.#.#
+#.#.....#.#.....#.#
+#.###.#.#.#.###.###
+#...#.#.#.#.#.....#
+#.###.#####.###.#.#
+#.#...#.......#.#.#
+#########.#########
+
+
+Room "9":
+
+MgdJbDChJnDTdJhPbPb
+fJNGJbBRBJpbtrWVTVh
+hJpNCBRBNDshmVbhrhJ
+rjmCFvwvJhtbfrhRFDv
+bPqfBhBbQhWkvRJfRMJ
+JqbFvBRhsJTsJBFWSmb
+hbkmKB2KfhJfFVSjJNh
+BbvhnsbRBfBRFTDjDTb
+fhjChkSkQfFVWgDjgGJ
+khP9Dshv29mbJVhbJbP
+2GvhbvJTKhwDCJPvbhB
+bvbTDdDjVjmpwVqrWSH
+hgTdgqMjGjQRwKMWhJh
+hbPQbrtJtbQBJwkdjWv
+fMsfbQfPsbQBhQbndDJ
+nsBchbhRwhJfJkdJwdp
+htBFbJGQwpr9CRwChBf
+JHJ2KbtJRbBRhbfnJRb
+bDTDvhHbqPqhbTWDbNb
+
+#########.#########
+#.#.#.....#...#.#.#
+#.#.#.#####.###.#.#
+#.#.#.#...#.#...#.#
+#.#.#.#.###.###.#.#
+#.#.#...#...#.#...#
+#.#.###.###.#.#.###
+#.....#...#.#.....#
+#.#.#.#.###.#.###.#
+..#.#...........#..
+#########.###.#.###
+#...........#.#...#
+#####.#.#.#######.#
+#.....#.#.......#.#
+#####.#.#.###.###.#
+#.....#.#.#.#.#...#
+#####.#####.###.###
+#.............#...#
+#########.#########
+
+
+Room "f":
+
+hPDbJphbCfPDjhJbKhJ
+NQrJbwmbR2thJhFJfNQ
+bfRrHJNDSK2QfBcbRbs
+wqfBbJhTpNTmtfBMmCR
+chRBFHhJfbTHfRcQJ2q
+BbfRBhR2WjphSkHnDjb
+fw9HBNthbJ2gjWbJbhb
+cqbrVDtf2SdSTjC2sfB
+wJbJbgQBJhcDjbJPvcs
+kKFhJb2WswSgDjT9bhw
+JFVTvhChkmhnDjhbMGQ
+rkgjDCwGs2GdGDJhJfB
+RJwGbhBbRbQfcGTVhJR
+chJ2gCBrHJsfBRbhPjQ
+wdDKbfRhPTsJbcWs2bh
+RnKbJsfJQhnKhkpNGdb
+npFGhJRMsNdtMtwbRwK
+MvbhJbtRfJsbRbBJtBJ
+nTjhnTHbhrVhnbNbJnh
+
+#########.#########
+#.#.....#.....#...#
+#.#####.#.#.#####.#
+#.#.#...#.#.#.#.#.#
+#.#.###.###.#.#.#.#
+#.#.#...........#.#
+#.#.###########.#.#
+#.....#.#...#.#.#.#
+#.#####.#.###.#.#.#
+..#...#.#.......#..
+#.#.###.#.###.#.###
+#.#.........#.#...#
+#####.###.#.#.###.#
+#.......#.#.#...#.#
+#.###.#.#####.#.#.#
+#.#...#...#...#.#.#
+#####.#.#.#.#.#.#.#
+#.....#.#.#.#.#.#.#
+#########.#########
+
+
+Room "q":
+
+bjDphbhbDWKrJhMDTbJ
+hbDtNtRbJhRfbBcjbJB
+RbJVCfRBRNmHBFSJhRB
+BNGDSWtNtJQb9VjTvcv
+BJHhDjWKfJkjHhPDJBb
+BJpJbJKNQbwTDmVDTqR
+RJV9mjQJNswjhNTbhbB
+2DTqhJwWCcVGgdhb2tB
+hTdjK2tJV9pJB2JnjQf
+pbJbSKfPdsFbnbJbgV9
+BfJDjVsBfhcGdhNgshs
+B2GDjGsbwChJcbrtfrt
+NgsMTHcKR2jKJMvRfbR
+MvfcDJBRnbJVKnKJFKB
+RrsBhCJhbJdJNhJhQRf
+RJbRhFKJSCBbrhbhJbR
+hPpJ2HNphRwVqrHRrhf
+hvRhJTDVQBRbMqbFvhb
+bTWVTDTDW9VWSDWVDSh
+
+#########.#########
+#.#.#.#.#.#...#.#.#
+#.#.#.#.#.#.###.#.#
+#.....#...#.#.#...#
+#.#.#.#.###.#.###.#
+#.#.#.........#.#.#
+#############.#.#.#
+#...........#.....#
+#.#########.#.#####
+..#.#...........#..
+###.#.###.#.###.#.#
+#.....#...#.#...#.#
+###.#.###.#.#.#.#.#
+#...#...#.#.#.#.#.#
+#.###.###########.#
+#.#...#.......#...#
+#####.###.#.#####.#
+#.....#...#.#.....#
+#########.#########
+
+
+Room "K":
+
+JpJGTDdgD9dDTdghJrp
+hnjHJdsbPsnTKJnJFvJ
+2phbKJhJq2jpcjJPvMb
+hWsh2KhgGjKbcDhNgHb
+PDWth9bJBhbJNDjTvbs
+bMDWKRJDmShBPbhbPJB
+rHhTkVCJchb29jSvNTt
+BMDjsbsfwbcDWhPjChR
+RJbhHbsBnpBbhJFhJRB
+HJ2pbp2SdSktwVvhDW9
+JSpRhmgdmJfnSjpJGgq
+hb9mDtBfbhmdTJhbqwC
+nGsbrvRFdKRwdbJrgQR
+hvfMqbQBfJBRBPtRBRf
+brtBPdHfwKRfwvhfBJR
+nvfJbhJtBfBhFJhtRrv
+Mj9KbdgQhJwCbJgtR2h
+FKBbMQRwDpfhbDQhcTh
+JbhbHbJ2JfNJbTvJWTb
+
+#########.#########
+#.....#.......#.#.#
+###.#.#########.#.#
+#.#.#...#.#.#.#.#.#
+#.#####.#.#.#.#.#.#
+#.#.#.....#...#.#.#
+#.#.#.###.#.###.#.#
+#.....#.......#.#.#
+#.#####.#.#.###.#.#
+..#.#...#.#.....#..
+###.###.#.#.#.#.#.#
+#.......#.#.#.#.#.#
+#####.#.###.#.#.###
+#.....#...#.#.#...#
+#####.###.#.###.#.#
+#.......#.#...#.#.#
+#####.#.#.#.#.###.#
+#.....#.#.#.#.#...#
+#########.#########
+
+
+Room "m":
+
+bhjChjCJjsbPDJbKbJh
+fJhRbJRJbntRJPhRwvR
+NtRfBnQBfbsRBRPmkTv
+bFqBfJwHFJfBFVvbnTh
+wshRNWsJcbwSWKJPTDC
+B2WshC2WkDVTJ2QBPhb
+fbTmTtMbcJbPhbSW9TJ
+wbMqbSshQhFVTJrbJrC
+RMvPpbVjscvMjDSTJBb
+tbJqBJbJ9STqrjbJPWd
+hrDjW9mTkgTDQPTWVhb
+JtJjKJfbQ2gKnmjgjTK
+hbJjkgvMqhtRrWJ2jbB
+NphbRfbWKhtfFdDgDJB
+bW9WtFpPHrQbBFbJMJf
+PGtJsJBJhqJrsFdGSpf
+BJBMthkDGdJhbBbcKfb
+RJvRFpFJRFgDhwpBfcb
+hJDvJbJhqR2hJHbhbNh
+
+#########.#########
+#.#.#.............#
+#.#.###.###########
+#.....#.....#.#...#
+#####.#.#####.#.###
+#...#...#.....#...#
+#.#.###.#.#####.#.#
+#.#...#.........#.#
+#.###.#.#.###.#.#.#
+..#.....#...#.#.#..
+###.###.#.#.#.#.###
+#...#...#.#.#.#...#
+#.###.#.###.#######
+#.#...#...#.......#
+#####.###########.#
+#.............#.#.#
+#######.#######.###
+#.................#
+#########.#########
+
+
+Room "r":
+
+bjTCJhJhGkGdTgGDjbh
+rTdmkQBhHJbnJh2Jhbs
+hJhRfnsbrDhrgbhb2pf
+rqbtJb2mqrhfnDWHbBR
+fJTHbshtJRbsbJbhVmq
+RbTChQbwvRhfFqfbgvb
+fbhsMmW9JNkWShBrVTq
+cvhfJRJ9TpBMDj9WTjC
+fJwqhqrshkSWbJbPDJB
+Vm9JbJHbPmjChBPHMhN
+PqwhFDjGsnp2WSmd9jK
+FCcCBrgQfh9DGhfBJbs
+BfBhJhfbfhtMSCJ2hJB
+hfFJhjsJkJRFhFGgTHJ
+Jhwbrd9JRMQFpbBNDdK
+nDtrQBhPsRBf2K2gpBR
+PgHfbwJfRJBcJFpRBRh
+JFJwbNpBwbhRPsBhfwC
+hWbJbjvbhMTvJhnbhbh
+
+#########.#########
+#...#...#.#...#...#
+###.###.#.###.#.###
+#.#.#.#.#.........#
+#.#.#.#.###.#.#.###
+#.#.......#.#.#...#
+#.#####.#####.#.#.#
+#...#.......#.#.#.#
+#.###.#.#.#########
+..#...#.#.....#....
+#.#.#.#.#.#####.###
+#.#.#.#.#.........#
+#.#.#.#.#.#.#######
+#.#.#.#.#.#.......#
+#####.#.###.###.###
+#.....#...#...#...#
+#.###.#.#####.###.#
+#...#.#.....#...#.#
+#########.#########
+
+
+Room "j":
+
+JDjGDhbhKNgdjdDpPjC
+bjDsJbNjtbfwhnpnvbv
+hCJSsNjCR2qnjbFjDhJ
+PtbTVTG9HbMjdb2DjJf
+h2DdChHFJRfhNTJbhbf
+JGTQnDpBJs2sPbPqfRf
+PHrHJb2WjQJmvhcDW9H
+bhbrWtrTG9pFhwSDJ2h
+PVTHJktMvhfcjSjDjTb
+HhjdjvhbhJ9VjJrTJbP
+bhrQbCbdSTSdjTSDJwq
+cVqhbSjtrgjmgDdTdVK
+JbhbGhPHbJbsnhnJNKR
+JVWDmdHhTjg9TDbPhJb
+JjDjqJbDGgvwdgdWjgJ
+hDjTDjTKJbJQBRNgbJb
+MGDTjgjVCJhHR2JcDTq
+JhbDjHbpcSDbwGhnDTb
+JjDTDTjVWGDJbNTjDTb
+
+#########.#########
+#...#.......#.#.#.#
+###.#########.#.#.#
+#.........#.#.#...#
+###.#####.#.#.#.###
+#...#.....#.......#
+#.#.#####.#.###.#.#
+#.#.#.........#.#.#
+#.#.#####.#.#.#.###
+..#.#.....#.#.#....
+###################
+#.............#...#
+#####.###.#.#.#.###
+#.....#...#.#.....#
+#########.###.#.###
+#.........#.#.#...#
+#######.###.#.###.#
+#.......#.......#.#
+#########.#########
+
+
+Room "w":
+
+JbphTDKbMHhrbJbPTjh
+cJ2DjTkqBJsfbcSVhJb
+2KbhjpwDHJRcVSJbJRf
+hQfJhtFJhBRcjhJFSqf
+JntRbQBrSqRBrbBRJGH
+njSWTVsfrh2SsbBcDVJ
+bhbKhTtwShbhfRBRPJb
+NtbQbjSsrJfBcvRfcbf
+PQhBrbJRwJBFVjvwSgH
+sJfRfhnsRbRfJbhwbJP
+wDkv2Sg9mW9QcWSqbJf
+chRMGdsbRJtcVgGdWmq
+wCBRBRfJsPQwpBR2pFC
+RJhRbRfJsJhbfJcpJhB
+FpMHMshMHrGgkpJBrbR
+RJRrqFCwCRJfhbJWkpb
+FJhJhRBRfRPmgGdJh2b
+JbJdSQbJhJBbRf2TjdJ
+JVDvhWjDTChbq2Tjbnb
+
+#########.#########
+#.#...#...#.....#.#
+#.###.#.###.#####.#
+#.#.#.....#.#.....#
+#.#.#.#####.#.#####
+#...#.#.#.#.....#.#
+###.#.#.#.#.#####.#
+#...#.#.#.....#...#
+#.#.#.#.#.#####.###
+..#.#...........#..
+#.###.#.#.#.###.#.#
+#.#...#.#.#.#.....#
+#.###.#.###.#.#####
+#.#...#...#.#.....#
+#.###.#.###.#####.#
+#...#.#.#.......#.#
+#.#.###.###.#.#.###
+#.#.#.....#.#.#...#
+#########.#########
+```
+
+First, we could think about naively [BFS](https://en.wikipedia.org/wiki/Breadth-first_search) over the full grid after the recursive expansion. That is obviously not going to work here because the fully expanded grid is astronomically large.
+
+We break the problem down grid by grid. For each mundane grid, it is easy to observe that we have **4 doors per side, centered**. When traversing through the grid, we only care about the distances between pairs of doors. 
+
+For the implementation, we will go with a simple BFS on each grid with the `(x, y, dist)` queue we had in [Day 10: Icy Expanse](/blog/adventofcode-2026/challenge-10), then store the distance in a `dist[4][4]` matrix in **North, East, South, West** order.
+
+```wasm showLineNumbers{1}
+(func $get_door_pos (param $door i32) (param $size i32) (result i32 i32)
+  (local $x i32)
+  (local $y i32)
+
+  local.get $size
+  i32.const 2
+  i32.div_u
+  local.set $x
+
+  local.get $x
+  local.set $y
+
+  ;; N E S W
+  local.get $door
+  i32.const 0
+  i32.eq
+  if
+    i32.const 0
+    local.set $x
+  end
+
+  local.get $door
+  i32.const 1
+  i32.eq
+  if
+    local.get $size
+    i32.const 1
+    i32.sub
+    local.set $y
+  end
+
+  local.get $door
+  i32.const 2
+  i32.eq
+  if
+    local.get $size
+    i32.const 1
+    i32.sub
+    local.set $x
+  end
+
+  local.get $door
+  i32.const 3
+  i32.eq
+  if
+    i32.const 0
+    local.set $y
+  end
+
+  local.get $x
+  local.get $y
+)
+
+(func $get_door (param $x i32) (param $y i32) (param $size i32) (result i32)
+  (local $last i32)
+  (local $res i32)
+
+  local.get $size
+  i32.const 1
+  i32.sub
+  local.set $last
+
+  i32.const 0xffffffff
+  local.set $res
+
+  local.get $x
+  i32.const 0
+  i32.eq
+  if
+    i32.const 0
+    local.set $res
+  else
+    local.get $y
+    local.get $last
+    i32.eq
+    if
+      i32.const 1
+      local.set $res
+    else
+      local.get $x
+      local.get $last
+      i32.eq
+      if
+        i32.const 2
+        local.set $res
+      else
+        local.get $y
+        i32.const 0
+        i32.eq
+        if
+          i32.const 3
+          local.set $res
+        end
+      end
+    end
+  end
+
+  local.get $res
+)
+
+(func $bfs (param $name i32) (param $size i32) (param $door i32)
+  (local $row i32)
+
+  (local $x i32)
+  (local $y i32)
+  (local $dist i32)
+  (local $target i32)
+
+  (local $dir i32)
+  (local $nx i32)
+  (local $ny i32)
+  (local $pos i32)
+
+  i32.const 0x10000
+  i32.const 6
+  i32.mul
+  local.get $name
+  local.get $door
+  call $get_dist_row
+  local.set $row
+
+  call $init_queue
+
+  local.get $size
+  local.get $size
+  i32.mul
+  call $init_vis
+
+  local.get $door
+  local.get $size
+  call $get_door_pos
+  local.set $y
+  local.set $x
+
+  local.get $x
+  local.get $size
+  i32.mul
+  local.get $y
+  i32.add
+  call $set_vis
+
+  local.get $x
+  local.get $y
+  i32.const 0
+  call $enqueue
+
+  loop $loop_bfs
+    call $dequeue
+    local.set $dist
+    local.set $y
+    local.set $x
+
+    local.get $dist
+    i32.const 0xffffffff
+    i32.ne
+    if
+      local.get $x
+      local.get $y
+      local.get $size
+      call $get_door
+      local.set $target
+
+      local.get $target
+      i32.const 0xffffffff
+      i32.ne
+      if
+        local.get $row
+        local.get $target
+        i32.const 8
+        i32.mul
+        i32.add
+
+        local.get $dist
+        i64.extend_i32_u
+        i64.store
+      end
+
+      i32.const 0
+      local.set $dir
+
+      loop $loop_dir
+        local.get $x
+        local.get $dir
+        i32.const 0
+        i32.eq
+        i32.sub
+        local.get $dir
+        i32.const 2
+        i32.eq
+        i32.add
+        local.set $nx
+
+        local.get $y
+        local.get $dir
+        i32.const 3
+        i32.eq
+        i32.sub
+        local.get $dir
+        i32.const 1
+        i32.eq
+        i32.add
+        local.set $ny
+
+        local.get $nx
+        local.get $ny
+        local.get $size
+        local.get $size
+        call $get
+        i32.const 46 ;; .
+        i32.eq
+        if
+          local.get $nx
+          local.get $size
+          i32.mul
+          local.get $ny
+          i32.add
+          local.set $pos
+
+          local.get $pos
+          call $get_vis
+          i32.const 0
+          i32.eq
+          if
+            local.get $pos
+            call $set_vis
+
+            local.get $nx
+            local.get $ny
+            local.get $dist
+            i32.const 1
+            i32.add
+            call $enqueue
+          end
+        end
+
+        local.get $dir
+        i32.const 1
+        i32.add
+        local.set $dir
+
+        local.get $dir
+        i32.const 4
+        i32.lt_u
+        if
+          br $loop_dir
+        end
+      end
+
+      br $loop_bfs
+    end
+  end
+)
+```
+
+Now, zoom out a little bit. It is a little bit hard to recognize but now each door acts as a node in a weighted graph built from the expanded final grid. Thus, this becames a shortest path in a weighted graph problem, and every route is a sequence of moves either inside or outside by crossing the boundaries. The sequence inside, we have calculated it earlier and stored in `dist[name][4][4]` for each mundane grid.
+
+To solve this problem, we utilize [Dijkstra's algorithm](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm) to get the shortest path in the new weighted graph.
+
+A node in this graph is in the format $(row, col, dir)$. For example $(1, 2, N)$ means that this is the North door of the child grid at $(1, 2)$. Let's say we start from $(1, 2, N)$, we can choose to:
+- Move in that same grid to $(1, 2, W)$ using $dist[A][N][W]$ steps (with $A$ being the name of the child grid at $(1, 2)$), or,
+- Move to the northside child grid, assume it is through the South door $(0, 2, S)$ of the child grid $(0, 2)$. This would take $1$ step.
+
+Now, we need to implement our Dijkstra solution. We have these helpers, `$find_closest` to pick the next door with the smallest total distance from the starting door (technically a priority queue on the go), and `$update` to calculate the sum between the current distance and the moving cost, then decide whether to update the distance table (either over a worse distance or on a new door with distance $-1$).
+
+```wasm showLineNumbers{1} 
+(func $update (param $node i32) (param $dist i64) (param $end i32) (result i32)
+  (local $addr i32)
+  (local $old i64)
+
+  local.get $node
+  call $get_dist_ptr
+  local.set $addr
+
+  local.get $addr
+  i64.load
+  local.set $old
+
+  local.get $dist
+  local.get $old
+  i64.lt_u
+  if
+    local.get $addr
+    local.get $dist
+    i64.store
+
+    local.get $old
+    i64.const 0xffffffffffffffff
+    i64.eq
+    if
+      local.get $end
+      local.get $node
+      i32.store
+
+      local.get $end
+      i32.const 4
+      i32.add
+      local.set $end
+    end
+  end
+
+  local.get $end
+)
+
+(func $find_closest (param $end i32) (result i32 i64 i32)
+  (local $i i32)
+  (local $node i32)
+  (local $dist i64)
+
+  (local $min_ptr i32)
+  (local $min_node i32)
+  (local $min_dist i64)
+
+  i32.const 0x10000
+  i32.const 9
+  i32.mul
+  local.set $i
+
+  i64.const 0xffffffffffffffff
+  local.set $min_dist
+
+  loop $loop_min
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load
+      local.set $node
+
+      local.get $node
+      call $get_dist_ptr
+      i64.load
+      local.set $dist
+
+      local.get $dist
+      local.get $min_dist
+      i64.lt_u
+      if
+        local.get $i
+        local.set $min_ptr
+
+        local.get $node
+        local.set $min_node
+
+        local.get $dist
+        local.set $min_dist
+      end
+
+      local.get $i
+      i32.const 4
+      i32.add
+      local.set $i
+      br $loop_min
+    end
+  end
+
+  local.get $end
+  i32.const 4
+  i32.sub
+  local.set $end
+
+  local.get $min_ptr
+  local.get $end
+  i32.load
+  i32.store
+
+  local.get $min_node
+  local.get $min_dist
+  local.get $end
+)
+```
+
+Then we have the Dijkstra itself. This is pretty much similar to the normal setup for a Dijkstra's algorithm.
+
+```wasm showLineNumbers{1}
+(func $dijkstra (param $name i32) (param $door i32) (param $prev i32) (param $next i32)
+  (local $room i32)
+  (local $grid i32)
+  (local $size i32)
+  (local $front i32)
+  (local $end i32)
+
+  (local $node i32)
+  (local $dist i64)
+  (local $tile i32)
+  (local $side i32)
+  (local $row i32)
+
+  (local $to i32)
+  (local $w i64)
+  (local $nx i32)
+  (local $ny i32)
+
+  local.get $name
+  call $get_room
+  local.set $room
+
+  local.get $room
+  i32.load
+  local.set $grid
+
+  local.get $room
+  i32.const 4
+  i32.add
+  i32.load
+  local.set $size
+
+  i32.const 0x10000
+  i32.const 8
+  i32.mul
+  i32.const 255
+  local.get $size
+  local.get $size
+  i32.mul
+  i32.const 32
+  i32.mul
+  memory.fill
+
+  i32.const 0x10000
+  i32.const 9
+  i32.mul
+  local.set $front
+
+  local.get $door
+  local.get $size
+  call $get_door_node
+
+  i64.const 0
+  local.get $front
+  call $update
+
+  local.set $end
+
+  loop $loop_dijkstra
+    local.get $front
+    local.get $end
+    i32.lt_u
+    if
+      local.get $end
+      call $find_closest
+      local.set $end
+      local.set $dist
+      local.set $node
+
+      local.get $node
+      i32.const 4
+      i32.div_u
+      local.set $tile
+
+      local.get $node
+      i32.const 4
+      i32.rem_u
+      local.set $side
+
+      local.get $prev
+      local.get $grid
+      local.get $tile
+      i32.add
+      i32.load8_u
+      local.get $side
+      call $get_dist_row
+      local.set $row
+
+      i32.const 0
+      local.set $to
+
+      loop $loop_door
+        local.get $row
+        local.get $to
+        i32.const 8
+        i32.mul
+        i32.add
+        i64.load
+        local.set $w
+
+        local.get $w
+        i64.const 0
+        i64.gt_s
+        if
+          local.get $tile
+          i32.const 4
+          i32.mul
+          local.get $to
+          i32.add
+
+          local.get $dist
+          local.get $w
+          i64.add
+
+          local.get $end
+          call $update
+          local.set $end
+        end
+
+        local.get $to
+        i32.const 1
+        i32.add
+        local.set $to
+
+        local.get $to
+        i32.const 4
+        i32.lt_u
+        if
+          br $loop_door
+        end
+      end
+
+      local.get $tile
+      local.get $size
+      i32.div_u
+
+      local.get $side
+      i32.const 0
+      i32.eq
+      i32.sub
+
+      local.get $side
+      i32.const 2
+      i32.eq
+      i32.add
+      local.set $nx
+
+      local.get $tile
+      local.get $size
+      i32.rem_u
+
+      local.get $side
+      i32.const 3
+      i32.eq
+      i32.sub
+
+      local.get $side
+      i32.const 1
+      i32.eq
+      i32.add
+      local.set $ny
+
+      local.get $nx
+      local.get $size
+      i32.lt_u
+
+      local.get $ny
+      local.get $size
+      i32.lt_u
+      i32.and
+      if
+        local.get $nx
+        local.get $size
+        i32.mul
+        local.get $ny
+        i32.add
+        i32.const 4
+        i32.mul
+
+        local.get $side
+        i32.const 2
+        i32.add
+        i32.const 4
+        i32.rem_u
+        i32.add
+
+        local.get $dist
+        i64.const 1
+        i64.add
+
+        local.get $end
+        call $update
+        local.set $end
+      end
+
+      br $loop_dijkstra
+    end
+  end
+
+  local.get $next
+  local.get $name
+  local.get $door
+  call $get_dist_row
+  local.set $row
+
+  i32.const 0
+  local.set $to
+
+  loop $loop_res
+    local.get $to
+    i32.const 4
+    i32.lt_u
+    if
+      local.get $row
+      local.get $to
+      i32.const 8
+      i32.mul
+      i32.add
+
+      local.get $to
+      local.get $size
+      call $get_door_node
+      call $get_dist_ptr
+      i64.load
+      i64.store
+
+      local.get $to
+      i32.const 1
+      i32.add
+      local.set $to
+      br $loop_res
+    end
+  end
+)
+```
+
+We derive our recursive solver that works within **levels**. It builds the tables bottom up through:
+- Level 0 with mundane grids,
+- Level 1 with mundane children in a recursive template,
+- ...
+- Level 9 with the 8 recursive expansions.
+
+For each level, Dijkstra is started once on each of the 4 doors of the parent grid. When working between levels, child distances from `prev` are read and written to `next` as parent distances.
+
+```wasm showLineNumbers{1}
+(func $solve (result i64)
+  (local $prev i32)
+  (local $next i32)
+  (local $level i32)
+  (local $name i32)
+  (local $door i32)
+
+  i32.const 0x10000
+  i32.const 6
+  i32.mul
+  local.set $prev
+
+  i32.const 0x10000
+  i32.const 7
+  i32.mul
+  local.set $next
+
+  loop $loop_level
+    local.get $level
+    i32.const 9
+    i32.lt_u
+    if
+      i32.const 0
+      local.set $name
+
+      loop $loop_room
+        local.get $name
+        i32.const 256
+        i32.lt_u
+        if
+          local.get $name
+          call $get_room
+          i32.load
+          i32.const 0
+          i32.ne
+          if
+            i32.const 0
+            local.set $door
+
+            loop $loop_door
+              local.get $door
+              i32.const 4
+              i32.lt_u
+              if
+                local.get $name
+                local.get $door
+                local.get $prev
+                local.get $next
+                call $dijkstra
+
+                local.get $door
+                i32.const 1
+                i32.add
+                local.set $door
+                br $loop_door
+              end
+            end
+          end
+
+          local.get $name
+          i32.const 1
+          i32.add
+          local.set $name
+          br $loop_room
+        end
+      end
+
+      local.get $prev
+      local.get $next
+      local.set $prev
+      local.set $next
+
+      local.get $level
+      i32.const 1
+      i32.add
+      local.set $level
+      br $loop_level
+    end
+  end
+
+  local.get $prev
+  i32.const 84 ;; T
+  i32.const 3 ;; W
+  call $get_dist_row
+
+  i32.const 8 ;; E
+  i32.add
+  i64.load
+)
+```
+
+With everything, we have our final solution for this year's Advent of Code.
+
+```wasm title="12/solution/solve.wat" showLineNumbers{1} 
+(memory (export "memory") 10)
+;; 0 input
+;; 1 mundane grid
+;; 2 vis array (i8)
+;; 3 queue (x + y + dist) + queue ptr
+;; 4 recur template
+;; 5 room table (template ptr + template size)
+;; 6 prev dist[room][4][4]
+;; 7 next dist[room][4][4]
+;; 8 dijkstra dist
+;; 9 dijkstra frontier
+
+;; 0 N, 1 E, 2 S, 3 W
+
+(func $get (param $x i32) (param $y i32) (param $size_x i32) (param $size_y i32) (result i32)
+  (local $tile i32)
+
+  ;; bound check
+  i32.const 0
+  local.get $x
+  i32.le_s
+  i32.const 0
+  local.get $y
+  i32.le_s
+  i32.and
+
+  local.get $x
+  local.get $size_x
+  i32.lt_s
+  local.get $y
+  local.get $size_y
+  i32.lt_s
+  i32.and
+
+  i32.and
+  i32.const 1
+  i32.eq
+  if
+    i32.const 0x10000
+    local.get $x
+    local.get $size_y
+    i32.mul
+    local.get $y
+    i32.add
+    i32.add
+    i32.load8_u
+    local.set $tile
+
+  else
+    i32.const 35 ;; #
+    local.set $tile
+  end
+
+  local.get $tile
+)
+
+(func $init_vis (param $size i32)
+  (local $i i32)
+
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.set $i
+
+  loop $loop_vis
+    local.get $i
+    i32.const 0x10000
+    i32.const 2
+    i32.mul
+    local.get $size
+
+    i32.add
+    i32.lt_u
+    if
+      local.get $i
+      i32.const 0
+      i32.store8
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop_vis
+    end
+  end
+)
+
+(func $set_vis (param $v i32)
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.get $v
+  i32.add
+
+  i32.const 1
+  i32.store8
+)
+
+(func $get_vis (param $v i32) (result i32)
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.get $v
+  i32.add
+
+  i32.load8_u
+)
+
+(func $init_queue
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; end
+)
+
+(func $enqueue (param $x i32) (param $y i32) (param $dist i32)
+  (local $end i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.load
+  local.set $end
+
+  ;; enqueue
+  local.get $end
+  local.get $x
+  i32.store
+
+  local.get $end
+  i32.const 4
+  i32.add
+  local.get $y
+  i32.store
+
+  local.get $end
+  i32.const 8
+  i32.add
+  local.get $dist
+  i32.store
+
+  ;; end + 12
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  local.get $end
+  i32.const 12
+  i32.add
+
+  i32.store
+)
+
+(func $dequeue (result i32 i32 i32)
+  (local $start i32)
+  (local $end i32)
+  (local $x i32)
+  (local $y i32)
+  (local $dist i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.load
+  local.set $start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.load
+  local.set $end
+
+  local.get $start
+  local.get $end
+  i32.lt_u ;; start < end
+  if
+    ;; dequeue
+    local.get $start
+    i32.load
+    local.set $x
+
+    local.get $start
+    i32.const 4
+    i32.add
+    i32.load
+    local.set $y
+
+    local.get $start
+    i32.const 8
+    i32.add
+    i32.load
+    local.set $dist
+
+    ;; start + 12
+    i32.const 0x10000
+    i32.const 4
+    i32.mul
+
+    i32.const 8
+    i32.sub
+
+    local.get $start
+    i32.const 12
+    i32.add
+
+    i32.store
+
+  else
+    i32.const 0xffffffff
+    local.set $x
+
+    i32.const 0xffffffff
+    local.set $y
+
+    i32.const 0xffffffff
+    local.set $dist
+  end
+
+  local.get $x
+  local.get $y
+  local.get $dist
+)
+
+(func $get_line_end (param $start i32) (param $end i32) (result i32)
+  (local $i i32)
+
+  local.get $start
+  local.set $i
+
+  loop $loop1
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load8_u
+      i32.const 10 ;; newline
+      i32.ne
+      if
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $i
+        br $loop1
+      end
+    end
+  end
+
+  local.get $i
+)
+
+(func $skip_endl (param $start i32) (param $end i32) (result i32)
+  loop $loop1
+    local.get $start
+    local.get $end
+    i32.lt_u
+    if
+      local.get $start
+      i32.load8_u
+      i32.const 10 ;; newline
+      i32.eq
+      if
+        local.get $start
+        i32.const 1
+        i32.add
+        local.set $start
+        br $loop1
+      end
+    end
+  end
+
+  local.get $start
+)
+
+(func $parse_grid (param $start i32) (param $end i32) (param $dst i32) (result i32 i32)
+  (local $size i32)
+  (local $i i32)
+
+  local.get $start
+  local.get $end
+  call $get_line_end
+  local.get $start
+  i32.sub
+  local.set $size
+
+  loop $loop_row
+    local.get $i
+    local.get $size
+    i32.lt_u
+    if
+      local.get $dst
+      local.get $start
+      local.get $size
+      memory.copy
+
+      local.get $dst
+      local.get $size
+      i32.add
+      local.set $dst
+
+      local.get $start
+      local.get $size
+      i32.add
+      local.set $start
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+
+      local.get $i
+      local.get $size
+      i32.lt_u
+      if
+        local.get $start
+        i32.const 1
+        i32.add
+        local.set $start
+        br $loop_row
+      end
+    end
+  end
+
+  local.get $start
+  local.get $size
+)
+
+(func $set_room (param $name i32) (param $grid i32) (param $size i32)
+  (local $addr i32)
+
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  local.get $name
+  i32.const 8
+  i32.mul
+  i32.add
+  local.set $addr
+
+  local.get $addr
+  local.get $grid
+  i32.store
+
+  local.get $addr
+  i32.const 4
+  i32.add
+  local.get $size
+  i32.store
+)
+
+(func $get_door_pos (param $door i32) (param $size i32) (result i32 i32)
+  (local $x i32)
+  (local $y i32)
+
+  local.get $size
+  i32.const 2
+  i32.div_u
+  local.set $x
+
+  local.get $x
+  local.set $y
+
+  ;; N E S W
+  local.get $door
+  i32.const 0
+  i32.eq
+  if
+    i32.const 0
+    local.set $x
+  end
+
+  local.get $door
+  i32.const 1
+  i32.eq
+  if
+    local.get $size
+    i32.const 1
+    i32.sub
+    local.set $y
+  end
+
+  local.get $door
+  i32.const 2
+  i32.eq
+  if
+    local.get $size
+    i32.const 1
+    i32.sub
+    local.set $x
+  end
+
+  local.get $door
+  i32.const 3
+  i32.eq
+  if
+    i32.const 0
+    local.set $y
+  end
+
+  local.get $x
+  local.get $y
+)
+
+(func $get_door (param $x i32) (param $y i32) (param $size i32) (result i32)
+  (local $last i32)
+  (local $res i32)
+
+  local.get $size
+  i32.const 1
+  i32.sub
+  local.set $last
+
+  i32.const 0xffffffff
+  local.set $res
+
+  local.get $x
+  i32.const 0
+  i32.eq
+  if
+    i32.const 0
+    local.set $res
+  else
+    local.get $y
+    local.get $last
+    i32.eq
+    if
+      i32.const 1
+      local.set $res
+    else
+      local.get $x
+      local.get $last
+      i32.eq
+      if
+        i32.const 2
+        local.set $res
+      else
+        local.get $y
+        i32.const 0
+        i32.eq
+        if
+          i32.const 3
+          local.set $res
+        end
+      end
+    end
+  end
+
+  local.get $res
+)
+
+(func $bfs (param $name i32) (param $size i32) (param $door i32)
+  (local $row i32)
+
+  (local $x i32)
+  (local $y i32)
+  (local $dist i32)
+  (local $target i32)
+
+  (local $dir i32)
+  (local $nx i32)
+  (local $ny i32)
+  (local $pos i32)
+
+  i32.const 0x10000
+  i32.const 6
+  i32.mul
+  local.get $name
+  local.get $door
+  call $get_dist_row
+  local.set $row
+
+  call $init_queue
+
+  local.get $size
+  local.get $size
+  i32.mul
+  call $init_vis
+
+  local.get $door
+  local.get $size
+  call $get_door_pos
+  local.set $y
+  local.set $x
+
+  local.get $x
+  local.get $size
+  i32.mul
+  local.get $y
+  i32.add
+  call $set_vis
+
+  local.get $x
+  local.get $y
+  i32.const 0
+  call $enqueue
+
+  loop $loop_bfs
+    call $dequeue
+    local.set $dist
+    local.set $y
+    local.set $x
+
+    local.get $dist
+    i32.const 0xffffffff
+    i32.ne
+    if
+      local.get $x
+      local.get $y
+      local.get $size
+      call $get_door
+      local.set $target
+
+      local.get $target
+      i32.const 0xffffffff
+      i32.ne
+      if
+        local.get $row
+        local.get $target
+        i32.const 8
+        i32.mul
+        i32.add
+
+        local.get $dist
+        i64.extend_i32_u
+        i64.store
+      end
+
+      i32.const 0
+      local.set $dir
+
+      loop $loop_dir
+        local.get $x
+        local.get $dir
+        i32.const 0
+        i32.eq
+        i32.sub
+        local.get $dir
+        i32.const 2
+        i32.eq
+        i32.add
+        local.set $nx
+
+        local.get $y
+        local.get $dir
+        i32.const 3
+        i32.eq
+        i32.sub
+        local.get $dir
+        i32.const 1
+        i32.eq
+        i32.add
+        local.set $ny
+
+        local.get $nx
+        local.get $ny
+        local.get $size
+        local.get $size
+        call $get
+        i32.const 46 ;; .
+        i32.eq
+        if
+          local.get $nx
+          local.get $size
+          i32.mul
+          local.get $ny
+          i32.add
+          local.set $pos
+
+          local.get $pos
+          call $get_vis
+          i32.const 0
+          i32.eq
+          if
+            local.get $pos
+            call $set_vis
+
+            local.get $nx
+            local.get $ny
+            local.get $dist
+            i32.const 1
+            i32.add
+            call $enqueue
+          end
+        end
+
+        local.get $dir
+        i32.const 1
+        i32.add
+        local.set $dir
+
+        local.get $dir
+        i32.const 4
+        i32.lt_u
+        if
+          br $loop_dir
+        end
+      end
+
+      br $loop_bfs
+    end
+  end
+)
+
+(func $solve_grid (param $name i32) (param $size i32)
+  (local $door i32)
+
+  loop $loop_door
+    local.get $door
+    i32.const 4
+    i32.lt_u
+    if
+      local.get $name
+      local.get $size
+      local.get $door
+      call $bfs
+
+      local.get $door
+      i32.const 1
+      i32.add
+      local.set $door
+      br $loop_door
+    end
+  end
+)
+
+(func $get_room (param $name i32) (result i32)
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  local.get $name
+  i32.const 8
+  i32.mul
+  i32.add
+)
+
+(func $get_dist_row (param $table i32) (param $name i32) (param $door i32) (result i32)
+  local.get $table
+  local.get $name
+  i32.const 128
+  i32.mul
+  i32.add
+  local.get $door
+  i32.const 32
+  i32.mul
+  i32.add
+)
+
+(func $get_door_node (param $door i32) (param $size i32) (result i32)
+  (local $x i32)
+  (local $y i32)
+
+  local.get $door
+  local.get $size
+  call $get_door_pos
+  local.set $y
+  local.set $x
+
+  local.get $x
+  local.get $size
+  i32.mul
+  local.get $y
+  i32.add
+  i32.const 4
+  i32.mul
+  local.get $door
+  i32.add
+)
+
+(func $get_dist_ptr (param $node i32) (result i32)
+  i32.const 0x10000
+  i32.const 8
+  i32.mul
+  local.get $node
+  i32.const 8
+  i32.mul
+  i32.add
+)
+
+(func $update (param $node i32) (param $dist i64) (param $end i32) (result i32)
+  (local $addr i32)
+  (local $old i64)
+
+  local.get $node
+  call $get_dist_ptr
+  local.set $addr
+
+  local.get $addr
+  i64.load
+  local.set $old
+
+  local.get $dist
+  local.get $old
+  i64.lt_u
+  if
+    local.get $addr
+    local.get $dist
+    i64.store
+
+    local.get $old
+    i64.const 0xffffffffffffffff
+    i64.eq
+    if
+      local.get $end
+      local.get $node
+      i32.store
+
+      local.get $end
+      i32.const 4
+      i32.add
+      local.set $end
+    end
+  end
+
+  local.get $end
+)
+
+(func $find_closest (param $end i32) (result i32 i64 i32)
+  (local $i i32)
+  (local $node i32)
+  (local $dist i64)
+
+  (local $min_ptr i32)
+  (local $min_node i32)
+  (local $min_dist i64)
+
+  i32.const 0x10000
+  i32.const 9
+  i32.mul
+  local.set $i
+
+  i64.const 0xffffffffffffffff
+  local.set $min_dist
+
+  loop $loop_min
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      local.get $i
+      i32.load
+      local.set $node
+
+      local.get $node
+      call $get_dist_ptr
+      i64.load
+      local.set $dist
+
+      local.get $dist
+      local.get $min_dist
+      i64.lt_u
+      if
+        local.get $i
+        local.set $min_ptr
+
+        local.get $node
+        local.set $min_node
+
+        local.get $dist
+        local.set $min_dist
+      end
+
+      local.get $i
+      i32.const 4
+      i32.add
+      local.set $i
+      br $loop_min
+    end
+  end
+
+  local.get $end
+  i32.const 4
+  i32.sub
+  local.set $end
+
+  local.get $min_ptr
+  local.get $end
+  i32.load
+  i32.store
+
+  local.get $min_node
+  local.get $min_dist
+  local.get $end
+)
+
+(func $dijkstra (param $name i32) (param $door i32) (param $prev i32) (param $next i32)
+  (local $room i32)
+  (local $grid i32)
+  (local $size i32)
+  (local $front i32)
+  (local $end i32)
+
+  (local $node i32)
+  (local $dist i64)
+  (local $tile i32)
+  (local $side i32)
+  (local $row i32)
+
+  (local $to i32)
+  (local $w i64)
+  (local $nx i32)
+  (local $ny i32)
+
+  local.get $name
+  call $get_room
+  local.set $room
+
+  local.get $room
+  i32.load
+  local.set $grid
+
+  local.get $room
+  i32.const 4
+  i32.add
+  i32.load
+  local.set $size
+
+  i32.const 0x10000
+  i32.const 8
+  i32.mul
+  i32.const 255
+  local.get $size
+  local.get $size
+  i32.mul
+  i32.const 32
+  i32.mul
+  memory.fill
+
+  i32.const 0x10000
+  i32.const 9
+  i32.mul
+  local.set $front
+
+  local.get $door
+  local.get $size
+  call $get_door_node
+
+  i64.const 0
+  local.get $front
+  call $update
+
+  local.set $end
+
+  loop $loop_dijkstra
+    local.get $front
+    local.get $end
+    i32.lt_u
+    if
+      local.get $end
+      call $find_closest
+      local.set $end
+      local.set $dist
+      local.set $node
+
+      local.get $node
+      i32.const 4
+      i32.div_u
+      local.set $tile
+
+      local.get $node
+      i32.const 4
+      i32.rem_u
+      local.set $side
+
+      local.get $prev
+      local.get $grid
+      local.get $tile
+      i32.add
+      i32.load8_u
+      local.get $side
+      call $get_dist_row
+      local.set $row
+
+      i32.const 0
+      local.set $to
+
+      loop $loop_door
+        local.get $row
+        local.get $to
+        i32.const 8
+        i32.mul
+        i32.add
+        i64.load
+        local.set $w
+
+        local.get $w
+        i64.const 0
+        i64.gt_s
+        if
+          local.get $tile
+          i32.const 4
+          i32.mul
+          local.get $to
+          i32.add
+
+          local.get $dist
+          local.get $w
+          i64.add
+
+          local.get $end
+          call $update
+          local.set $end
+        end
+
+        local.get $to
+        i32.const 1
+        i32.add
+        local.set $to
+
+        local.get $to
+        i32.const 4
+        i32.lt_u
+        if
+          br $loop_door
+        end
+      end
+
+      local.get $tile
+      local.get $size
+      i32.div_u
+
+      local.get $side
+      i32.const 0
+      i32.eq
+      i32.sub
+
+      local.get $side
+      i32.const 2
+      i32.eq
+      i32.add
+      local.set $nx
+
+      local.get $tile
+      local.get $size
+      i32.rem_u
+
+      local.get $side
+      i32.const 3
+      i32.eq
+      i32.sub
+
+      local.get $side
+      i32.const 1
+      i32.eq
+      i32.add
+      local.set $ny
+
+      local.get $nx
+      local.get $size
+      i32.lt_u
+
+      local.get $ny
+      local.get $size
+      i32.lt_u
+      i32.and
+      if
+        local.get $nx
+        local.get $size
+        i32.mul
+        local.get $ny
+        i32.add
+        i32.const 4
+        i32.mul
+
+        local.get $side
+        i32.const 2
+        i32.add
+        i32.const 4
+        i32.rem_u
+        i32.add
+
+        local.get $dist
+        i64.const 1
+        i64.add
+
+        local.get $end
+        call $update
+        local.set $end
+      end
+
+      br $loop_dijkstra
+    end
+  end
+
+  local.get $next
+  local.get $name
+  local.get $door
+  call $get_dist_row
+  local.set $row
+
+  i32.const 0
+  local.set $to
+
+  loop $loop_res
+    local.get $to
+    i32.const 4
+    i32.lt_u
+    if
+      local.get $row
+      local.get $to
+      i32.const 8
+      i32.mul
+      i32.add
+
+      local.get $to
+      local.get $size
+      call $get_door_node
+      call $get_dist_ptr
+      i64.load
+      i64.store
+
+      local.get $to
+      i32.const 1
+      i32.add
+      local.set $to
+      br $loop_res
+    end
+  end
+)
+
+(func $solve (result i64)
+  (local $prev i32)
+  (local $next i32)
+  (local $level i32)
+  (local $name i32)
+  (local $door i32)
+
+  i32.const 0x10000
+  i32.const 6
+  i32.mul
+  local.set $prev
+
+  i32.const 0x10000
+  i32.const 7
+  i32.mul
+  local.set $next
+
+  loop $loop_level
+    local.get $level
+    i32.const 9
+    i32.lt_u
+    if
+      i32.const 0
+      local.set $name
+
+      loop $loop_room
+        local.get $name
+        i32.const 256
+        i32.lt_u
+        if
+          local.get $name
+          call $get_room
+          i32.load
+          i32.const 0
+          i32.ne
+          if
+            i32.const 0
+            local.set $door
+
+            loop $loop_door
+              local.get $door
+              i32.const 4
+              i32.lt_u
+              if
+                local.get $name
+                local.get $door
+                local.get $prev
+                local.get $next
+                call $dijkstra
+
+                local.get $door
+                i32.const 1
+                i32.add
+                local.set $door
+                br $loop_door
+              end
+            end
+          end
+
+          local.get $name
+          i32.const 1
+          i32.add
+          local.set $name
+          br $loop_room
+        end
+      end
+
+      local.get $prev
+      local.get $next
+      local.set $prev
+      local.set $next
+
+      local.get $level
+      i32.const 1
+      i32.add
+      local.set $level
+      br $loop_level
+    end
+  end
+
+  local.get $prev
+  i32.const 84 ;; T
+  i32.const 3 ;; W
+  call $get_dist_row
+
+  i32.const 8 ;; E
+  i32.add
+  i64.load
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i64)
+  (local $i i32)
+  (local $end i32)
+  (local $name i32)
+  (local $size i32)
+  (local $template_ptr i32)
+
+  local.get $ptr
+  local.get $len
+  i32.add
+  local.set $end
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+  local.set $template_ptr
+
+  i32.const 0x10000
+  i32.const 5
+  i32.mul
+  i32.const 0
+  i32.const 2048
+  memory.fill
+
+  i32.const 0x10000
+  i32.const 6
+  i32.mul
+  i32.const 255
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  memory.fill
+
+  local.get $ptr
+  local.get $end
+  call $skip_endl
+  local.set $i
+
+  loop $loop_room
+    local.get $i
+    local.get $end
+    i32.lt_u
+    if
+      ;; a room
+      local.get $i
+      i32.const 6
+      i32.add
+      i32.load8_u
+      local.set $name
+
+      local.get $i
+      local.get $end
+      call $get_line_end
+
+      local.get $end
+      call $skip_endl
+      local.set $i
+
+      local.get $i
+      local.get $end
+      local.get $template_ptr
+      call $parse_grid
+
+      local.set $size
+      local.set $i
+
+      local.get $name
+      local.get $template_ptr
+      local.get $size
+      call $set_room
+
+      local.get $template_ptr
+      local.get $size
+      local.get $size
+      i32.mul
+      i32.add
+      local.set $template_ptr
+
+      local.get $i
+      local.get $end
+      call $skip_endl
+      local.set $i
+
+      local.get $i
+      local.get $end
+      i32.const 0x10000
+      call $parse_grid
+
+      local.set $size
+      local.set $i
+
+      local.get $name
+      local.get $size
+      call $solve_grid
+
+      local.get $i
+      local.get $end
+      call $skip_endl
+      local.set $i
+      br $loop_room
+    end
+  end
+
+  call $solve
+)
+```
+
+We get the final answer from `prev['T'][W][E]`, and it says `936519990086156` is the fewest steps required to get from any empty space in the leftmost column to any empty space in the rightmost column.

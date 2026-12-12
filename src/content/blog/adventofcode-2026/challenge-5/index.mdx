@@ -1,0 +1,1903 @@
+---
+title: 'Advent of Code 2026 using WebAssembly? Day 5: Rhythmic Factory'
+description: 'A collection of writeups on ALL Advent of Code 2026 challenges using WebAssembly.'
+date: 2026/12/12
+tags: ['writeup', 'programming']
+image: '../images/day5.png'
+authors: ['fazect']
+hidden: true
+tableOfContentsTitle: "Advent of Code 2026"
+tableOfContents:
+  - { depth: 3, slug: '/blog/adventofcode-2026#overview', text: 'Overview', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#preparation', text: 'Preparation', subheadings: [] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#challenges', text: 'Challenges', subheadings: [
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-1', text: 'Day 1: Dusty Shed', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-2', text: 'Day 2: Fulminating Farmland', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-3', text: 'Day 3: Foggy Forest', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-4', text: 'Day 4: Perilous Pier', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-5', text: 'Day 5: Rhythmic Factory', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-6', text: 'Day 6: Obscured Airfield', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-7', text: 'Day 7: Lava Flows', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-8', text: 'Day 8: Word Pass', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-9', text: 'Day 9: Peaceful Parlor', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-10', text: 'Day 10: Icy Expanse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-11', text: 'Day 11: Sprawling Warehouse', subheadings: [] },
+      { depth: 3, slug: '/blog/adventofcode-2026/challenge-12', text: 'Day 12: Unfathomable Workshop', subheadings: [] }
+    ] }
+  - { depth: 2, slug: '/blog/adventofcode-2026#in-a-nutshell', text: 'In a nutshell', subheadings: [] }
+activeSlug: '/blog/adventofcode-2026/challenge-5'
+parentTitle: 'Advent of Code 2026 using WebAssembly?'
+parentSlug: '/blog/adventofcode-2026'
+order: 5
+---
+
+## Day 5: Rhythmic Factory
+
+### Part 1
+
+```text
+You exit the mountain pass and turn the corner to arrive at some kind of large manufacturing facility. Although the facility produces a vast assortment of useful components, what you're here for today is multiple large tanks of magic smoke.
+
+The Elves don't need any help loading the magic smoke onto the train, so you spend a few minutes exploring the interesting machines in the facility. In one room, a group of Elves is struggling to operate what appears to be a normal microwave.
+
+As you approach, you discover that the Elves are just trying to figure out how to input the appropriate cook time for their lunch. Once you're close enough to read the button labels, you immediately realize the problem: this isn't actually a normal microwave at all. It's a fancy microwave.
+
+Fancy microwaves are similar to normal microwaves. They have a screen which can display digits, and they have buttons that let you input the cook time. However, one important difference is that fancy microwaves have unusual buttons (for optimized product experience ergonomics, apparently).
+
+The screen initially displays the value 0. The available buttons (your puzzle input) might be any of the following, where A and B are placeholders for numbers:
+[A]: When pressed, appends A to the displayed value. (If the displayed value was 0, it is replaced with A instead.) So, if the screen currently shows 0, pushing [3] once would change the value to 3, and pushing it a second time would change the value to 33.
+[*A]: When pressed, multiplies the displayed value by A. If the screen currently shows 0, pushing [*11] once would leave the value as 0; if the screen currently shows 123, pushing [*11] would change the value to 1353.
+[/A]: When pressed, divides the displayed value by A, rounded down. If the screen currently shows 118, pushing [/7] would change the value to 16; pushing [/7] again would change the value to 2.
+[A->B]: When pressed, replaces all instances of A in the displayed value with B. If the screen currently shows 101, pushing [1->8] would change the value to 808. If the screen currently shows 0, pushing [0->8] would change the value to 8.
+[oct]: When pressed, replaces the displayed value with the digits of its octal representation. If the screen currently shows 123, pushing [oct] would change the value to 173; pushing [oct] a second time would change the value to 255.
+[bksp]: When pressed, removes the rightmost digit of the displayed value. (If the displayed value only had one digit, the value becomes 0 instead.) If the screen currently shows 26, pushing [bksp] would change the value to 2; pushing [bksp] a second time would change the value to 0, and pushing [bksp] again would leave the value as 0.
+
+Rather than call you every time they want to cook something in the microwave, the Elves would like to know every number that they can reach with at most three button presses (starting from the screen displaying 0).
+
+For example, suppose the fancy microwave had these buttons:
+[9] [*9] [/2] [1->9] [oct] [bksp]
+
+Starting from 0, you could obtain the following numbers with at most three button presses (where each number is followed by an example method to obtain it):
+0: (no buttons pushed)
+1: [9][oct][bksp]
+2: [9][/2][/2]
+4: [9][/2]
+5: [9][oct][/2]
+8: [9][*9][bksp]
+9: [9]
+11: [9][oct]
+13: [9][oct][oct]
+36: [9][/2][*9]
+40: [9][*9][/2]
+49: [9][9][/2]
+81: [9][*9]
+89: [9][*9][1->9]
+99: [9][9]
+119: [9][oct][9]
+121: [9][*9][oct]
+143: [9][9][oct]
+729: [9][*9][*9]
+819: [9][*9][9]
+891: [9][9][*9]
+999: [9][9][9]
+
+The sum of all of these numbers (counting each distinct number only once) is 4268.
+
+Considering just the buttons on the Elves' fancy microwave, what is the sum of every number reachable in at most three button presses?
+```
+
+```text title="5/problem/input.txt"  
+[*9] [7] [0->2] [*6] [9] [oct] [bksp] [1->9] [/3]
+```
+
+We will start by parsing the buttons by their type. Each button entry will have a `type` value, a `valA` value and a `valB` value (set to `-1` by default). We categorize the button as below for easier parsing:
+
+- Buttons with length 3: Type 1 (`[A]`).
+- Buttons with length 4: Type 2 (`[*A]`), type 3 (`[/A]`). Distinguish by the second char (`*` or `/`).
+- Buttons with length 5: Type 4 (`[oct]`).
+- Buttons with length 6: Type 5 (`[bksp]`), type 6 (`[A->B]`). Distinguish by the second char (`b` or not).
+
+This assumes that single-digit operands are used, which is the case for our input.
+
+```wasm showLineNumbers{1}
+(memory (export "memory") 4)
+;; 0 input 
+;; 1 button list (type + valA, valB if exists) + end ptr
+
+(func $init_button_list
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+  i32.const 4
+  i32.sub 
+  
+  i32.const 0x10000
+  i32.store
+)
+
+(func $parse_button (param $start i32) (param $end i32)
+  (local $type i32)
+  (local $valA i32)
+  (local $valB i32)
+
+  (local $list_ptr i32)
+
+  i32.const 0xffffffff
+  local.set $valA 
+
+  i32.const 0xffffffff
+  local.set $valB
+
+  ;; type 1 [A] : len = 3
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 3
+  i32.eq
+  if 
+    local.get $start 
+    i32.const 1
+    i32.add 
+    i32.load8_u
+    i32.const 48 
+    i32.sub 
+    local.set $valA
+
+    i32.const 1 
+    local.set $type
+  end 
+
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 4
+  i32.eq
+  if 
+    local.get $start 
+    i32.const 1
+    i32.add 
+    i32.load8_u
+    i32.const 42 ;; *
+    i32.eq
+
+    if ;; type 2 [*A] : len = 4 | *start + 1 = *
+      i32.const 2 
+      local.set $type
+      
+    else ;; type 3 [/A] : len = 4 | *start + 1 = /
+      i32.const 3 
+      local.set $type
+    end
+
+    local.get $start 
+    i32.const 2
+    i32.add 
+    i32.load8_u
+    i32.const 48 
+    i32.sub
+    local.set $valA
+  end 
+
+  ;; type 4 [oct] : len = 5
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 5
+  i32.eq
+  if 
+    i32.const 4 
+    local.set $type
+  end
+
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 6
+  i32.eq
+  if 
+    local.get $start 
+    i32.const 1
+    i32.add 
+    i32.load8_u
+
+    i32.const 98 ;; b
+    i32.eq 
+    if ;; type 5 [bksp] : len = 6 | *start + 1 = b
+      i32.const 5
+      local.set $type
+
+    else ;; type 6 [A->B]
+      local.get $start 
+      i32.const 1
+      i32.add 
+      i32.load8_u
+      i32.const 48 
+      i32.sub
+      local.set $valA
+
+      local.get $start 
+      i32.const 4
+      i32.add 
+      i32.load8_u
+      i32.const 48 
+      i32.sub
+      local.set $valB
+
+      i32.const 6
+      local.set $type
+    end
+  end
+
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+  i32.const 4
+  i32.sub 
+  i32.load 
+  local.set $list_ptr 
+
+  local.get $list_ptr 
+  local.get $type
+  i32.store 
+
+  local.get $list_ptr 
+  i32.const 4 
+  i32.add 
+  local.get $valA 
+  i32.store 
+
+  local.get $list_ptr 
+  i32.const 8 
+  i32.add 
+  local.get $valB 
+  i32.store 
+
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+  i32.const 4
+  i32.sub 
+
+  local.get $list_ptr 
+  i32.const 12
+  i32.add 
+  i32.store
+)
+```
+
+Next, we define the button operations from the description. Let the input value be $base$ and the output value be $result$:
+
+- `[A]`: $result = base \cdot 10 + valA$
+- `[*A]`: $result = base \cdot valA$
+- `[/A]`: $result = \lfloor base : valA \rfloor$
+- `[oct]`: $result = \operatorname{oct}(base)$
+- `[bksp]`: $result = \lfloor base : 10 \rfloor$
+- `[A->B]`: $result = \operatorname{replace}(base, valA, valB)$
+
+```wasm showLineNumbers{1}
+(func $apply_button (param $type i32) (param $valA i32) (param $valB i32) (param $base i32) (result i32)
+  (local $res i32)
+  (local $tmp i32)
+  (local $digit i32)
+
+  ;; type 1 [A]: base * 10 + valA
+  local.get $type 
+  i32.const 1
+  i32.eq
+  if 
+    local.get $base
+    i32.const 10
+    i32.mul
+    local.get $valA 
+    i32.add 
+    local.set $res
+  end
+
+  ;; type 2 [*A]: base * valA
+  local.get $type 
+  i32.const 2
+  i32.eq
+  if 
+    local.get $base
+    local.get $valA 
+    i32.mul
+    local.set $res
+  end
+
+  ;; type 3 [/A]: base / valA
+  local.get $type 
+  i32.const 3
+  i32.eq
+  if 
+    local.get $base
+    local.get $valA 
+    i32.div_u
+    local.set $res
+  end
+
+  ;; type 4 [oct]
+  local.get $type 
+  i32.const 4
+  i32.eq
+  if 
+    i32.const 1
+    local.set $tmp 
+
+    loop $octal 
+      local.get $base 
+      i32.const 0 
+      i32.gt_u
+      if
+        local.get $base 
+        i32.const 8
+        i32.rem_u
+        local.get $tmp 
+        i32.mul 
+        local.get $res ;; res += rem * tmp | tmp *= 10
+        i32.add 
+        local.set $res 
+
+        local.get $tmp 
+        i32.const 10
+        i32.mul
+        local.set $tmp
+
+        local.get $base 
+        i32.const 8 
+        i32.div_u 
+        local.set $base
+
+        br $octal
+      end
+    end
+  end
+
+  ;; type 5 [bksp]: base / 10
+  local.get $type 
+  i32.const 5
+  i32.eq
+  if 
+    local.get $base
+    i32.const 10 
+    i32.div_u
+    local.set $res
+  end
+
+  ;; type 6 [A->B]
+  local.get $type 
+  i32.const 6
+  i32.eq
+  if 
+    i32.const 0 
+    local.get $base
+    i32.ne
+    if
+      i32.const 1
+      local.set $tmp 
+
+      loop $replace
+        local.get $base 
+        i32.const 0 
+        i32.gt_u
+        if
+          local.get $base 
+          i32.const 10
+          i32.rem_u
+          local.set $digit 
+ 
+          local.get $digit ;; match
+          local.get $valA 
+          i32.eq 
+          if 
+            local.get $valB
+            local.set $digit
+          end 
+
+          local.get $digit
+          local.get $tmp ;; res += rem * tmp | tmp *= 10
+          i32.mul 
+          local.get $res 
+          i32.add 
+          local.set $res 
+
+          local.get $tmp 
+          i32.const 10
+          i32.mul
+          local.set $tmp
+
+          local.get $base 
+          i32.const 10
+          i32.div_u 
+          local.set $base
+
+          br $replace
+        end
+      end
+    else ;; base = 0 + valA = 0 
+      local.get $valA 
+      i32.const 0 
+      i32.eq
+      if 
+        local.get $valB 
+        local.set $res
+      else 
+        local.get $base 
+        local.set $res
+      end
+    end
+  end
+
+  local.get $res
+)
+```
+
+Now comes the core implementation. For this problem, we can simply design a naïve solution to gather all possible values created by at most 3 button presses. We will construct a simple [BFS](https://en.wikipedia.org/wiki/Breadth-first_search) algorithm to tackle this.
+
+For each value after the $i^{th}$ press, we apply all buttons on such value to create new values (which will essentially be the values after the $i + 1^{th}$ press).
+
+```text showLineNumbers{1}
+queue ← [0]
+visited[0] ← true
+result ← 0
+
+for press = 1, 2, 3:
+    iter_end ← queue.tail
+
+    while queue.head < iter_end:
+        cur ← dequeue(queue)
+        for each button in buttons:
+            next ← apply_button(button, cur)
+
+            if visited[next] = false:
+                visited[next] ← true
+                result ← result + next 
+                enqueue(queue, next)
+```
+
+we start on working with the `vis` array to keep track of the visited numbers during BFS. This array will be stored in page 2 of the WebAssembly memory.
+
+```wasm showLineNumbers{1}
+(memory (export "memory") 4)
+;; 0 input 
+;; 1 button list (type + valA, valB if exists) + end ptr
+;; 2 vis array (i8)
+
+(func $set_vis (param $val i32)
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.get $val 
+  i32.add 
+
+  i32.const 1 
+  i32.store8
+)
+
+(func $get_vis (param $val i32) (result i32)
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.get $val 
+  i32.add 
+
+  i32.load8_u
+)
+```
+
+Then we define the helpers for starting the queue and its 2 operations: enqueue and dequeue. The queue and its 2 pointers `start` and `end` will all be stored in page 3 of the WebAssembly memory.
+
+Initially, the queue is empty, thus `start == end`. On dequeue operation, the first item of the queue (at `start` pointer) is taken out, then `start` is incremented by 4 (for the item size of `i32`). On enqueue operation, new item is placed at the `end` pointer, then the pointer is incremented by 4. For dequeue, we return -1 when the queue has no item left (again, when `start == end`).
+
+```wasm showLineNumbers{1}
+(memory (export "memory") 4)
+;; 0 input 
+;; 1 button list (type + valA, valB if exists) + end ptr
+;; 2 vis array (i8)
+;; 3 queue + queue ptr
+
+(func $init_queue
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; end
+)
+
+(func $enqueue (param $val i32)
+  (local $end i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  
+  i32.load
+  local.set $end
+
+  ;; enqueue
+  local.get $end
+  local.get $val 
+  i32.store
+
+  ;; end + 1 
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  local.get $end
+  i32.const 4
+  i32.add 
+
+  i32.store
+)
+
+(func $dequeue (result i32)
+  (local $start i32)
+  (local $end i32)
+  (local $val i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+  
+  i32.load
+  local.set $start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  
+  i32.load
+  local.set $end
+
+  local.get $start
+  local.get $end
+  i32.lt_u ;; start < end
+  if 
+    ;; dequeue
+    local.get $start
+    i32.load
+    local.set $val
+
+    ;; start + 1
+    i32.const 0x10000
+    i32.const 4
+    i32.mul
+
+    i32.const 8
+    i32.sub
+
+    local.get $start
+    i32.const 4 
+    i32.add 
+
+    i32.store
+
+  else 
+    ;; return -1
+    i32.const 0xffffffff
+    local.set $val
+  end
+
+  local.get $val
+)
+```
+
+The full solution will be displayed below.
+
+```wasm title="5/solution/solve1.wat" showLineNumbers{1} 
+(memory (export "memory") 4)
+;; 0 input 
+;; 1 button list (type + valA, valB if exists) + end ptr
+;; 2 vis array (i8)
+;; 3 queue + queue ptr
+
+(func $init_button_list
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+  i32.const 4
+  i32.sub 
+  
+  i32.const 0x10000
+  i32.store
+)
+
+(func $parse_button (param $start i32) (param $end i32)
+  (local $type i32)
+  (local $valA i32)
+  (local $valB i32)
+
+  (local $list_ptr i32)
+
+  i32.const 0xffffffff
+  local.set $valA 
+
+  i32.const 0xffffffff
+  local.set $valB
+
+  ;; type 1 [A] : len = 3
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 3
+  i32.eq
+  if 
+    local.get $start 
+    i32.const 1
+    i32.add 
+    i32.load8_u
+    i32.const 48 
+    i32.sub 
+    local.set $valA
+
+    i32.const 1 
+    local.set $type
+  end 
+
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 4
+  i32.eq
+  if 
+    local.get $start 
+    i32.const 1
+    i32.add 
+    i32.load8_u
+    i32.const 42 ;; *
+    i32.eq
+
+    if ;; type 2 [*A] : len = 4 | *start + 1 = *
+      i32.const 2 
+      local.set $type
+      
+    else ;; type 3 [/A] : len = 4 | *start + 1 = /
+      i32.const 3 
+      local.set $type
+    end
+
+    local.get $start 
+    i32.const 2
+    i32.add 
+    i32.load8_u
+    i32.const 48 
+    i32.sub
+    local.set $valA
+  end 
+
+  ;; type 4 [oct] : len = 5
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 5
+  i32.eq
+  if 
+    i32.const 4 
+    local.set $type
+  end
+
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 6
+  i32.eq
+  if 
+    local.get $start 
+    i32.const 1
+    i32.add 
+    i32.load8_u
+
+    i32.const 98 ;; b
+    i32.eq 
+    if ;; type 5 [bksp] : len = 6 | *start + 1 = b
+      i32.const 5
+      local.set $type
+
+    else ;; type 6 [A->B]
+      local.get $start 
+      i32.const 1
+      i32.add 
+      i32.load8_u
+      i32.const 48 
+      i32.sub
+      local.set $valA
+
+      local.get $start 
+      i32.const 4
+      i32.add 
+      i32.load8_u
+      i32.const 48 
+      i32.sub
+      local.set $valB
+
+      i32.const 6
+      local.set $type
+    end
+  end
+
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+  i32.const 4
+  i32.sub 
+  i32.load 
+  local.set $list_ptr 
+
+  local.get $list_ptr 
+  local.get $type
+  i32.store 
+
+  local.get $list_ptr 
+  i32.const 4 
+  i32.add 
+  local.get $valA 
+  i32.store 
+
+  local.get $list_ptr 
+  i32.const 8 
+  i32.add 
+  local.get $valB 
+  i32.store 
+
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+  i32.const 4
+  i32.sub 
+
+  local.get $list_ptr 
+  i32.const 12
+  i32.add 
+  i32.store
+)
+
+(func $apply_button (param $type i32) (param $valA i32) (param $valB i32) (param $base i32) (result i32)
+  (local $res i32)
+  (local $tmp i32)
+  (local $digit i32)
+
+  ;; type 1 [A]: base * 10 + valA
+  local.get $type 
+  i32.const 1
+  i32.eq
+  if 
+    local.get $base
+    i32.const 10
+    i32.mul
+    local.get $valA 
+    i32.add 
+    local.set $res
+  end
+
+  ;; type 2 [*A]: base * valA
+  local.get $type 
+  i32.const 2
+  i32.eq
+  if 
+    local.get $base
+    local.get $valA 
+    i32.mul
+    local.set $res
+  end
+
+  ;; type 3 [/A]: base / valA
+  local.get $type 
+  i32.const 3
+  i32.eq
+  if 
+    local.get $base
+    local.get $valA 
+    i32.div_u
+    local.set $res
+  end
+
+  ;; type 4 [oct]
+  local.get $type 
+  i32.const 4
+  i32.eq
+  if 
+    i32.const 1
+    local.set $tmp 
+
+    loop $octal 
+      local.get $base 
+      i32.const 0 
+      i32.gt_u
+      if
+        local.get $base 
+        i32.const 8
+        i32.rem_u
+        local.get $tmp 
+        i32.mul 
+        local.get $res ;; res += rem * tmp | tmp *= 10
+        i32.add 
+        local.set $res 
+
+        local.get $tmp 
+        i32.const 10
+        i32.mul
+        local.set $tmp
+
+        local.get $base 
+        i32.const 8 
+        i32.div_u 
+        local.set $base
+
+        br $octal
+      end
+    end
+  end
+
+  ;; type 5 [bksp]: base / 10
+  local.get $type 
+  i32.const 5
+  i32.eq
+  if 
+    local.get $base
+    i32.const 10 
+    i32.div_u
+    local.set $res
+  end
+
+  ;; type 6 [A->B]
+  local.get $type 
+  i32.const 6
+  i32.eq
+  if 
+    i32.const 0 
+    local.get $base
+    i32.ne
+    if
+      i32.const 1
+      local.set $tmp 
+
+      loop $replace
+        local.get $base 
+        i32.const 0 
+        i32.gt_u
+        if
+          local.get $base 
+          i32.const 10
+          i32.rem_u
+          local.set $digit 
+ 
+          local.get $digit ;; match
+          local.get $valA 
+          i32.eq 
+          if 
+            local.get $valB
+            local.set $digit
+          end 
+
+          local.get $digit
+          local.get $tmp ;; res += rem * tmp | tmp *= 10
+          i32.mul 
+          local.get $res 
+          i32.add 
+          local.set $res 
+
+          local.get $tmp 
+          i32.const 10
+          i32.mul
+          local.set $tmp
+
+          local.get $base 
+          i32.const 10
+          i32.div_u 
+          local.set $base
+
+          br $replace
+        end
+      end
+    else ;; base = 0 + valA = 0 
+      local.get $valA 
+      i32.const 0 
+      i32.eq
+      if 
+        local.get $valB 
+        local.set $res
+      else 
+        local.get $base 
+        local.set $res
+      end
+    end
+  end
+
+  local.get $res
+)
+
+(func $set_vis (param $val i32)
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.get $val 
+  i32.add 
+
+  i32.const 1 
+  i32.store8
+)
+
+(func $get_vis (param $val i32) (result i32)
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.get $val 
+  i32.add 
+
+  i32.load8_u
+)
+
+(func $init_queue
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; end
+)
+
+(func $enqueue (param $val i32)
+  (local $end i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  
+  i32.load
+  local.set $end
+
+  ;; enqueue
+  local.get $end
+  local.get $val 
+  i32.store
+
+  ;; end + 1 
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  local.get $end
+  i32.const 4
+  i32.add 
+
+  i32.store
+)
+
+(func $dequeue (result i32)
+  (local $start i32)
+  (local $end i32)
+  (local $val i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+  
+  i32.load
+  local.set $start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  
+  i32.load
+  local.set $end
+
+  local.get $start
+  local.get $end
+  i32.lt_u ;; start < end
+  if 
+    ;; dequeue
+    local.get $start
+    i32.load
+    local.set $val
+
+    ;; start + 1
+    i32.const 0x10000
+    i32.const 4
+    i32.mul
+
+    i32.const 8
+    i32.sub
+
+    local.get $start
+    i32.const 4 
+    i32.add 
+
+    i32.store
+
+  else 
+    ;; return -1
+    i32.const 0xffffffff
+    local.set $val
+  end
+
+  local.get $val
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i32)
+  (local $i i32)
+  (local $start i32)
+
+  (local $cur_bfs i32)
+  (local $next i32)
+  (local $press_cnt i32)
+  (local $res i32)
+  (local $button_start i32)
+  (local $button_end i32)
+  (local $iter_end i32)
+
+  call $init_button_list
+
+  loop $loop1
+    local.get $i
+    local.get $len
+    i32.lt_u
+    if
+      local.get $ptr
+      local.get $i
+      i32.add
+      i32.load8_u
+
+      i32.const 32
+      i32.eq
+      if
+        local.get $ptr
+        local.get $start 
+        i32.add
+
+        local.get $ptr 
+        local.get $i
+        i32.add
+
+        call $parse_button
+
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $start
+      end
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop1
+    end
+  end
+
+  local.get $start 
+  local.get $ptr 
+  i32.add
+
+  local.get $i
+  local.get $ptr 
+  i32.add
+
+  call $parse_button
+
+  ;; queue
+  call $init_queue 
+  i32.const 0 
+  call $enqueue
+
+  ;; vis
+  i32.const 0 
+  call $set_vis
+
+  ;; bfs
+  loop $press_iter
+    local.get $press_cnt 
+    i32.const 3 
+    i32.lt_u 
+    if 
+      i32.const 0x10000 
+      i32.const 4 
+      i32.mul 
+      i32.const 4
+      i32.sub 
+      i32.load 
+      local.set $iter_end 
+
+      loop $loop_bfs 
+        i32.const 0x10000 
+        i32.const 4 
+        i32.mul 
+        i32.const 8
+        i32.sub 
+        i32.load 
+        local.get $iter_end 
+        i32.lt_u
+        if 
+          call $dequeue 
+          local.set $cur_bfs
+
+          ;; apply all buttons
+          i32.const 0x10000 
+          local.set $button_start
+
+          i32.const 0x10000
+          i32.const 2
+          i32.mul
+          i32.const 4
+          i32.sub 
+          i32.load 
+          local.set $button_end
+
+          loop $buttons 
+            local.get $button_start 
+            local.get $button_end 
+            i32.lt_u 
+            if 
+              ;; type
+              local.get $button_start 
+              i32.load
+
+              ;; valA
+              local.get $button_start 
+              i32.const 4 
+              i32.add 
+              i32.load
+
+              ;; valB
+              local.get $button_start 
+              i32.const 8 
+              i32.add 
+              i32.load
+
+              local.get $cur_bfs
+              call $apply_button
+              local.set $next 
+
+              local.get $next
+              call $get_vis 
+              i32.const 0 
+              i32.eq ;; new val
+              if 
+                local.get $next 
+                call $set_vis 
+
+                local.get $res 
+                local.get $next 
+                i32.add 
+                local.set $res 
+
+                local.get $next 
+                call $enqueue
+              end
+
+              local.get $button_start 
+              i32.const 12
+              i32.add 
+              local.set $button_start
+              br $buttons
+            end
+          end
+          br $loop_bfs
+        end
+      end
+
+      local.get $press_cnt
+      i32.const 1
+      i32.add 
+      local.set $press_cnt
+      br $press_iter
+    end
+  end
+
+  local.get $res
+)
+```
+
+The final answer to the puzzle is `24972`.
+
+### Part 2
+
+```text
+Sometimes, when their code is compiling, the Elves have time for more than three button presses. They'd like to know every number they can make using the buttons on the fancy microwave.
+
+Of course, even fancy microwaves have limits, regardless of what the fancy salespeople want you to believe. In this case, the fancy microwave's screen can only display at most four digits. As a safety feature, if a button would cause the value displayed by the screen to exceed four digits, that button instead does nothing.
+
+So, if the displayed value were 4096, pushing [*2] would change the value to 8192. However, pushing [*2] while the screen shows 8192 would have no effect, leaving the displayed value as 8192.
+
+Consider the above example again. Starting from 0, you could obtain many different numbers with any number of button presses. The sum of every distinct number you could obtain is 35332647.
+
+What is the sum of every number reachable in any number of button presses?
+```
+
+Now that there is no upper bound on button presses, we need to alter the BFS algorithm a bit. Instead of looping through presses, we now start from `0` and end only when the queue is empty.
+
+To handle the limitation of 4 digits at most, we ignore all values that have more than 4 digits and drop them without enqueuing.
+
+```text showLineNumbers{1}
+queue ← [0]
+visited[0] ← true
+result ← 0
+
+while queue is not empty:
+    cur ← dequeue(queue)
+    for each button in buttons:
+        next ← apply_button(button, cur)
+
+        if next < 10000 and visited[next] = false:
+            visited[next] ← true
+            result ← result + next 
+            enqueue(queue, next)
+```
+
+Following the design, we update the solution like so for the second part of the challenge.
+
+```wasm title="5/solution/solve2.wat" showLineNumbers{1} 
+(memory (export "memory") 4)
+;; 0 input 
+;; 1 button list (type + valA, valB if exists) + end ptr
+;; 2 vis array (i8)
+;; 3 queue + queue ptr
+
+(func $init_button_list
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+  i32.const 4
+  i32.sub 
+  
+  i32.const 0x10000
+  i32.store
+)
+
+(func $parse_button (param $start i32) (param $end i32)
+  (local $type i32)
+  (local $valA i32)
+  (local $valB i32)
+
+  (local $list_ptr i32)
+
+  i32.const 0xffffffff
+  local.set $valA 
+
+  i32.const 0xffffffff
+  local.set $valB
+
+  ;; type 1 [A] : len = 3
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 3
+  i32.eq
+  if 
+    local.get $start 
+    i32.const 1
+    i32.add 
+    i32.load8_u
+    i32.const 48 
+    i32.sub 
+    local.set $valA
+
+    i32.const 1 
+    local.set $type
+  end 
+
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 4
+  i32.eq
+  if 
+    local.get $start 
+    i32.const 1
+    i32.add 
+    i32.load8_u
+    i32.const 42 ;; *
+    i32.eq
+
+    if ;; type 2 [*A] : len = 4 | *start + 1 = *
+      i32.const 2 
+      local.set $type
+      
+    else ;; type 3 [/A] : len = 4 | *start + 1 = /
+      i32.const 3 
+      local.set $type
+    end
+
+    local.get $start 
+    i32.const 2
+    i32.add 
+    i32.load8_u
+    i32.const 48 
+    i32.sub
+    local.set $valA
+  end 
+
+  ;; type 4 [oct] : len = 5
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 5
+  i32.eq
+  if 
+    i32.const 4 
+    local.set $type
+  end
+
+  local.get $end 
+  local.get $start 
+  i32.sub 
+  i32.const 6
+  i32.eq
+  if 
+    local.get $start 
+    i32.const 1
+    i32.add 
+    i32.load8_u
+
+    i32.const 98 ;; b
+    i32.eq 
+    if ;; type 5 [bksp] : len = 6 | *start + 1 = b
+      i32.const 5
+      local.set $type
+
+    else ;; type 6 [A->B]
+      local.get $start 
+      i32.const 1
+      i32.add 
+      i32.load8_u
+      i32.const 48 
+      i32.sub
+      local.set $valA
+
+      local.get $start 
+      i32.const 4
+      i32.add 
+      i32.load8_u
+      i32.const 48 
+      i32.sub
+      local.set $valB
+
+      i32.const 6
+      local.set $type
+    end
+  end
+
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+  i32.const 4
+  i32.sub 
+  i32.load 
+  local.set $list_ptr 
+
+  local.get $list_ptr 
+  local.get $type
+  i32.store 
+
+  local.get $list_ptr 
+  i32.const 4 
+  i32.add 
+  local.get $valA 
+  i32.store 
+
+  local.get $list_ptr 
+  i32.const 8 
+  i32.add 
+  local.get $valB 
+  i32.store 
+
+  i32.const 0x10000
+  i32.const 2 
+  i32.mul 
+  i32.const 4
+  i32.sub 
+
+  local.get $list_ptr 
+  i32.const 12
+  i32.add 
+  i32.store
+)
+
+(func $apply_button (param $type i32) (param $valA i32) (param $valB i32) (param $base i32) (result i32)
+  (local $res i32)
+  (local $tmp i32)
+  (local $digit i32)
+
+  ;; type 1 [A]: base * 10 + valA
+  local.get $type 
+  i32.const 1
+  i32.eq
+  if 
+    local.get $base
+    i32.const 10
+    i32.mul
+    local.get $valA 
+    i32.add 
+    local.set $res
+  end
+
+  ;; type 2 [*A]: base * valA
+  local.get $type 
+  i32.const 2
+  i32.eq
+  if 
+    local.get $base
+    local.get $valA 
+    i32.mul
+    local.set $res
+  end
+
+  ;; type 3 [/A]: base / valA
+  local.get $type 
+  i32.const 3
+  i32.eq
+  if 
+    local.get $base
+    local.get $valA 
+    i32.div_u
+    local.set $res
+  end
+
+  ;; type 4 [oct]
+  local.get $type 
+  i32.const 4
+  i32.eq
+  if 
+    i32.const 1
+    local.set $tmp 
+
+    loop $octal 
+      local.get $base 
+      i32.const 0 
+      i32.gt_u
+      if
+        local.get $base 
+        i32.const 8
+        i32.rem_u
+        local.get $tmp 
+        i32.mul 
+        local.get $res ;; res += rem * tmp | tmp *= 10
+        i32.add 
+        local.set $res 
+
+        local.get $tmp 
+        i32.const 10
+        i32.mul
+        local.set $tmp
+
+        local.get $base 
+        i32.const 8 
+        i32.div_u 
+        local.set $base
+
+        br $octal
+      end
+    end
+  end
+
+  ;; type 5 [bksp]: base / 10
+  local.get $type 
+  i32.const 5
+  i32.eq
+  if 
+    local.get $base
+    i32.const 10 
+    i32.div_u
+    local.set $res
+  end
+
+  ;; type 6 [A->B]
+  local.get $type 
+  i32.const 6
+  i32.eq
+  if 
+    i32.const 0 
+    local.get $base
+    i32.ne
+    if
+      i32.const 1
+      local.set $tmp 
+
+      loop $replace
+        local.get $base 
+        i32.const 0 
+        i32.gt_u
+        if
+          local.get $base 
+          i32.const 10
+          i32.rem_u
+          local.set $digit 
+ 
+          local.get $digit ;; match
+          local.get $valA 
+          i32.eq 
+          if 
+            local.get $valB
+            local.set $digit
+          end 
+
+          local.get $digit
+          local.get $tmp ;; res += rem * tmp | tmp *= 10
+          i32.mul 
+          local.get $res 
+          i32.add 
+          local.set $res 
+
+          local.get $tmp 
+          i32.const 10
+          i32.mul
+          local.set $tmp
+
+          local.get $base 
+          i32.const 10
+          i32.div_u 
+          local.set $base
+
+          br $replace
+        end
+      end
+    else ;; base = 0 + valA = 0 
+      local.get $valA 
+      i32.const 0 
+      i32.eq
+      if 
+        local.get $valB 
+        local.set $res
+      else 
+        local.get $base 
+        local.set $res
+      end
+    end
+  end
+
+  local.get $res
+)
+
+(func $set_vis (param $val i32)
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.get $val 
+  i32.add 
+
+  i32.const 1 
+  i32.store8
+)
+
+(func $get_vis (param $val i32) (result i32)
+  i32.const 0x10000
+  i32.const 2
+  i32.mul
+  local.get $val 
+  i32.add 
+
+  i32.load8_u
+)
+
+(func $init_queue
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+
+  i32.const 0x10000
+  i32.const 3
+  i32.mul
+
+  i32.store ;; end
+)
+
+(func $enqueue (param $val i32)
+  (local $end i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  
+  i32.load
+  local.set $end
+
+  ;; enqueue
+  local.get $end
+  local.get $val 
+  i32.store
+
+  ;; end + 1 
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  local.get $end
+  i32.const 4
+  i32.add 
+
+  i32.store
+)
+
+(func $dequeue (result i32)
+  (local $start i32)
+  (local $end i32)
+  (local $val i32)
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 8
+  i32.sub
+  
+  i32.load
+  local.set $start
+
+  i32.const 0x10000
+  i32.const 4
+  i32.mul
+
+  i32.const 4
+  i32.sub
+  
+  i32.load
+  local.set $end
+
+  local.get $start
+  local.get $end
+  i32.lt_u ;; start < end
+  if 
+    ;; dequeue
+    local.get $start
+    i32.load
+    local.set $val
+
+    ;; start + 1
+    i32.const 0x10000
+    i32.const 4
+    i32.mul
+
+    i32.const 8
+    i32.sub
+
+    local.get $start
+    i32.const 4 
+    i32.add 
+
+    i32.store
+
+  else 
+    ;; return -1
+    i32.const 0xffffffff
+    local.set $val
+  end
+
+  local.get $val
+)
+
+(func (export "solver") (param $ptr i32) (param $len i32) (result i32)
+  (local $i i32)
+  (local $start i32)
+
+  (local $cur_bfs i32)
+  (local $next i32)
+  (local $press_cnt i32)
+  (local $res i32)
+  (local $button_start i32)
+  (local $button_end i32)
+  (local $iter_end i32)
+
+  call $init_button_list
+
+  loop $loop1
+    local.get $i
+    local.get $len
+    i32.lt_u
+    if
+      local.get $ptr
+      local.get $i
+      i32.add
+      i32.load8_u
+
+      i32.const 32
+      i32.eq
+      if
+        local.get $ptr
+        local.get $start 
+        i32.add
+
+        local.get $ptr 
+        local.get $i
+        i32.add
+
+        call $parse_button
+
+        local.get $i
+        i32.const 1
+        i32.add
+        local.set $start
+      end
+
+      local.get $i
+      i32.const 1
+      i32.add
+      local.set $i
+      br $loop1
+    end
+  end
+
+  local.get $start 
+  local.get $ptr 
+  i32.add
+
+  local.get $i
+  local.get $ptr 
+  i32.add
+
+  call $parse_button
+
+  ;; queue
+  call $init_queue 
+  i32.const 0 
+  call $enqueue
+
+  ;; vis
+  i32.const 0 
+  call $set_vis
+
+  ;; bfs
+  loop $loop_bfs 
+    call $dequeue 
+    local.set $cur_bfs
+
+    local.get $cur_bfs 
+    i32.const 0xffffffff
+    i32.ne
+    if 
+      ;; apply all buttons
+      i32.const 0x10000 
+      local.set $button_start
+
+      i32.const 0x10000
+      i32.const 2
+      i32.mul
+      i32.const 4
+      i32.sub 
+      i32.load 
+      local.set $button_end
+
+      loop $buttons 
+        local.get $button_start 
+        local.get $button_end 
+        i32.lt_u 
+        if 
+          ;; type
+          local.get $button_start 
+          i32.load
+
+          ;; valA
+          local.get $button_start 
+          i32.const 4 
+          i32.add 
+          i32.load
+
+          ;; valB
+          local.get $button_start 
+          i32.const 8 
+          i32.add 
+          i32.load
+
+          local.get $cur_bfs
+          call $apply_button
+          local.set $next 
+
+          local.get $next
+          i32.const 10000 
+          i32.lt_u ;; new val < 10000
+          if 
+            local.get $next 
+            call $get_vis 
+            i32.const 0 
+            i32.eq 
+            if 
+              local.get $next 
+              call $set_vis 
+
+              local.get $res 
+              local.get $next 
+              i32.add 
+              local.set $res 
+
+              local.get $next 
+              call $enqueue
+            end
+          end
+
+          local.get $button_start 
+          i32.const 12
+          i32.add 
+          local.set $button_start
+          br $buttons
+        end
+      end
+      br $loop_bfs
+    end
+  end
+
+  local.get $res
+)
+```
+
+The final answer is `38828852`.
